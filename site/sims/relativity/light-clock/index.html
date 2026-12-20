@@ -6,15 +6,15 @@
   <title>Լուսային ժամացույց․ ժամանակի դանդաղում · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
   <script>
-    // Applies the saved (or system) color theme before the first paint.
-    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
-    (function () {
-      var theme;
-      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
-      if (theme !== 'light' && theme !== 'dark') {
-        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      }
-      document.documentElement.dataset.theme = theme;
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
     })();
   </script>
   <style>
@@ -1457,7 +1457,7 @@ input[type=range]:disabled {
     title,
     ...tag ? { tag } : {},
     summary,
-    path: `sims/${section2}/${id}/`
+    path: `sims/${section2}/${id}/index.html`
   }));
   var getSection = (id) => sections.find((s) => s.id === id);
   var getSim = (id) => sims.find((s) => s.id === id);
@@ -1704,7 +1704,7 @@ input[type=range]:disabled {
     el.classList.add("site-header");
     el.innerHTML = `
     <div class="site-header__inner">
-      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      <a class="brand" href="${siteUrl("index.html")}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
       ${crumbs(sim2, section2)}
       <div class="site-header__actions">
         <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>

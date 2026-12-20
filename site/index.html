@@ -1690,7 +1690,7 @@ input[type=range]:disabled {
     title,
     ...tag ? { tag } : {},
     summary,
-    path: `sims/${section3}/${id}/`
+    path: `sims/${section3}/${id}/index.html`
   }));
   var getSection = (id) => sections.find((s) => s.id === id);
   var getSim = (id) => sims.find((s) => s.id === id);
@@ -1816,7 +1816,7 @@ input[type=range]:disabled {
     el.classList.add("site-header");
     el.innerHTML = `
     <div class="site-header__inner">
-      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      <a class="brand" href="${siteUrl("index.html")}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
       ${crumbs(sim2, section3)}
       <div class="site-header__actions">
         <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
