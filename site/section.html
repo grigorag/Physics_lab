@@ -1416,6 +1416,12 @@ input[type=range]:disabled {
       "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
     ],
     [
+      "projectile_horizontal",
+      "mechanics",
+      "Հորիզոնական նետված մարմնի շարժումը",
+      "Ուղղաթիռից բաց թողնված բեռ և գետով շարժվող նավակ․ կոորդինատների աղյուսակ, երկրորդ բեռ՝ առանց սկզբնական արագության։"
+    ],
+    [
       "collisions",
       "mechanics",
       "Բախումներ",
@@ -1928,6 +1934,17 @@ input[type=range]:disabled {
       <rect x="146" y="50" width="6" height="6" fill-opacity=".2"/><rect x="146" y="60" width="6" height="10" fill-opacity=".7"/>
       <rect x="146" y="74" width="6" height="8" fill-opacity=".25"/>
     </g>
+  `),
+    projectile_horizontal: svg(`
+    <path d="M-2 76h164" stroke-opacity=".45"/>
+    <rect x="-2" y="76" width="164" height="16" fill="currentColor" fill-opacity=".08" stroke="none"/>
+    <path d="M22 14h30M37 14v5" stroke-width="2"/>
+    <ellipse cx="37" cy="24" rx="10" ry="6" fill="currentColor" stroke="none"/>
+    <path d="M27 23 10 21" stroke-width="2"/>
+    <path d="M37 32Q90 34 112 74" stroke-opacity=".6" stroke-dasharray="3 4"/>
+    <path d="M37 32v42" stroke-opacity=".35" stroke-dasharray="2 4"/>
+    <rect x="76" y="42" width="9" height="8" fill="currentColor" stroke="none"/>
+    <path d="M98 74h28l-4 6h-20z" fill="currentColor" fill-opacity=".55"/>
   `),
     projectile: svg(`
     <path d="M6 76h148" stroke-opacity=".45"/>
