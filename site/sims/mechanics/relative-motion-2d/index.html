@@ -1963,6 +1963,32 @@ input[type=range]:disabled {
     ctx2.stroke();
   }
 
+  // same step as x when it divides the river width, so the grid cells are squares
+  var yStepFor = (view) => { const st = niceStep(view.s); return st <= 50 && D % st === 0 ? st : 50; };
+
+  // faint grid over the river on the same steps as the axis labels: easier to compare positions
+  function drawGrid(ctx2, view) {
+    const step = niceStep(view.s);
+    const first = Math.ceil(view.toX(0) / step) * step;
+    ctx2.save();
+    ctx2.lineWidth = 1;
+    ctx2.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx2.beginPath();
+    for (let x = first; view.X(x) < W; x += step) {
+      const px = Math.round(view.X(x)) + 0.5;
+      ctx2.moveTo(px, view.top);
+      ctx2.lineTo(px, view.bottom);
+    }
+    const yStep = yStepFor(view);
+    for (let y = yStep; y < D; y += yStep) {
+      const py = Math.round(view.Y(y)) + 0.5;
+      ctx2.moveTo(0, py);
+      ctx2.lineTo(W, py);
+    }
+    ctx2.stroke();
+    ctx2.restore();
+  }
+
   function drawAxes(ctx2, view) {
     const step = niceStep(view.s);
     const y0 = view.Y(0);
@@ -1986,7 +2012,7 @@ input[type=range]:disabled {
     ctx2.lineTo(px0 + 0.5, view.top);
     ctx2.stroke();
     ctx2.restore();
-    const yStep = niceStep(view.s) >= 50 ? 50 : 25;
+    const yStep = yStepFor(view);
     for (let y = yStep; y <= D; y += yStep) {
       const py = view.Y(y);
       ctx2.fillStyle = C.axis;
@@ -2198,6 +2224,7 @@ input[type=range]:disabled {
     const view = state.view;
     drawBanks(ctx, view);
     drawWater(ctx, view, p.u * state.t * view.s);
+    drawGrid(ctx, view);
     drawAxes(ctx, view);
 
     const b = boatAt(state.t), r = raftAt(state.t);
