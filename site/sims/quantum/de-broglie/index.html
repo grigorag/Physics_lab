@@ -5,10 +5,1041 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Դը Բրոյլի ալիքներ · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <link rel="stylesheet" href="./sim.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* sims/quantum/de-broglie/sim.css */
+.segmented > button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.segmented > button:disabled:hover {
+  background: none;
+  color: var(--text-2);
+}
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="de-broglie" data-section="quantum">
   <header data-shell="header"></header>
@@ -184,5 +1215,1241 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $ = (selector, root = document) => root.querySelector(selector);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setText(id, text2) {
+    const el = byId(id);
+    if (el) el.textContent = text2;
+  }
+  function setHTML(id, html) {
+    const el = byId(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSelect(id, { onChange } = {}) {
+    const input = byId(id);
+    input.addEventListener("change", () => onChange?.(input.value));
+    return {
+      input,
+      get value() {
+        return input.value;
+      },
+      set(v) {
+        input.value = v;
+        onChange?.(input.value);
+      }
+    };
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current = b.dataset.value;
+        render();
+        onChange?.(current);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current;
+      },
+      set(v, { silent = false } = {}) {
+        current = String(v);
+        render();
+        if (!silent) onChange?.(current);
+      }
+    };
+  }
+  function bindTabs(id, { onChange, hash = false } = {}) {
+    const root = byId(id);
+    const tabs2 = $$('[role="tab"]', root);
+    let current = null;
+    function select(name, { silent = false } = {}) {
+      const tab = tabs2.find((t) => t.dataset.tab === name);
+      if (!tab) return;
+      current = name;
+      tabs2.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = byId(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (hash) history.replaceState(null, "", `#${name}`);
+      if (!silent) onChange?.(name);
+    }
+    tabs2.forEach((t, i) => {
+      t.type = "button";
+      t.addEventListener("click", () => select(t.dataset.tab));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        const next = tabs2[(i + dir + tabs2.length) % tabs2.length];
+        next.focus();
+        select(next.dataset.tab);
+      });
+    });
+    const fromHash = hash && location.hash.slice(1);
+    const initial = tabs2.some((t) => t.dataset.tab === fromHash) ? fromHash : (tabs2.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs2[0]).dataset.tab;
+    select(initial, { silent: true });
+    return {
+      get value() {
+        return current;
+      },
+      select
+    };
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label);
+    label();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick);
+    }
+    id = requestAnimationFrame(tick);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx = canvas.getContext("2d");
+    const view = { canvas, ctx, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view.width && h === view.height && dpr === view.dpr) return;
+      Object.assign(view, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view;
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+  var lerp = (a, b, t) => a + (b - a) * t;
+
+  // assets/js/core/draw.js
+  function line(ctx, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = cap;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function circle(ctx, x, y, r, { fill = null, stroke = null, width = 1.5 } = {}) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+  function text(ctx, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font(size, { weight, family, style });
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // sims/quantum/de-broglie/physics.js
+  var H = 662607015e-42;
+  var C = 299792458;
+  var E = 1602176634e-28;
+  var AMU = 166053907e-35;
+  var M_E = 91093837e-38;
+  var LOG_01C = Math.log10(0.1 * C);
+  var OBJECTS = {
+    electron: { m: M_E, q: 1, maxLogV: LOG_01C },
+    proton: { m: 167262192e-35, q: 1, maxLogV: LOG_01C },
+    alpha: { m: 66446573e-34, q: 2, maxLogV: LOG_01C },
+    c60: { m: 720.6 * AMU, q: 0, maxLogV: 5 },
+    dust: { m: 1e-9, q: 0, maxLogV: 4 },
+    ball: { m: 0.1, q: 0, maxLogV: 2 }
+  };
+  var deBroglie = (m, v) => H / (m * v);
+  var speedFromVoltage = (m, q, U) => Math.sqrt(2 * q * E * U / m);
+  var voltageForSpeed = (m, q, v) => m * v * v / (2 * q * E);
+  function braggAngle(lambda, d, n = 1) {
+    const s = n * lambda / (2 * d);
+    return s <= 1 ? Math.asin(s) : null;
+  }
+  function ringRadius(L, theta) {
+    if (theta === null || 2 * theta >= Math.PI / 2 - 1e-6) return null;
+    return L * Math.tan(2 * theta);
+  }
+  var GRAPHITE_D = [213e-12, 123e-12];
+  function gauss() {
+    let u = 0;
+    while (u === 0) u = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random());
+  }
+
+  // sims/quantum/de-broglie/format.js
+  var SUP = { "-": "⁻", 0: "⁰", 1: "\xB9", 2: "\xB2", 3: "\xB3", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  var sup = (n) => String(n).replace(/[-\d]/g, (ch) => SUP[ch]);
+  var round3 = (x) => Number(x.toPrecision(3));
+  function sci(x, sig = 3) {
+    if (!x) return "0";
+    let e = Math.floor(Math.log10(Math.abs(x)));
+    let m = (x / 10 ** e).toFixed(sig - 1);
+    if (Math.abs(parseFloat(m)) >= 10) {
+      e += 1;
+      m = (x / 10 ** e).toFixed(sig - 1);
+    }
+    return e === 0 ? m : `${m}\xB710${sup(e)}`;
+  }
+  function num(x) {
+    const a = Math.abs(x);
+    if (a === 0) return "0";
+    return a >= 0.01 && a < 1e4 ? String(round3(x)) : sci(x);
+  }
+  function niceLength(l) {
+    const units = [[1e-3, "մմ", 1e-4], [1e-6, "մկմ", 1e-7], [1e-9, "նմ", 1e-10], [1e-12, "պմ", 1e-13], [1e-15, "ֆմ", 1e-16]];
+    if (l >= 0.1) return null;
+    for (const [u, name, from] of units) if (l >= from * 0.99999) return `${num(l / u)} ${name}`;
+    return null;
+  }
+
+  // sims/quantum/de-broglie/wavelength.js
+  var NAMES = {
+    electron: "էլեկտրոն",
+    proton: "պրոտոն",
+    alpha: "α-մասնիկ",
+    c60: "C₆₀ մոլեկուլ",
+    dust: "փոշեհատիկ",
+    ball: "գնդակ"
+  };
+  var LOG_MIN = -35;
+  var LOG_MAX = 0;
+  var REFS = [
+    { log: -15, label: "ատոմի միջուկ \xB7 10⁻\xB9⁵ մ", color: "coral" },
+    { log: -10, label: "ատոմ \xB7 10⁻\xB9⁰ մ", color: "teal" },
+    { log: Math.log10(5e-7), label: "տեսանելի լույսի ալիք \xB7 5\xB710⁻⁷ մ", color: "purple" },
+    { log: -4, label: "մազի հաստություն \xB7 10⁻⁴ մ", color: "blue" }
+  ];
+  var ROW_H = 18;
+  var SCALE_H = 100 + REFS.length * ROW_H;
+  var waveHeight = (w) => clamp(w * 0.36, 200, 330);
+  function createWavelength() {
+    const view = fluidCanvas(byId("wlCanvas"), { height: (w) => waveHeight(w) + SCALE_H });
+    const { ctx } = view;
+    const anim = { s: 0, phase: 0 };
+    let cur = null;
+    const speed = bindRange("wlSpeed", { format: (s) => `${num(round3(10 ** s))} մ/վ`, onInput: update });
+    const voltage = bindRange("wlVoltage", { format: (s) => `${num(round3(10 ** s))} Վ`, onInput: update });
+    const mode = bindSegmented("wlMode", { onChange: update });
+    const object = bindSelect("wlObject", { onChange: onObject });
+    const voltageBtn = $('#wlMode button[data-value="voltage"]');
+    function onObject() {
+      const o = OBJECTS[object.value];
+      speed.input.max = o.maxLogV.toFixed(3);
+      if (speed.value > o.maxLogV) speed.input.value = o.maxLogV;
+      speed.render();
+      voltageBtn.disabled = !o.q;
+      if (o.q) {
+        const maxLogU = Math.log10(voltageForSpeed(o.m, o.q, 10 ** o.maxLogV));
+        voltage.input.max = maxLogU.toFixed(3);
+        if (voltage.value > maxLogU) voltage.input.value = maxLogU;
+        voltage.render();
+      } else if (mode.value === "voltage") {
+        mode.set("speed", { silent: true });
+      }
+      update();
+    }
+    function update() {
+      const o = OBJECTS[object.value];
+      const byVoltage = mode.value === "voltage" && o.q > 0;
+      byId("wlSpeedField").hidden = byVoltage;
+      byId("wlVoltageField").hidden = !byVoltage;
+      let v, U = null;
+      if (byVoltage) {
+        U = round3(10 ** voltage.value);
+        v = speedFromVoltage(o.m, o.q, U);
+      } else {
+        v = round3(10 ** speed.value);
+      }
+      const lambda = deBroglie(o.m, v);
+      const ek = o.m * v * v / 2;
+      cur = { key: object.value, m: o.m, v, U, lambda };
+      setText("wlM", `${sci(o.m)} կգ`);
+      setText("wlV", `${num(v)} մ/վ`);
+      setText("wlBeta", num(v / C));
+      setText("wlP", `${sci(o.m * v)} կգ\xB7մ/վ`);
+      setText("wlE", ek / E < 1e9 ? `${num(ek / E)} էՎ` : `${num(ek)} Ջ`);
+      setText("wlL", `${sci(lambda)} մ`);
+      const nice = niceLength(lambda);
+      setHTML("wlBig", `<b>λ = ${sci(lambda)} մ</b>${nice ? `<br>= ${nice}` : ""}`);
+      const ratio = lambda / 1e-10;
+      setHTML("wlRatio", ratio >= 1 ? `<b>${num(ratio)}</b> անգամ մեծ է ատոմից` : `<b>${num(1 / ratio)}</b> անգամ փոքր է ատոմից`);
+      setText("wlModeHint", !o.q ? "Չեզոք մարմինը էլեկտրական դաշտով չի արագացվում, ուստի տրվում է միայն արագությունը։" : byVoltage ? `Դադարի վիճակից U լարումով արագացված մասնիկ (լիցքը՝ q = ${o.q === 1 ? "e" : "2e"})։ Արագությունը չի գերազանցում 0.1c-ն։` : "Արագությունը չի գերազանցում 0.1c-ն, ուստի ռելյատիվիստական ուղղումները կարելի է անտեսել։");
+      setHTML("wlInfo", verdict(lambda));
+    }
+    function verdict(lambda) {
+      if (lambda >= 1e-7) {
+        return "<b>Ալիքային հատկությունները վառ են արտահայտված։</b> λ-ն շատ ավելի մեծ է ատոմի չափից. այսպիսի դանդաղ մասնիկը դիֆրակցիա կտար նույնիսկ սովորական նեղ ճեղքերի վրա։";
+      }
+      if (lambda >= 1e-11) {
+        return "<b>Ալիքային հատկությունները դիտելի են։</b> λ-ն համեմատելի է բյուրեղում ատոմների միջև հեռավորության հետ (~10⁻\xB9⁰ մ), ուստի բյուրեղի վրա մասնիկները դիֆրակցիա են տալիս։";
+      }
+      if (lambda >= 1e-15) {
+        return "<b>Ալիքային հատկությունները դժվար է դիտել։</b> λ-ն ատոմից շատ փոքր է. դիֆրակցիա կարելի է նկատել միայն հատուկ, շատ նուրբ փորձերում։";
+      }
+      return "<b>Ալիքային հատկություններն աննկատելի են։</b> λ-ն անհամեմատ փոքր է նույնիսկ ատոմի միջուկից. բնության մեջ այդքան փոքր արգելքներ չկան, և մարմինը շարժվում է դասական մեխանիկայի օրենքներով։";
+    }
+    function drawnWavelength(W) {
+      const t = clamp((Math.log10(cur.lambda) - LOG_MIN) / 32, 0, 1);
+      const max = Math.min(140, W * 0.2);
+      return 7 * (max / 7) ** t;
+    }
+    function drawPacket(dt) {
+      const W = view.width;
+      const h = waveHeight(W);
+      const mid = 40 + (h - 40) * 0.46;
+      const A = (h - 40) * 0.3;
+      const lam = drawnWavelength(W);
+      const k = TAU / lam;
+      const sigma = Math.max(W * 0.1, lam * 0.85);
+      const pxSpeed = lerp(0.07, 0.3, clamp(Math.log10(cur.v) / 7.5, 0, 1)) * W;
+      anim.s += pxSpeed * dt;
+      anim.phase = (anim.phase + k * pxSpeed * 0.5 * dt) % TAU;
+      const span = W + 6 * sigma;
+      const xc = anim.s % span - 3 * sigma;
+      line(ctx, 0, mid, W, mid, { color: COLORS.axis, width: 1 });
+      const env = (x) => A * Math.exp(-((x - xc) ** 2) / (2 * sigma * sigma));
+      const x0 = Math.max(0, xc - 3.2 * sigma), x1 = Math.min(W, xc + 3.2 * sigma);
+      if (x1 > x0) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = alpha(COLORS.pink, 0.45);
+        ctx.lineWidth = 1;
+        for (const sgn of [1, -1]) {
+          ctx.beginPath();
+          for (let x = x0; x <= x1; x += 2) ctx.lineTo(x, mid - sgn * env(x));
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.strokeStyle = COLORS.pink;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let x = x0; x <= x1; x += 0.5) ctx.lineTo(x, mid - env(x) * Math.cos(k * (x - xc) + anim.phase));
+        ctx.stroke();
+        ctx.restore();
+        const y = mid + A + 12;
+        const a = xc - lam / 2, b = xc + lam / 2;
+        if (a > 4 && b < W - 4) {
+          line(ctx, a, y, b, y, { color: COLORS.text2, width: 1.2 });
+          line(ctx, a, y - 4, a, y + 4, { color: COLORS.text2, width: 1.2 });
+          line(ctx, b, y - 4, b, y + 4, { color: COLORS.text2, width: 1.2 });
+          text(ctx, "λ", xc, y + 11, { color: COLORS.text2, size: 12, family: "mono", align: "center" });
+        }
+        const ay = mid - A - 12;
+        if (xc > 30 && xc < W - 50) {
+          line(ctx, xc - 14, ay, xc + 14, ay, { color: COLORS.text3, width: 1.2 });
+          line(ctx, xc + 14, ay, xc + 9, ay - 3.5, { color: COLORS.text3, width: 1.2 });
+          line(ctx, xc + 14, ay, xc + 9, ay + 3.5, { color: COLORS.text3, width: 1.2 });
+          text(ctx, "v", xc + 20, ay, { color: COLORS.text3, size: 11, family: "mono", style: "italic" });
+        }
+      }
+      text(ctx, NAMES[cur.key], 12, 16, { color: COLORS.text2, size: 12, weight: 600 });
+      text(ctx, `v = ${num(cur.v)} մ/վ`, 12, 33, { color: COLORS.text3, size: 11, family: "mono" });
+    }
+    function drawScale() {
+      const W = view.width;
+      const top = waveHeight(W);
+      const padL = 22, padR = 22;
+      const X = (lg2) => padL + (lg2 - LOG_MIN) / (LOG_MAX - LOG_MIN) * (W - padL - padR);
+      const yAxis = top + 50;
+      line(ctx, 0, top, W, top, { color: COLORS.grid, width: 1 });
+      line(ctx, X(LOG_MIN), yAxis, X(LOG_MAX), yAxis, { color: COLORS.axis, width: 1.5 });
+      for (let lg2 = LOG_MIN; lg2 <= LOG_MAX; lg2++) {
+        const major = lg2 % 5 === 0;
+        line(ctx, X(lg2), yAxis, X(lg2), yAxis + (major ? 7 : 3.5), { color: COLORS.axis, width: 1 });
+        if (major && (W >= 520 || lg2 % 10 === 0)) {
+          const label2 = lg2 === 0 ? "1 մ" : `10${sup(lg2)}`;
+          text(ctx, label2, X(lg2), yAxis + 17, { color: COLORS.text3, size: 10, family: "mono", align: "center" });
+        }
+      }
+      ctx.font = font(11);
+      const rowsRight = [];
+      const y0 = yAxis + 38;
+      for (const ref of REFS) {
+        const color = COLORS[ref.color];
+        const x2 = X(ref.log);
+        const w2 = ctx.measureText(ref.label).width + 12;
+        const lx2 = clamp(x2 - w2 / 2, 6, W - 6 - w2);
+        let row = 0;
+        while (rowsRight[row] !== void 0 && rowsRight[row] + 12 > lx2) row++;
+        rowsRight[row] = lx2 + w2;
+        const y = y0 + row * ROW_H;
+        line(ctx, x2, yAxis + 25, x2, y - 7, { color: alpha(color, 0.55), width: 1, dash: [2, 3] });
+        circle(ctx, x2, yAxis, 4, { fill: color, stroke: COLORS.canvasBg, width: 1.5 });
+        circle(ctx, lx2 + 3, y, 3, { fill: color });
+        text(ctx, ref.label, lx2 + 12, y, { color: COLORS.text2, size: 11 });
+      }
+      const lg = Math.log10(cur.lambda);
+      const x = X(clamp(lg, LOG_MIN, LOG_MAX));
+      const c = COLORS.amber;
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(x, yAxis - 3);
+      ctx.lineTo(x - 6, yAxis - 14);
+      ctx.lineTo(x + 6, yAxis - 14);
+      ctx.closePath();
+      ctx.fill();
+      const label = `λ = ${sci(cur.lambda)} մ`;
+      ctx.font = font(12, { family: "mono", weight: 600 });
+      const w = ctx.measureText(label).width;
+      const lx = clamp(x - w / 2, 8, W - 8 - w);
+      text(ctx, label, lx, yAxis - 26, { color: c, size: 12, family: "mono", weight: 600 });
+    }
+    function frame(dt) {
+      if (view.width < 50 || !cur) return;
+      ctx.clearRect(0, 0, view.width, view.height);
+      drawPacket(dt);
+      drawScale();
+    }
+    onObject();
+    return { frame };
+  }
+
+  // sims/quantum/de-broglie/diffraction.js
+  var SCREEN_R = 50;
+  var N = 240;
+  var RATE = 9e3;
+  var TAU_GLOW = 1.3;
+  var BEAM_SIGMA = 0.7;
+  var RING_COLORS = ["amber", "blue"];
+  var PHOSPHOR = "#7dffb0";
+  var NARROW = 620;
+  var schemeHeight = (w) => Math.round(w * 0.42 + 30);
+  var canvasHeight = (w) => w < NARROW ? w - 16 + schemeHeight(w) : Math.min(Math.max(w * 0.5, 320), 520);
+  function createDiffraction() {
+    const view = fluidCanvas(byId("dfCanvas"), { height: canvasHeight });
+    const { ctx } = view;
+    const glow = new Float32Array(N * N);
+    const inside = new Uint8Array(N * N);
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        inside[j * N + i] = Math.hypot(i + 0.5 - N / 2, j + 0.5 - N / 2) <= N / 2 ? 1 : 0;
+      }
+    }
+    const off = document.createElement("canvas");
+    off.width = off.height = N;
+    const offCtx = off.getContext("2d");
+    const img = offCtx.createImageData(N, N);
+    let cur = null;
+    let carry = 0;
+    const sU = bindRange("dfU", { format: (v) => `${v} Վ`, onInput: update });
+    const sL = bindRange("dfL", { format: (v) => `${v} մմ`, onInput: update });
+    const cTheory = bindCheckbox("dfTheory");
+    const cPause = bindCheckbox("dfPause");
+    function update() {
+      const U = sU.value;
+      const L = sL.value;
+      const v = speedFromVoltage(M_E, 1, U);
+      const lambda = deBroglie(M_E, v);
+      const rings = GRAPHITE_D.map((d) => {
+        const theta = braggAngle(lambda, d);
+        const r = ringRadius(L, theta);
+        return { d, theta, r, visible: r !== null && r <= SCREEN_R };
+      });
+      cur = { U, L, v, lambda, rings };
+      setText("dfUVal", `${U} Վ`);
+      setText("dfV", `${sci(v)} մ/վ`);
+      setText("dfBeta", (v / C).toFixed(3));
+      setText("dfLam", `${(lambda * 1e9).toFixed(4)} նմ = ${(lambda * 1e10).toFixed(3)} \xC5`);
+      rings.forEach((ring, i) => {
+        setText(`dfTh${i + 1}`, ring.theta === null ? "չկա" : `${(ring.theta * 180 / Math.PI).toFixed(2)}\xB0`);
+        setText(`dfR${i + 1}`, ring.r === null ? "—" : ring.visible ? `${ring.r.toFixed(1)} մմ` : ring.r < 1e3 ? `${ring.r.toFixed(0)} մմ (էկրանից դուրս)` : "էկրանից դուրս");
+      });
+      const [a, b] = rings;
+      let info;
+      if (a.visible && b.visible) {
+        info = `<b>Էկրանին երկու օղակ է։</b> r₂ / r₁ ≈ d₁ / d₂ ≈ 1.73։ Լարումը մեծացնելիս λ-ն փոքրանում է, և օղակները սեղմվում են։`;
+      } else if (a.visible) {
+        info = `<b>Էկրանին միայն ներքին օղակն է։</b> d₂ հարթություններից շեղված էլեկտրոններն անցնում են էկրանի կողքով (էկրանի շառավիղը ${SCREEN_R} մմ է)։ Մեծացրեք լարումը կամ փոքրացրեք L-ը։`;
+      } else if (a.theta === null) {
+        info = "<b>Դիֆրակցիոն օղակներ չկան։</b> λ-ն մեծ է 2d-ից, և Վուլֆ–Բրեգի պայմանը չի կատարվում ոչ մի անկյան համար։ Մեծացրեք լարումը։";
+      } else {
+        info = `<b>Օղակները էկրանից դուրս են։</b> Շեղված էլեկտրոններն անցնում են էկրանի կողքով (էկրանի շառավիղը ${SCREEN_R} մմ է), և էկրանին երևում է միայն չշեղված փնջի հետքը։ Մեծացրեք լարումը կամ փոքրացրեք L-ը։`;
+      }
+      if (U > 2500) info += " <br>v-ն արդեն գերազանցում է 0.1c-ն. ոչ ռելյատիվիստական բանաձևի սխալը λ-ի համար 0.5 %-ից փոքր է։";
+      setHTML("dfInfo", info);
+    }
+    function hit(x, y) {
+      const i = Math.floor((x / SCREEN_R * 0.5 + 0.5) * N);
+      const j = Math.floor((y / SCREEN_R * 0.5 + 0.5) * N);
+      if (i < 0 || j < 0 || i >= N || j >= N) return;
+      glow[j * N + i] += 1;
+    }
+    function emit(count) {
+      const [a, b] = cur.rings;
+      for (let n = 0; n < count; n++) {
+        const u = Math.random();
+        if (u < 0.1) {
+          hit(gauss() * BEAM_SIGMA, gauss() * BEAM_SIGMA);
+        } else if (u < 0.18) {
+          hit(gauss() * 16, gauss() * 16);
+        } else {
+          const ring = u < 0.64 ? a : b;
+          if (ring.r === null || ring.r > SCREEN_R + 4) continue;
+          const r = ring.r + gauss() * (BEAM_SIGMA + 0.025 * ring.r);
+          const phi = Math.random() * TAU;
+          hit(r * Math.cos(phi), r * Math.sin(phi));
+        }
+      }
+    }
+    function step(dt) {
+      const keep = Math.exp(-dt / TAU_GLOW);
+      for (let i = 0; i < glow.length; i++) glow[i] *= keep;
+      carry += RATE * dt;
+      const count = Math.floor(carry);
+      carry -= count;
+      emit(count);
+    }
+    function renderGlow() {
+      const data = img.data;
+      for (let i = 0; i < glow.length; i++) {
+        const p = i * 4;
+        if (!inside[i]) {
+          data[p + 3] = 0;
+          continue;
+        }
+        const I = 1 - Math.exp(-0.55 * glow[i]);
+        data[p] = 6 + 200 * I * I * I;
+        data[p + 1] = 16 + 239 * I;
+        data[p + 2] = 12 + 150 * I * I;
+        data[p + 3] = 255;
+      }
+      offCtx.putImageData(img, 0, 0);
+    }
+    function drawScreen(cx, cy, R) {
+      const s = R / SCREEN_R;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, TAU);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(off, cx - R, cy - R, 2 * R, 2 * R);
+      ctx.restore();
+      circle(ctx, cx, cy, R, { stroke: alpha(DARK.text3, 0.7), width: 1.5 });
+      if (cTheory.checked) {
+        cur.rings.forEach((ring, i) => {
+          if (!ring.visible) return;
+          const color = DARK[RING_COLORS[i]];
+          const r = ring.r * s;
+          ctx.save();
+          ctx.setLineDash([3, 5]);
+          circle(ctx, cx, cy, r, { stroke: alpha(color, 0.75), width: 1 });
+          ctx.restore();
+          const ang = i === 0 ? -0.6 : 0.6;
+          const px = cx + r * Math.cos(ang), py = cy + r * Math.sin(ang);
+          line(ctx, cx, cy, px, py, { color: alpha(color, 0.75), width: 1 });
+          const label = `r${i === 0 ? "₁" : "₂"} = ${ring.r.toFixed(1)} մմ`;
+          const tx = Math.min(px + 6, cx + R - 78);
+          text(ctx, label, tx, py + (i === 0 ? -9 : 10), { color, size: 11, family: "mono", weight: 600 });
+        });
+      }
+      const bx = cx - R + 4, by = cy + R - 6;
+      line(ctx, bx, by, bx + 10 * s, by, { color: DARK.text2, width: 1.5 });
+      line(ctx, bx, by - 3, bx, by + 3, { color: DARK.text2, width: 1.5 });
+      line(ctx, bx + 10 * s, by - 3, bx + 10 * s, by + 3, { color: DARK.text2, width: 1.5 });
+      text(ctx, "10 մմ", bx + 5 * s, by - 10, { color: DARK.text2, size: 10, family: "mono", align: "center" });
+      text(ctx, "էկրան (դիմացից)", cx + R, cy - R + 4, { color: DARK.text3, size: 10, align: "right" });
+    }
+    function drawScheme(x, y, w, h) {
+      const GUN = 55, MAX_L = 300;
+      const s = Math.min((w - 16) / (GUN + MAX_L + 12), (h - 56) / (2 * SCREEN_R + 6));
+      const fx = x + 8 + GUN * s;
+      const cy = y + 22 + (h - 56) / 2;
+      const sx = fx + cur.L * s;
+      const beam = alpha(PHOSPHOR, 0.9);
+      roundRect(ctx, fx - GUN * s, cy - 9 * s, 34 * s, 18 * s, 3);
+      ctx.fillStyle = alpha(DARK.text3, 0.25);
+      ctx.fill();
+      ctx.strokeStyle = DARK.text3;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      const gy = cy + 9 * s + 11;
+      text(ctx, "էլեկտրոնային", x + 8, gy, { color: DARK.text3, size: 10 });
+      text(ctx, "թնդանոթ", x + 8, gy + 12, { color: DARK.text3, size: 10 });
+      text(ctx, `U = ${cur.U} Վ`, x + 8, gy + 26, { color: DARK.text2, size: 11, family: "mono" });
+      line(ctx, fx - (GUN - 34) * s, cy, sx, cy, { color: beam, width: 1.6 });
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, cy - (SCREEN_R + 3) * s, w, 2 * (SCREEN_R + 3) * s);
+      ctx.clip();
+      cur.rings.forEach((ring, i) => {
+        if (ring.r === null) return;
+        const color = DARK[RING_COLORS[i]];
+        for (const sgn of [1, -1]) {
+          line(ctx, fx, cy, sx, cy + sgn * ring.r * s, { color: alpha(color, ring.visible ? 0.9 : 0.35), width: 1.3 });
+        }
+      });
+      ctx.restore();
+      line(ctx, fx, cy - 11 * s, fx, cy + 11 * s, { color: DARK.text, width: 2.5 });
+      text(ctx, "գրաֆիտ", fx, cy - 11 * s - 10, { color: DARK.text2, size: 10, align: "center" });
+      line(ctx, sx, cy - SCREEN_R * s, sx, cy + SCREEN_R * s, { color: PHOSPHOR, width: 3, cap: "round" });
+      cur.rings.forEach((ring, i) => {
+        if (!ring.visible) return;
+        for (const sgn of [1, -1]) circle(ctx, sx, cy + sgn * ring.r * s, 2.6, { fill: DARK[RING_COLORS[i]] });
+      });
+      const labelRight = sx + 44 < x + w;
+      text(ctx, "էկրան", labelRight ? sx + 7 : sx - 7, cy - SCREEN_R * s + 6, {
+        color: DARK.text2,
+        size: 10,
+        align: labelRight ? "left" : "right"
+      });
+      const dy = cy + SCREEN_R * s + 14;
+      line(ctx, fx, dy, sx, dy, { color: DARK.text3, width: 1 });
+      line(ctx, fx, dy - 4, fx, dy + 4, { color: DARK.text3, width: 1 });
+      line(ctx, sx, dy - 4, sx, dy + 4, { color: DARK.text3, width: 1 });
+      text(ctx, `L = ${cur.L} մմ`, (fx + sx) / 2, dy + 11, { color: DARK.text2, size: 11, family: "mono", align: "center" });
+    }
+    function frame(dt) {
+      const W = view.width, Hh = view.height;
+      if (W < 50 || !cur) return;
+      if (!cPause.checked) step(dt);
+      renderGlow();
+      ctx.clearRect(0, 0, W, Hh);
+      if (W < NARROW) {
+        const R = (W - 32) / 2;
+        drawScreen(W / 2, 8 + R, R);
+        drawScheme(4, W - 16, W - 8, schemeHeight(W));
+      } else {
+        const R = (Hh - 28) / 2;
+        drawScreen(W - 14 - R, Hh / 2, R);
+        drawScheme(6, 70, W - 2 * R - 34, Hh - 90);
+      }
+    }
+    update();
+    return { frame };
+  }
+
+  // sims/quantum/de-broglie/main.js
+  var sims2 = {
+    wavelength: createWavelength(),
+    diffraction: createDiffraction()
+  };
+  var tabs = bindTabs("tabs", { hash: true });
+  startLoop((dt) => sims2[tabs.value]?.frame(dt));
+})();
+  </script>
 </body>
 </html>

@@ -5,10 +5,1101 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Հաստատուն հոսանքի շղթաներ · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <link rel="stylesheet" href="./sim.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* sims/electrodynamics/dc-circuit/sim.css */
+.dc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+}
+.dc-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dc-legend__hint {
+  color: var(--text-3);
+  margin-left: auto;
+}
+.dc-arrow {
+  width: 0;
+  height: 0;
+  border-left: 9px solid var(--coral);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  flex: none;
+}
+.dc-grad {
+  width: 34px;
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--blue),
+      var(--red));
+  flex: none;
+}
+.dc-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.dc-checks {
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+.dc-checks .ok {
+  color: var(--green);
+  font-weight: 700;
+}
+.dc-checks .muted {
+  color: var(--text-3);
+}
+@media (max-width: 600px) {
+  .dc-legend__hint {
+    margin-left: 0;
+  }
+}
+#cards {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+#cards .readout__title .sym {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="dc-circuit" data-section="electrodynamics">
   <header data-shell="header"></header>
@@ -129,5 +1220,1910 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function themed(build) {
+    const make = () => build(currentTheme() === "light");
+    const palette = make();
+    onThemeChange(() => Object.assign(palette, make()));
+    return palette;
+  }
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+  var fontsReady = () => document.fonts ? document.fonts.ready : Promise.resolve();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setHTML(id, html) {
+    const el = byId(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current2 = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current2)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current2 = b.dataset.value;
+        render();
+        onChange?.(current2);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current2;
+      },
+      set(v, { silent = false } = {}) {
+        current2 = String(v);
+        render();
+        if (!silent) onChange?.(current2);
+      }
+    };
+  }
+  function bindTabs(id, { onChange, hash = false } = {}) {
+    const root = byId(id);
+    const tabs2 = $$('[role="tab"]', root);
+    let current2 = null;
+    function select(name, { silent = false } = {}) {
+      const tab = tabs2.find((t) => t.dataset.tab === name);
+      if (!tab) return;
+      current2 = name;
+      tabs2.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = byId(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (hash) history.replaceState(null, "", `#${name}`);
+      if (!silent) onChange?.(name);
+    }
+    tabs2.forEach((t, i) => {
+      t.type = "button";
+      t.addEventListener("click", () => select(t.dataset.tab));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        const next = tabs2[(i + dir + tabs2.length) % tabs2.length];
+        next.focus();
+        select(next.dataset.tab);
+      });
+    });
+    const fromHash = hash && location.hash.slice(1);
+    const initial = tabs2.some((t) => t.dataset.tab === fromHash) ? fromHash : (tabs2.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs2[0]).dataset.tab;
+    select(initial, { silent: true });
+    return {
+      get value() {
+        return current2;
+      },
+      select
+    };
+  }
+  function onClick(id, handler) {
+    byId(id).addEventListener("click", handler);
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label);
+    label();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx = canvas.getContext("2d");
+    const view2 = { canvas, ctx, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view2.width && h === view2.height && dpr === view2.dpr) return;
+      Object.assign(view2, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view2);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view2;
+  }
+  function pointerPos(view2, event) {
+    const r = view2.canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - r.left) * view2.width / r.width,
+      y: (event.clientY - r.top) * view2.height / r.height
+    };
+  }
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick2(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick2);
+    }
+    id = requestAnimationFrame(tick2);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+  var lerp = (a, b, t) => a + (b - a) * t;
+
+  // assets/js/core/draw.js
+  function clear(ctx, width, height, color) {
+    if (color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.clearRect(0, 0, width, height);
+    }
+  }
+  function line(ctx, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = cap;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function circle(ctx, x, y, r, { fill = null, stroke = null, width = 1.5 } = {}) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+  function text(ctx, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font(size, { weight, family, style });
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // sims/electrodynamics/dc-circuit/solver.js
+  var GMIN = 1e-12;
+  function solve(nodeCount, elements, ground = 0) {
+    const idx = new Int32Array(nodeCount).fill(-1);
+    let n = 0;
+    for (let i = 0; i < nodeCount; i++) if (i !== ground) idx[i] = n++;
+    const rowOf = new Int32Array(elements.length).fill(-1);
+    let N = n;
+    elements.forEach((e, k) => {
+      if (e.type === "E") rowOf[k] = N++;
+    });
+    const A2 = Array.from({ length: N }, () => new Float64Array(N + 1));
+    for (let i = 0; i < n; i++) A2[i][i] += GMIN;
+    elements.forEach((e, k) => {
+      const ia = idx[e.a];
+      const ib = idx[e.b];
+      if (e.type === "R") {
+        const g = 1 / e.R;
+        if (ia >= 0) A2[ia][ia] += g;
+        if (ib >= 0) A2[ib][ib] += g;
+        if (ia >= 0 && ib >= 0) {
+          A2[ia][ib] -= g;
+          A2[ib][ia] -= g;
+        }
+      } else {
+        const r = rowOf[k];
+        if (ia >= 0) {
+          A2[ia][r] += 1;
+          A2[r][ia] -= 1;
+        }
+        if (ib >= 0) {
+          A2[ib][r] -= 1;
+          A2[r][ib] += 1;
+        }
+        A2[r][N] = e.E;
+      }
+    });
+    const x = gauss(A2, N);
+    const ok = x !== null;
+    const V2 = new Float64Array(nodeCount);
+    if (ok) for (let i = 0; i < nodeCount; i++) V2[i] = idx[i] >= 0 ? x[idx[i]] : 0;
+    const I = elements.map((e, k) => {
+      if (!ok) return 0;
+      if (e.type === "R") return (V2[e.a] - V2[e.b]) / e.R;
+      return x[rowOf[k]];
+    });
+    return { V: V2, I, ok };
+  }
+  function gauss(A2, N) {
+    for (let c = 0; c < N; c++) {
+      let p = c;
+      for (let r = c + 1; r < N; r++) if (Math.abs(A2[r][c]) > Math.abs(A2[p][c])) p = r;
+      if (Math.abs(A2[p][c]) < 1e-15) return null;
+      if (p !== c) [A2[p], A2[c]] = [A2[c], A2[p]];
+      const piv = A2[c];
+      for (let r = c + 1; r < N; r++) {
+        const f = A2[r][c] / piv[c];
+        if (f === 0) continue;
+        const row = A2[r];
+        for (let k = c; k <= N; k++) row[k] -= f * piv[k];
+      }
+    }
+    const x = new Float64Array(N);
+    for (let r = N - 1; r >= 0; r--) {
+      let s = A2[r][N];
+      for (let k = r + 1; k < N; k++) s -= A2[r][k] * x[k];
+      x[r] = s / A2[r][r];
+    }
+    return x;
+  }
+
+  // sims/electrodynamics/dc-circuit/circuits.js
+  var SUB = ["₀", "₁", "₂", "₃"];
+  var load = (st, i) => st.type === "lamp" ? "lamp" : "R";
+  var auto = 0;
+  var W = (a, b) => ({ id: `w${auto++}`, kind: "wire", a, b });
+  var LEAD = (a, b) => ({ id: `l${auto++}`, kind: "lead", a, b });
+  var PRESETS = {
+    ohm: {
+      cols: 8,
+      rows: 4.6,
+      nodes: {
+        TL: [1, 1.15],
+        A2: [3.3, 1.15],
+        Ra: [3.9, 1.15],
+        Rb: [5.7, 1.15],
+        TR: [7, 1.15],
+        BR: [7, 4.15],
+        M: [3.9, 4.15],
+        BL: [1, 4.15],
+        Va: [3.9, 2.55],
+        Vb: [5.7, 2.55]
+      },
+      defaults: { E: 12, R1: 6, sw: { K: true }, type: "R" },
+      edges(st) {
+        auto = 0;
+        return [
+          { id: "E", kind: "src", a: "M", b: "BL", name: "ε", side: "bottom" },
+          W("BL", "TL"),
+          { id: "A", kind: "A", a: "TL", b: "A2", side: "top" },
+          W("A2", "Ra"),
+          { id: "R1", kind: load(st), a: "Ra", b: "Rb", name: "R", side: "top", R: st.R1 },
+          W("Rb", "TR"),
+          W("TR", "BR"),
+          { id: "K", kind: "sw", a: "BR", b: "M", name: "K", side: "bottom" },
+          LEAD("Ra", "Va"),
+          LEAD("Vb", "Rb"),
+          { id: "V", kind: "V", a: "Va", b: "Vb", side: "bottom" }
+        ];
+      }
+    },
+    series: {
+      cols: 10,
+      rows: 5.2,
+      nodes: {
+        TL: [1, 2.2],
+        TR: [9, 2.2],
+        BR: [9, 4.75],
+        BL: [1, 4.75],
+        a1: [1.9, 2.2],
+        b1: [3.3, 2.2],
+        a2: [4.3, 2.2],
+        b2: [5.7, 2.2],
+        a3: [6.7, 2.2],
+        b3: [8.1, 2.2],
+        v1a: [1.9, 1.15],
+        v1b: [3.3, 1.15],
+        v2a: [4.3, 1.15],
+        v2b: [5.7, 1.15],
+        v3a: [6.7, 1.15],
+        v3b: [8.1, 1.15],
+        m1: [7, 4.75],
+        m2: [4.6, 4.75]
+      },
+      defaults: { E: 12, R1: 2, R2: 4, R3: 6, three: true, sw: { K: true }, type: "R" },
+      edges(st) {
+        auto = 0;
+        const e = [
+          { id: "E", kind: "src", a: "m2", b: "BL", name: "ε", side: "bottom" },
+          W("BL", "TL"),
+          W("TL", "a1")
+        ];
+        const n = st.three ? 3 : 2;
+        for (let i = 1; i <= 3; i++) {
+          if (i <= n) {
+            e.push({ id: `R${i}`, kind: load(st), a: `a${i}`, b: `b${i}`, name: `R${SUB[i]}`, side: "bottom", R: st[`R${i}`] });
+            e.push(LEAD(`a${i}`, `v${i}a`), LEAD(`v${i}b`, `b${i}`));
+            e.push({ id: `V${i}`, kind: "V", a: `v${i}a`, b: `v${i}b`, name: `V${SUB[i]}`, side: "top" });
+          } else {
+            e.push(W(`a${i}`, `b${i}`));
+          }
+          e.push(W(`b${i}`, i < 3 ? `a${i + 1}` : "TR"));
+        }
+        e.push(
+          W("TR", "BR"),
+          { id: "A", kind: "A", a: "BR", b: "m1", side: "bottom" },
+          { id: "K", kind: "sw", a: "m1", b: "m2", name: "K", side: "bottom" }
+        );
+        return e;
+      }
+    },
+    parallel: {
+      cols: 10.6,
+      rows: 5.95,
+      nodes: {
+        TL: [1, 1.2],
+        BL: [1, 5.8],
+        ...branchNodes(1, 3.6),
+        ...branchNodes(2, 6),
+        ...branchNodes(3, 8.4)
+      },
+      defaults: { E: 12, R1: 6, R2: 3, R3: 12, three: true, sw: { K: true, K1: true, K2: true, K3: true }, type: "R" },
+      edges(st) {
+        auto = 0;
+        const n = st.three ? 3 : 2;
+        const e = [
+          { id: "E", kind: "src", a: "BL", b: "TL", name: "ε", side: "right" },
+          { id: "A", kind: "A", a: "TL", b: "p1T", side: "top" },
+          { id: "K", kind: "sw", a: "p1B", b: "BL", name: "K", side: "bottom" }
+        ];
+        for (let i = 1; i <= n; i++) {
+          e.push(
+            { id: `K${i}`, kind: "sw", a: `p${i}T`, b: `s${i}`, name: `K${SUB[i]}`, side: "right" },
+            { id: `R${i}`, kind: load(st), a: `s${i}`, b: `m${i}`, name: `R${SUB[i]}`, side: "right", R: st[`R${i}`] },
+            { id: `A${i}`, kind: "A", a: `m${i}`, b: `p${i}B`, name: `A${SUB[i]}`, side: "right" }
+          );
+          if (i < n) e.push(W(`p${i}T`, `p${i + 1}T`), W(`p${i + 1}B`, `p${i}B`));
+        }
+        return e;
+      }
+    },
+    mixed: {
+      cols: 11.3,
+      rows: 5.75,
+      nodes: {
+        TL: [1, 1.2],
+        Aa: [2.7, 1.2],
+        R1a: [3.2, 1.2],
+        R1b: [4.6, 1.2],
+        VpT: [5.4, 1.2],
+        J2T: [6.6, 1.2],
+        J3T: [9.2, 1.2],
+        m2: [6.6, 3.5],
+        m3: [9.2, 3.5],
+        J2B: [6.6, 5.6],
+        J3B: [9.2, 5.6],
+        VpB: [5.4, 5.6],
+        BL: [1, 5.6],
+        V1a: [3.2, 2.4],
+        V1b: [4.6, 2.4]
+      },
+      defaults: { E: 12, R1: 4, R2: 6, R3: 3, sw: { K: true }, type: "R" },
+      edges(st) {
+        auto = 0;
+        return [
+          { id: "E", kind: "src", a: "BL", b: "TL", name: "ε", side: "right" },
+          { id: "A", kind: "A", a: "TL", b: "Aa", side: "top" },
+          W("Aa", "R1a"),
+          { id: "R1", kind: load(st), a: "R1a", b: "R1b", name: "R₁", side: "top", R: st.R1 },
+          W("R1b", "VpT"),
+          W("VpT", "J2T"),
+          W("J2T", "J3T"),
+          { id: "R2", kind: load(st), a: "J2T", b: "m2", name: "R₂", side: "right", R: st.R2, t: 0.52 },
+          { id: "A2", kind: "A", a: "m2", b: "J2B", name: "A₂", side: "right" },
+          { id: "R3", kind: load(st), a: "J3T", b: "m3", name: "R₃", side: "right", R: st.R3, t: 0.52 },
+          { id: "A3", kind: "A", a: "m3", b: "J3B", name: "A₃", side: "right" },
+          W("J3B", "J2B"),
+          W("J2B", "VpB"),
+          { id: "K", kind: "sw", a: "VpB", b: "BL", name: "K", side: "bottom" },
+          LEAD("R1a", "V1a"),
+          LEAD("V1b", "R1b"),
+          { id: "V1", kind: "V", a: "V1a", b: "V1b", name: "V₁", side: "bottom" },
+          { id: "Vp", kind: "V", a: "VpT", b: "VpB", name: "V₂", side: "left", t: 0.705 }
+        ];
+      }
+    },
+    source: {
+      cols: 9.4,
+      rows: 6.2,
+      nodes: {
+        TL: [1, 1.2],
+        T1: [3.8, 1.2],
+        TR: [6.6, 1.2],
+        TRs: [8.2, 1.2],
+        BR: [6.6, 4.7],
+        BRs: [8.2, 4.7],
+        Nn: [5.9, 4.7],
+        Mm: [4.3, 4.7],
+        Pp: [2.7, 4.7],
+        BL: [1, 4.7],
+        Vp: [2.7, 5.85],
+        Vn: [5.9, 5.85]
+      },
+      box: [2.95, 5.65, 4.7],
+      // dashed outline of the real source: x from, x to, y centre
+      defaults: { E: 12, r: 1, RL: 5, sw: { K: true, KS: false }, type: "R" },
+      edges(st) {
+        auto = 0;
+        return [
+          { id: "E", kind: "src", a: "Nn", b: "Mm", name: "ε", side: "top", gap: 0.16 },
+          { id: "r", kind: "R", a: "Mm", b: "Pp", name: "r", side: "top", R: st.r, size: 0.62, gap: 0.38 },
+          W("Pp", "BL"),
+          { id: "A", kind: "A", a: "BL", b: "TL", side: "right" },
+          { id: "K", kind: "sw", a: "TL", b: "T1", name: "K", side: "top" },
+          W("T1", "TR"),
+          { id: "R1", kind: st.type === "lamp" ? "lamp" : "rheo", a: "TR", b: "BR", name: "R", side: "left", R: st.RL, t: 0.42 },
+          W("BR", "Nn"),
+          W("TR", "TRs"),
+          { id: "KS", kind: "sw", a: "TRs", b: "BRs", name: "K₂", side: "right" },
+          W("BRs", "BR"),
+          LEAD("Pp", "Vp"),
+          LEAD("Vn", "Nn"),
+          { id: "V", kind: "V", a: "Vp", b: "Vn", side: "bottom" }
+        ];
+      }
+    }
+  };
+  function branchNodes(i, x) {
+    return {
+      [`p${i}T`]: [x, 1.2],
+      [`s${i}`]: [x, 2.5],
+      [`m${i}`]: [x, 4],
+      [`p${i}B`]: [x, 5.8]
+    };
+  }
+  function initialState(id) {
+    const d = PRESETS[id].defaults;
+    return { ...d, sw: { ...d.sw } };
+  }
+  function evaluate(id, st) {
+    const preset = PRESETS[id];
+    const edges = preset.edges(st);
+    const keys = Object.keys(preset.nodes);
+    const index = new Map(keys.map((k, i) => [k, i]));
+    const elements = [];
+    const elemOf = /* @__PURE__ */ new Map();
+    for (const e of edges) {
+      const a = index.get(e.a), b = index.get(e.b);
+      let el = null;
+      switch (e.kind) {
+        case "wire":
+        case "lead":
+        case "A":
+          el = { type: "E", a, b, E: 0 };
+          break;
+        case "sw":
+          if (st.sw[e.id]) el = { type: "E", a, b, E: 0 };
+          break;
+        case "src":
+          el = { type: "E", a, b, E: st.E };
+          break;
+        case "R":
+        case "lamp":
+        case "rheo":
+          el = { type: "R", a, b, R: e.R };
+          break;
+        default:
+          break;
+      }
+      if (el) {
+        elemOf.set(e.id, elements.length);
+        elements.push(el);
+      }
+    }
+    const src = edges.find((e) => e.kind === "src");
+    const sol2 = solve(keys.length, elements, index.get(src.a));
+    const phi = {};
+    keys.forEach((k, i) => {
+      phi[k] = sol2.V[i];
+    });
+    const res = {};
+    for (const e of edges) {
+      const k = elemOf.get(e.id);
+      const I = k === void 0 ? 0 : clean(sol2.I[k]);
+      const U = clean(phi[e.a] - phi[e.b]);
+      res[e.id] = { I, U, P: U * I };
+    }
+    return { edges, phi, res, ok: sol2.ok };
+  }
+  var clean = (v) => Math.abs(v) < 1e-9 ? 0 : v;
+
+  // sims/electrodynamics/dc-circuit/report.js
+  var SUB2 = ["₀", "₁", "₂", "₃"];
+  function num(v) {
+    if (!Number.isFinite(v)) return "∞";
+    if (Math.abs(v) < 5e-3) return "0.00";
+    return Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(2);
+  }
+  var ohm = (R) => Number.isInteger(R) ? String(R) : R.toFixed(1);
+  var V = (v) => `${num(v)} Վ`;
+  var A = (v) => `${num(v)} Ա`;
+  var W2 = (v) => `${num(v)} Վտ`;
+  var OHM = (v) => `${Number.isFinite(v) ? num(v) : "∞"} Օմ`;
+  var OK = ' <span class="ok">✓</span>';
+  var near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+  var KIND = { R: "ռեզիստոր", lamp: "լամպ", rheo: "ռեոստատ" };
+  function external(sol2, st) {
+    const I = sol2.res.E.I;
+    const U = st.E - I * (st.r ?? 0);
+    if (I <= 1e-9) return Infinity;
+    return Math.max(0, U / I);
+  }
+  function loadCard(sol2, e, color) {
+    const { U, I, P: P2 } = sol2.res[e.id];
+    return {
+      title: `<span class="sym">${e.name}</span> \xB7 ${KIND[e.kind]}`,
+      color,
+      lines: [["R", `${ohm(e.R)} Օմ`], ["U", V(Math.abs(U))], ["I", A(Math.abs(I))], ["P", W2(Math.abs(P2))]]
+    };
+  }
+  function sourceCard(st, sol2) {
+    const I = sol2.res.E.I;
+    const lines = [["ε", V(st.E)]];
+    if (st.r !== void 0) lines.push(["r", `${ohm(st.r)} Օմ`]);
+    lines.push(["I", A(I)], ["P = εI", W2(st.E * I)]);
+    return { title: st.r !== void 0 ? 'Աղբյուր \xB7 <span class="sym">ε, r</span>' : 'Աղբյուր \xB7 <span class="sym">ε (r = 0)</span>', color: "var(--text-2)", lines };
+  }
+  var COL = ["var(--coral)", "var(--teal)", "var(--amber)"];
+  function report(id, st, sol2) {
+    const loads = sol2.edges.filter((e) => e.kind === "R" || e.kind === "lamp" || e.kind === "rheo").filter((e) => e.id !== "r");
+    const r = (k) => sol2.res[k];
+    const I = sol2.res.E.I;
+    const Rext = external(sol2, st);
+    const closed = st.sw.K;
+    const out = { stats: [], checks: "", warn: "", cards: [], formula: "" };
+    out.cards = loads.map((e, i) => loadCard(sol2, e, COL[i]));
+    out.cards.push(sourceCard(st, sol2));
+    const openMsg = "<b>Բանալի K-ն բաց է</b>, շղթան փակ չէ, և հոսանք չի անցնում։ Սեղմեք բանալու վրա՝ այն փակելու համար։";
+    if (id === "ohm") {
+      const U = r("V").U, Ia = r("A").I;
+      out.stats = [
+        ["ԷլՇՈՒ ε", V(st.E)],
+        ["Դիմադրություն R", `${ohm(st.R1)} Օմ`],
+        ["Ամպերաչափ I", A(Ia)],
+        ["Վոլտաչափ U", V(U)],
+        ["Հզորություն P = UI", W2(U * Ia)]
+      ];
+      out.checks = closed ? `<b>Օհմի օրենք</b><br>I = U / R = ${num(U)} / ${ohm(st.R1)} = ${A(U / st.R1)}${near(U / st.R1, Ia) ? OK : ""}` : openMsg;
+      out.formula = "<b>I = U / R</b><br>Օհմի օրենքը շղթայի տեղամասի համար<br><br><b>P = UI = I\xB2R = U\xB2/R</b><br>հոսանքի հզորությունը<br><br>I(U) գրաֆիկը ուղիղ է, որի թեքությունը 1/R է։";
+    }
+    if (id === "series") {
+      const n = st.three ? 3 : 2;
+      const ks = Array.from({ length: n }, (_, i) => i + 1);
+      const Us = ks.map((k) => r(`V${k}`).U);
+      const Is = ks.map((k) => r(`R${k}`).I);
+      const sumU = Us.reduce((s, u) => s + u, 0);
+      const sumR = ks.reduce((s, k) => s + st[`R${k}`], 0);
+      out.stats = [
+        ["ԷլՇՈՒ ε", V(st.E)],
+        ["Ընդհանուր դիմադրություն R", OHM(sumR)],
+        ["Հոսանքի ուժ I", A(r("A").I)],
+        ...ks.map((k, i) => [`Լարում U${SUB2[k]}`, V(Us[i])])
+      ];
+      out.checks = (closed ? "" : `${openMsg}<br><br>`) + `<b>Լարումները գումարվում են</b><br>${ks.map((k) => `U${SUB2[k]}`).join(" + ")} = ${Us.map(num).join(" + ")} = ${V(sumU)}${closed && near(sumU, st.E) ? " = ε" + OK : ""}<br><b>Հոսանքը նույնն է</b><br>${ks.map((k) => `I${SUB2[k]}`).join(" = ")} = I = ${A(r("A").I)}${Is.every((x) => near(x, r("A").I)) ? OK : ""}<br><b>Դիմադրությունները գումարվում են</b><br>R = ${ks.map((k) => ohm(st[`R${k}`])).join(" + ")} = ${OHM(sumR)}`;
+      out.formula = "<b>I = I₁ = I₂ = I₃</b><br>բոլոր տարրերով անցնում է նույն հոսանքը<br><br><b>U = U₁ + U₂ + U₃</b><br>լարումները գումարվում են<br><br><b>R = R₁ + R₂ + R₃</b><br><br><b>U₁ / U₂ = R₁ / R₂</b><br>ավելի մեծ դիմադրության վրա լարումն ավելի մեծ է";
+    }
+    if (id === "parallel") {
+      const n = st.three ? 3 : 2;
+      const ks = Array.from({ length: n }, (_, i) => i + 1);
+      const Is = ks.map((k) => r(`A${k}`).I);
+      const on = ks.filter((k) => st.sw[`K${k}`]);
+      const sumI = Is.reduce((s, x) => s + x, 0);
+      const Rpar = on.length ? 1 / on.reduce((s, k) => s + 1 / st[`R${k}`], 0) : Infinity;
+      out.stats = [
+        ["ԷլՇՈՒ ε", V(st.E)],
+        ["Ընդհանուր դիմադրություն R", OHM(closed ? Rpar : Infinity)],
+        ["Գլխավոր ամպերաչափ I", A(r("A").I)],
+        ...ks.map((k, i) => [`Ճյուղի հոսանք I${SUB2[k]}`, A(Is[i])])
+      ];
+      const offs = ks.filter((k) => !st.sw[`K${k}`]);
+      let html = closed ? "" : `${openMsg}<br><br>`;
+      html += `<b>Հոսանքները գումարվում են</b><br>${ks.map((k) => `I${SUB2[k]}`).join(" + ")} = ${Is.map(num).join(" + ")} = ${A(sumI)}${near(sumI, r("A").I) ? " = I" + OK : ""}`;
+      if (offs.length) html += `<br><span class="muted">${offs.map((k) => `K${SUB2[k]}`).join(", ")} բաց է, ուստի այդ ճյուղով հոսանք չկա։</span>`;
+      if (on.length && closed) {
+        const Us = on.map((k) => r(`R${k}`).U);
+        html += `<br><b>Լարումը նույնն է</b><br>${on.map((k) => `U${SUB2[k]}`).join(" = ")} = ${V(Us[0])}${Us.every((u) => near(u, st.E)) ? " = ε" + OK : ""}`;
+        html += `<br><b>Հաղորդականությունները գումարվում են</b><br>1/R = ${on.map((k) => `1/${ohm(st[`R${k}`])}`).join(" + ")} ⇒ R = ${OHM(Rpar)}${near(Rpar, Rext) ? OK : ""}`;
+      }
+      out.checks = html;
+      out.formula = "<b>U = U₁ = U₂ = U₃</b><br>բոլոր ճյուղերի լարումը նույնն է<br><br><b>I = I₁ + I₂ + I₃</b><br>հոսանքները գումարվում են<br><br><b>1/R = 1/R₁ + 1/R₂ + 1/R₃</b><br>երկու ճյուղի դեպքում՝ R = R₁R₂ / (R₁ + R₂)<br><br><b>I₁ / I₂ = R₂ / R₁</b>";
+    }
+    if (id === "mixed") {
+      const R23 = st.R2 * st.R3 / (st.R2 + st.R3);
+      const Rt = st.R1 + R23;
+      const U1 = r("V1").U, Up = r("Vp").U, I2 = r("A2").I, I3 = r("A3").I, Im = r("A").I;
+      out.stats = [
+        ["ԷլՇՈՒ ε", V(st.E)],
+        ["R₂ ∥ R₃", OHM(R23)],
+        ["Ընդհանուր դիմադրություն R", OHM(closed ? Rt : Infinity)],
+        ["Գլխավոր հոսանք I", A(Im)],
+        ["Լարում R₁-ի վրա U₁", V(U1)],
+        ["Զուգահեռ մասի լարում U₂", V(Up)],
+        ["Ճյուղերի հոսանքներ I₂, I₃", `${num(I2)}, ${num(I3)} Ա`]
+      ];
+      out.checks = (closed ? "" : `${openMsg}<br><br>`) + `<b>Ընդհանուր դիմադրությունը</b><br>R = R₁ + R₂R₃/(R₂ + R₃) = ${ohm(st.R1)} + ${num(R23)} = ${OHM(Rt)}${closed && near(Rt, Rext) ? OK : ""}<br><b>Գլխավոր հոսանքը բաժանվում է</b><br>I₂ + I₃ = ${num(I2)} + ${num(I3)} = ${A(I2 + I3)}${near(I2 + I3, Im) ? " = I" + OK : ""}<br><b>Լարումները գումարվում են</b><br>U₁ + U₂ = ${num(U1)} + ${num(Up)} = ${V(U1 + Up)}${closed && near(U1 + Up, st.E) ? " = ε" + OK : ""}`;
+      out.formula = "<b>R = R₁ + R₂R₃ / (R₂ + R₃)</b><br>նախ փոխարինում ենք զուգահեռ մասը մեկ համարժեք դիմադրությամբ<br><br><b>I = ε / R,  U₁ = IR₁</b><br><br><b>U₂ = ε − U₁,  I₂ = U₂ / R₂,  I₃ = U₂ / R₃</b>";
+    }
+    if (id === "source") {
+      const Im = r("A").I, U = r("V").U;
+      const Isc = st.E / st.r;
+      const Pl = r("R1").P;
+      const Pmax = st.E * st.E / (4 * st.r);
+      out.stats = [
+        ["ԷլՇՈՒ ε", V(st.E)],
+        ["Ներքին դիմադրություն r", `${ohm(st.r)} Օմ`],
+        ["Արտաքին դիմադրություն R", OHM(Rext)],
+        ["Հոսանքի ուժ I", A(Im)],
+        ["Սեղմերի լարում U", V(U)],
+        ["Կարճ միացման հոսանք ε/r", A(Isc)],
+        ["Բեռի հզորություն P", W2(Pl)],
+        ["ՕԳԳ η = U/ε", Im > 0 ? `${(100 * U / st.E).toFixed(1)} %` : "—"]
+      ];
+      out.checks = closed ? `<b>Լրիվ շղթայի Օհմի օրենք</b><br>I = ε / (R + r) = ${num(st.E)} / (${num(Rext)} + ${ohm(st.r)}) = ${A(st.E / (Rext + st.r))}${near(st.E / (Rext + st.r), Im) ? OK : ""}<br><b>Սեղմերի լարում</b><br>U = ε − Ir = ${num(st.E)} − ${num(Im)}\xB7${ohm(st.r)} = ${V(st.E - Im * st.r)}${near(st.E - Im * st.r, U) ? OK : ""}<br><b>Բեռի առավելագույն հզորություն</b><br>R = r = ${ohm(st.r)} Օմ դեպքում՝ P<sub>max</sub> = ε\xB2/4r = ${W2(Pmax)}` : `${openMsg}<br><br>Բաց շղթայում I = 0, ուստի վոլտաչափը ցույց է տալիս հենց ԷլՇՈՒ-ն՝ U = ε = ${V(U)}։`;
+      if (closed && st.sw.KS) {
+        out.warn = `<b>Կարճ միացում։</b> K₂ բանալին միացրել է աղբյուրի սեղմերը առանց բեռի, արտաքին դիմադրությունը ≈ 0։ Հոսանքը սահմանափակում է միայն ներքին դիմադրությունը՝ I = ε / r = ${A(Isc)}, սեղմերի լարումը՝ U = 0, իսկ ամբողջ ${W2(st.E * Isc)} հզորությունն անջատվում է աղբյուրի ներսում։ Իրական մարտկոցն այդպիսի ռեժիմում արագ տաքանում և փչանում է։`;
+      }
+      out.formula = "<b>I = ε / (R + r)</b><br>Օհմի օրենքը լրիվ շղթայի համար<br><br><b>U = ε − Ir = IR</b><br>սեղմերի լարումը<br><br><b>I<sub>կ.մ.</sub> = ε / r</b><br>կարճ միացման հոսանքը (R = 0)<br><br><b>P = ε\xB2R / (R + r)\xB2</b><br>առավելագույնն է R = r դեպքում՝ P<sub>max</sub> = ε\xB2 / 4r";
+    }
+    return out;
+  }
+
+  // sims/electrodynamics/dc-circuit/main.js
+  var U_MAX = 74;
+  var SPEED = 0.55;
+  var SPEED_MAX = 7;
+  var LAMP_FULL = 30;
+  var C = themed((light) => ({
+    wire: light ? "#4b5373" : "#9ba4c4",
+    sym: COLORS.text,
+    fill: COLORS.canvasBg,
+    amm: COLORS.teal,
+    volt: COLORS.purple,
+    lamp: light ? "#f0a500" : "#ffcf4d",
+    carrier: COLORS.amber,
+    electron: COLORS.blue,
+    current: COLORS.coral,
+    lo: COLORS.blue,
+    hi: COLORS.red,
+    sw: COLORS.purple,
+    series: [COLORS.teal, COLORS.coral, COLORS.amber, COLORS.blue]
+  }));
+  var states = Object.fromEntries(Object.keys(PRESETS).map((id) => [id, initialState(id)]));
+  var current = "ohm";
+  var S = () => states[current];
+  var sol = null;
+  var rep = null;
+  var showElectrons = false;
+  var showPotential = false;
+  var hoverSwitch = null;
+  var chartDirty = true;
+  var phase = /* @__PURE__ */ new Map();
+  var ohmSeries = [];
+  var srcPts = [];
+  var srcKey = "";
+  var cv = byId("cv");
+  var L = null;
+  function layout(W3) {
+    const p = PRESETS[current];
+    const u = Math.min((W3 - 12) / p.cols, U_MAX);
+    return { u, ox: (W3 - p.cols * u) / 2, oy: 4, H: Math.round(p.rows * u + 44), fs: clamp(u * 0.3, 10.5, 13) };
+  }
+  var view = fluidCanvas(cv, { height: (w) => layout(w).H });
+  var chart = fluidCanvas(byId("chart"), {
+    height: (w) => Math.round(clamp(w * 0.5, 220, 320)),
+    onResize: () => {
+      chartDirty = true;
+    }
+  });
+  var P = (k) => {
+    const [x, y] = PRESETS[current].nodes[k];
+    return [L.ox + x * L.u, L.oy + y * L.u];
+  };
+  var emf = bindRange("emf", { format: (v) => `${v.toFixed(1)} Վ`, onInput: (v) => set("E", v) });
+  var rInt = bindRange("rInt", { format: (v) => `${v.toFixed(1)} Օմ`, onInput: (v) => set("r", v) });
+  var RL = bindRange("RL", { format: (v) => `${v.toFixed(1)} Օմ`, onInput: (v) => set("RL", v) });
+  var Rs = [1, 2, 3].map((i) => bindRange(`R${i}`, { format: (v) => `${v} Օմ`, onInput: (v) => set(`R${i}`, v) }));
+  var typeCtl = bindSegmented("type", { onChange: (v) => set("type", v) });
+  var third = bindCheckbox("third", { onChange: (v) => set("three", v) });
+  var SW = ["K", "K1", "K2", "K3", "KS"];
+  var swCtl = Object.fromEntries(SW.map((k) => [k, bindCheckbox(`sw${k}`, {
+    onChange: (v) => {
+      S().sw[k] = v;
+      update();
+    }
+  })]));
+  bindCheckbox("electrons", { onChange: (v) => {
+    showElectrons = v;
+    syncLegend();
+  } });
+  bindCheckbox("potential", { onChange: (v) => {
+    showPotential = v;
+    syncLegend();
+  } });
+  onClick("clearBtn", () => {
+    if (current === "ohm") ohmSeries = [];
+    else srcPts = [];
+    record();
+    chartDirty = true;
+  });
+  function set(key, v) {
+    S()[key] = v;
+    update(key);
+  }
+  var field = (id) => byId(id).closest(".field");
+  var LABELS = {
+    ohm: { R1: "Դիմադրություն R" },
+    series: { R1: "Դիմադրություն R₁", third: "Երրորդ սպառիչը (R₃)" },
+    parallel: { R1: "Դիմադրություն R₁", third: "Երրորդ ճյուղը (R₃)" },
+    mixed: { R1: "Դիմադրություն R₁" }
+  };
+  function syncPanel() {
+    const st = S();
+    const id = current;
+    const has = (...ids) => ids.includes(id);
+    emf.set(st.E, { silent: true });
+    field("rInt").hidden = !has("source");
+    field("RL").hidden = !has("source");
+    field("R1").hidden = has("source");
+    field("R2").hidden = !has("series", "parallel", "mixed");
+    field("R3").hidden = !has("series", "parallel", "mixed");
+    byId("third").closest(".check").hidden = !has("series", "parallel");
+    if (has("source")) {
+      rInt.set(st.r, { silent: true });
+      RL.set(st.RL, { silent: true });
+    }
+    [1, 2, 3].forEach((i) => {
+      if (st[`R${i}`] !== void 0) Rs[i - 1].set(st[`R${i}`], { silent: true });
+    });
+    if (LABELS[id]) {
+      byId("R1Label").textContent = LABELS[id].R1;
+      if (LABELS[id].third) byId("thirdLabel").textContent = LABELS[id].third;
+    }
+    third.set(!!st.three, { silent: true });
+    Rs[2].input.disabled = has("series", "parallel") && !st.three;
+    typeCtl.set(st.type, { silent: true });
+    byId("loadTitle").textContent = has("source") ? "Բեռ" : "Սպառիչներ";
+    SW.forEach((k) => {
+      const on = k in st.sw && !(k === "K3" && !st.three);
+      swCtl[k].input.closest(".check").hidden = !on;
+      if (k in st.sw) swCtl[k].set(st.sw[k], { silent: true });
+    });
+    const charted = has("ohm", "source");
+    byId("chartBox").hidden = !charted;
+    byId("chartCap").textContent = id === "ohm" ? "Վոլտաչափի և ամպերաչափի ցուցմունքները կետերով նշվում են գրաֆիկում ամեն անգամ, երբ փոխում եք ε-ն։ Նույն R-ի կետերն ընկած են սկզբնակետով անցնող ուղղի վրա, որի թեքությունը 1/R է։ R-ը փոխելիս սկսվում է նոր շարք։" : "Բեռում անջատվող հզորությունը P(R) = ε\xB2R / (R + r)\xB2։ Կետերը նշվում են R-ը փոխելիս։ Հզորությունն առավելագույնն է, երբ բեռի դիմադրությունը հավասար է ներքին դիմադրությանը՝ R = r։";
+    byId("clearBtn").hidden = !charted;
+  }
+  function syncLegend() {
+    byId("carrierDot").style.setProperty("--c", showElectrons ? "var(--blue)" : "var(--amber)");
+    byId("carrierText").textContent = showElectrons ? "էլեկտրոններ (շարժվում են հոսանքին հակառակ)" : "լիցքակիրներ (պայմանական ուղղությամբ)";
+    byId("potLegend").hidden = !showPotential;
+  }
+  function update(trigger) {
+    sol = evaluate(current, S());
+    rep = report(current, S(), sol);
+    syncPanel();
+    setHTML("stats", rep.stats.map(([k, v]) => `<div class="stat"><dt>${k}</dt><dd>${v}</dd></div>`).join(""));
+    setHTML("checks", rep.checks);
+    setHTML("warn", rep.warn);
+    byId("warn").hidden = !rep.warn;
+    setHTML("formula", rep.formula);
+    setHTML("cards", rep.cards.map((c) => `<div class="readout"><div class="readout__title"><i class="swatch" style="--c: ${c.color}"></i>${c.title}</div>` + c.lines.map(([k, v]) => `${k} = <b>${v}</b>`).join("<br>") + "</div>").join(""));
+    record(trigger);
+    chartDirty = true;
+  }
+  function record(trigger) {
+    const st = S();
+    if (current === "ohm") {
+      if (!st.sw.K) return;
+      const U = sol.res.V.U, I = sol.res.A.I;
+      let s = ohmSeries[ohmSeries.length - 1];
+      if (!s || s.R !== st.R1) {
+        if (s && s.pts.length <= 1 && trigger === "R1") ohmSeries.pop();
+        s = { R: st.R1, pts: [] };
+        ohmSeries.push(s);
+        if (ohmSeries.length > 4) ohmSeries.shift();
+      }
+      s.pts = s.pts.filter(([u]) => Math.abs(u - U) > 0.01);
+      s.pts.push([U, I]);
+    } else if (current === "source") {
+      const key = `${st.E}|${st.r}`;
+      if (key !== srcKey) {
+        srcKey = key;
+        srcPts = [];
+      }
+      if (!st.sw.K || st.sw.KS) return;
+      const R = st.RL, Pl = sol.res.R1.P;
+      srcPts = srcPts.filter(([r]) => Math.abs(r - R) > 0.05);
+      srcPts.push([R, Pl]);
+    }
+  }
+  var tabs = bindTabs("tabs", {
+    hash: true,
+    onChange: (id) => {
+      current = id;
+      phase.clear();
+      cv.style.height = `${layout(view.width).H}px`;
+      update();
+    }
+  });
+  current = tabs.value;
+  function switchAt(p) {
+    if (!sol) return null;
+    for (const e of sol.edges) {
+      if (e.kind !== "sw") continue;
+      const g = geom(e);
+      if (Math.hypot(p.x - g.cx, p.y - g.cy) < Math.max(0.62 * L.u, 22)) return e.id;
+    }
+    return null;
+  }
+  cv.addEventListener("pointerdown", (ev) => {
+    const k = switchAt(pointerPos(view, ev));
+    if (!k) return;
+    S().sw[k] = !S().sw[k];
+    update();
+  });
+  cv.addEventListener("pointermove", (ev) => {
+    hoverSwitch = switchAt(pointerPos(view, ev));
+    cv.style.cursor = hoverSwitch ? "pointer" : "";
+  });
+  cv.addEventListener("pointerleave", () => {
+    hoverSwitch = null;
+  });
+  function symSize(e) {
+    const u = L.u;
+    switch (e.kind) {
+      case "R":
+      case "rheo":
+        return [0.6 * u * (e.size ?? 1), 0.2 * u];
+      case "lamp":
+        return [0.34 * u, 0.34 * u];
+      case "A":
+      case "V":
+        return [0.33 * u, 0.33 * u];
+      case "src":
+        return [0.11 * u, 0.42 * u];
+      case "sw":
+        return [0.45 * u, 0.12 * u];
+      default:
+        return [0, 0];
+    }
+  }
+  function geom(e) {
+    const [ax, ay] = P(e.a);
+    const [bx, by] = P(e.b);
+    const len = Math.hypot(bx - ax, by - ay);
+    const dx = (bx - ax) / len, dy = (by - ay) / len;
+    const t = e.t ?? 0.5;
+    const [hl, ht] = symSize(e);
+    const horiz = Math.abs(dx) > 0.5;
+    return {
+      ax,
+      ay,
+      bx,
+      by,
+      len,
+      dx,
+      dy,
+      t,
+      hl,
+      ht,
+      cx: ax + dx * len * t,
+      cy: ay + dy * len * t,
+      bw: horiz ? hl : ht,
+      bh: horiz ? ht : hl
+      // half-extent of the symbol on screen
+    };
+  }
+  var SIDE = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+  function mix(hexA, hexB, t) {
+    const a = parseInt(hexA.slice(1), 16), b = parseInt(hexB.slice(1), 16);
+    const ch = (s) => Math.round(lerp(a >> s & 255, b >> s & 255, t));
+    return `#${(1 << 24 | ch(16) << 16 | ch(8) << 8 | ch(0)).toString(16).slice(1)}`;
+  }
+  function wireColor(node) {
+    if (!showPotential) return C.wire;
+    const E = S().E;
+    return mix(C.lo, C.hi, E > 0 ? clamp(sol.phi[node] / E, 0, 1) : 0);
+  }
+  function drawScene() {
+    const { ctx } = view;
+    L = layout(view.width);
+    clear(ctx, view.width, view.height, COLORS.canvasBg);
+    if (!sol) return;
+    const u = L.u;
+    const lw = clamp(u * 0.045, 1.6, 3);
+    const edges = sol.edges;
+    const G = new Map(edges.map((e) => [e.id, geom(e)]));
+    if (PRESETS[current].box) drawSourceBox();
+    ctx.lineCap = "round";
+    for (const e of edges) {
+      const g = G.get(e.id);
+      const s1 = g.len * g.t - g.hl, s2 = g.len * (1 - g.t) - g.hl;
+      const dash = e.kind === "lead" || e.kind === "V" ? [4, 4] : null;
+      const w = e.kind === "lead" || e.kind === "V" ? lw * 0.7 : lw;
+      if (s1 > 0) line(ctx, g.ax, g.ay, g.ax + g.dx * s1, g.ay + g.dy * s1, { color: wireColor(e.a), width: w, dash, cap: "round" });
+      if (s2 > 0) line(ctx, g.bx - g.dx * s2, g.by - g.dy * s2, g.bx, g.by, { color: wireColor(e.b), width: w, dash, cap: "round" });
+    }
+    const deg = {};
+    for (const e of edges) {
+      deg[e.a] = (deg[e.a] || 0) + 1;
+      deg[e.b] = (deg[e.b] || 0) + 1;
+    }
+    for (const [k, d] of Object.entries(deg)) {
+      if (d >= 3) {
+        const [x, y] = P(k);
+        circle(ctx, x, y, Math.max(3, u * 0.07), { fill: wireColor(k) });
+      }
+    }
+    drawCarriers(G);
+    drawArrows(G);
+    for (const e of edges) drawSymbol(e, G.get(e.id));
+    for (const e of edges) drawLabel(e, G.get(e.id));
+  }
+  function drawSourceBox() {
+    const { ctx } = view;
+    const [x0, x1, y] = PRESETS[current].box;
+    const u = L.u;
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = alpha(COLORS.text3, 0.8);
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, L.ox + x0 * u, L.oy + (y - 0.55) * u, (x1 - x0) * u, 1.1 * u, 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawCarriers(G) {
+    const { ctx } = view;
+    const u = L.u;
+    const color = showPotential ? COLORS.text : showElectrons ? C.electron : C.carrier;
+    const r = clamp(u * 0.062, 2, 3.8);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const e of sol.edges) {
+      if (e.kind === "V" || e.kind === "lead") continue;
+      const g = G.get(e.id);
+      const n = Math.max(1, Math.round(g.len / (0.42 * u)));
+      const sp = g.len / n;
+      const off = ((phase.get(e.id) || 0) % sp + sp) % sp;
+      const mid = g.len * g.t, keep = g.hl + (e.kind === "src" ? 3 : 4);
+      for (let j = 0; j < n; j++) {
+        const s = off + j * sp;
+        if (g.hl > 0 && Math.abs(s - mid) < keep) continue;
+        const x = g.ax + g.dx * s, y = g.ay + g.dy * s;
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, TAU);
+      }
+    }
+    ctx.fill();
+  }
+  function stepCarriers(dt) {
+    if (!sol) return;
+    const u = L.u;
+    const dir = showElectrons ? -1 : 1;
+    for (const e of sol.edges) {
+      const I = sol.res[e.id].I;
+      const v = clamp(SPEED * I, -SPEED_MAX, SPEED_MAX) * u * dir;
+      phase.set(e.id, (phase.get(e.id) || 0) + v * dt);
+    }
+  }
+  function drawArrows(G) {
+    const { ctx } = view;
+    const u = L.u;
+    const h = clamp(u * 0.17, 6, 11);
+    ctx.fillStyle = C.current;
+    for (const e of sol.edges) {
+      if (e.kind === "V" || e.kind === "lead") continue;
+      const I = sol.res[e.id].I;
+      if (Math.abs(I) < 1e-6) continue;
+      const g = G.get(e.id);
+      let s, room;
+      if (g.hl === 0) {
+        s = g.len / 2;
+        room = g.len;
+      } else {
+        const s1 = g.len * g.t - g.hl, s2 = g.len * (1 - g.t) - g.hl;
+        if (s1 >= s2) {
+          s = s1 / 2;
+          room = s1;
+        } else {
+          s = g.len - s2 / 2;
+          room = s2;
+        }
+      }
+      if (room < 0.42 * u) continue;
+      const sg = Math.sign(I);
+      const x = g.ax + g.dx * s, y = g.ay + g.dy * s;
+      const fx = g.dx * sg, fy = g.dy * sg;
+      ctx.beginPath();
+      ctx.moveTo(x + fx * h * 0.6, y + fy * h * 0.6);
+      ctx.lineTo(x - fx * h * 0.4 - fy * h * 0.45, y - fy * h * 0.4 + fx * h * 0.45);
+      ctx.lineTo(x - fx * h * 0.4 + fy * h * 0.45, y - fy * h * 0.4 - fx * h * 0.45);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  function drawSymbol(e, g) {
+    const { ctx } = view;
+    const u = L.u;
+    const lw = clamp(u * 0.04, 1.5, 2.6);
+    const ang = Math.atan2(g.dy, g.dx);
+    const res = sol.res[e.id];
+    ctx.save();
+    ctx.translate(g.cx, g.cy);
+    ctx.rotate(ang);
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = C.sym;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    switch (e.kind) {
+      case "R":
+      case "rheo": {
+        ctx.fillStyle = C.fill;
+        ctx.beginPath();
+        ctx.rect(-g.hl, -g.ht, 2 * g.hl, 2 * g.ht);
+        ctx.fill();
+        ctx.stroke();
+        if (e.kind === "rheo") {
+          const x0 = -g.hl * 0.75, y0 = g.ht * 2.1, x1 = g.hl * 0.75, y1 = -g.ht * 2.1;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+          const a = Math.atan2(y1 - y0, x1 - x0), hh = Math.max(6, u * 0.13);
+          ctx.fillStyle = C.sym;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x1 - hh * Math.cos(a - 0.4), y1 - hh * Math.sin(a - 0.4));
+          ctx.lineTo(x1 - hh * Math.cos(a + 0.4), y1 - hh * Math.sin(a + 0.4));
+          ctx.closePath();
+          ctx.fill();
+        }
+        break;
+      }
+      case "lamp": {
+        const b = clamp(Math.abs(res.P) / LAMP_FULL, 0, 1);
+        const r = g.hl;
+        if (b > 4e-3) {
+          const R = r * (1.3 + 2.4 * Math.sqrt(b));
+          const grad = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, R);
+          grad.addColorStop(0, alpha(C.lamp, 0.85 * Math.sqrt(b)));
+          grad.addColorStop(1, alpha(C.lamp, 0));
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, R, 0, TAU);
+          ctx.fill();
+        }
+        circle(ctx, 0, 0, r, { fill: b > 4e-3 ? mix(C.fill, C.lamp, 0.25 + 0.7 * b) : C.fill, stroke: C.sym, width: lw });
+        const k = r * Math.SQRT1_2;
+        ctx.beginPath();
+        ctx.moveTo(-k, -k);
+        ctx.lineTo(k, k);
+        ctx.moveTo(-k, k);
+        ctx.lineTo(k, -k);
+        ctx.stroke();
+        break;
+      }
+      case "A":
+      case "V":
+        circle(ctx, 0, 0, g.hl, { fill: C.fill, stroke: e.kind === "A" ? C.amm : C.volt, width: lw * 1.1 });
+        break;
+      case "src": {
+        const gap = g.hl;
+        ctx.lineCap = "butt";
+        line(ctx, -gap, -0.22 * u, -gap, 0.22 * u, { color: C.sym, width: lw * 2.4 });
+        line(ctx, gap, -0.42 * u, gap, 0.42 * u, { color: C.sym, width: lw });
+        break;
+      }
+      case "sw": {
+        const closed = S().sw[e.id];
+        const [sx, sy] = SIDE[e.side];
+        const rise = -(sx * -g.dy + sy * g.dx) >= 0 ? 1 : -1;
+        const hot = hoverSwitch === e.id;
+        circle(ctx, 0, 0, Math.max(0.6 * u, 20), { fill: alpha(C.sw, hot ? 0.16 : 0.07) });
+        const th = closed ? 0 : 0.5;
+        const Lv = 2 * g.hl;
+        line(ctx, -g.hl, 0, -g.hl + Lv * Math.cos(th), rise * Lv * Math.sin(th), { color: closed ? C.sym : C.sw, width: lw * 1.2, cap: "round" });
+        circle(ctx, -g.hl, 0, Math.max(2.5, u * 0.06), { fill: C.sym });
+        circle(ctx, g.hl, 0, Math.max(2.5, u * 0.06), { fill: C.fill, stroke: C.sym, width: lw * 0.8 });
+        break;
+      }
+      default:
+        break;
+    }
+    ctx.restore();
+    if (e.kind === "A" || e.kind === "V") {
+      text(view.ctx, e.kind, g.cx, g.cy + 0.5, {
+        color: e.kind === "A" ? C.amm : C.volt,
+        size: clamp(u * 0.32, 11, 17),
+        weight: 700,
+        align: "center"
+      });
+    }
+    if (e.kind === "src") {
+      const [sx, sy] = SIDE[e.side];
+      const off = 0.42 * u + 8;
+      const fs = clamp(u * 0.26, 11, 15);
+      const px = g.cx - sx * off, py = g.cy - sy * off;
+      const along = g.hl + 0.16 * u;
+      text(view.ctx, "+", px + g.dx * along, py + g.dy * along, { color: COLORS.text2, size: fs, weight: 700, align: "center" });
+      text(view.ctx, "−", px - g.dx * along, py - g.dy * along, { color: COLORS.text2, size: fs, weight: 700, align: "center" });
+    }
+  }
+  function drawLabel(e, g) {
+    if (!e.side || e.kind === "wire" || e.kind === "lead") return;
+    const { ctx } = view;
+    const st = S();
+    const fs = L.fs;
+    const lh = fs + 3;
+    let lines;
+    const meter = e.kind === "A" || e.kind === "V";
+    if (meter) {
+      const r = sol.res[e.id];
+      lines = [e.kind === "A" ? `${num(Math.abs(r.I))} Ա` : `${num(Math.abs(r.U))} Վ`];
+    } else if (e.kind === "src") {
+      lines = ["ε", `${num(st.E)} Վ`];
+    } else if (e.kind === "sw") {
+      lines = [e.name];
+    } else {
+      lines = [e.name, `${ohm(e.R)} Օմ`];
+    }
+    ctx.save();
+    ctx.font = font(fs, { family: "mono", weight: 600 });
+    const w = Math.max(...lines.map((s) => ctx.measureText(s).width));
+    ctx.restore();
+    const h = lines.length * lh;
+    const gap = (meter ? 6 : 5) + ((e.gap ?? 0) + (e.kind === "rheo" ? 0.24 : 0)) * L.u;
+    const bh = e.kind === "sw" ? Math.max(0.12 * L.u, 6) : g.bh;
+    let x, y;
+    switch (e.side) {
+      case "top":
+        x = g.cx - w / 2;
+        y = g.cy - bh - gap - h;
+        break;
+      case "bottom":
+        x = g.cx - w / 2;
+        y = g.cy + bh + gap;
+        break;
+      case "left":
+        x = g.cx - g.bw - gap - w;
+        y = g.cy - h / 2;
+        break;
+      default:
+        x = g.cx + g.bw + gap;
+        y = g.cy - h / 2;
+        break;
+    }
+    if (e.kind === "sw" && (e.side === "left" || e.side === "right")) x += (e.side === "right" ? 1 : -1) * 0.12 * L.u;
+    if (meter) {
+      const col = e.kind === "A" ? C.amm : C.volt;
+      roundRect(ctx, x - 5, y - 1, w + 10, h + 2, 5);
+      ctx.fillStyle = alpha(COLORS.canvasBg, 0.92);
+      ctx.fill();
+      ctx.strokeStyle = alpha(col, 0.7);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      text(ctx, lines[0], x + w / 2, y + h / 2 + 0.5, { color: col, size: fs, family: "mono", weight: 600, align: "center" });
+      return;
+    }
+    const align = e.side === "left" ? "right" : e.side === "right" ? "left" : "center";
+    const tx = align === "right" ? x + w : align === "left" ? x : x + w / 2;
+    lines.forEach((s, i) => {
+      const first = i === 0;
+      text(ctx, s, tx, y + lh * (i + 0.5), {
+        color: first ? COLORS.text : COLORS.text2,
+        size: first ? fs + 1 : fs - 0.5,
+        family: first ? "display" : "mono",
+        style: first && e.kind !== "sw" ? "italic" : "",
+        weight: first ? 600 : 500,
+        align
+      });
+    });
+  }
+  function niceCeil(v) {
+    const p = 10 ** Math.floor(Math.log10(v));
+    for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v - 1e-9) return m * p;
+    return 10 * p;
+  }
+  function niceStep(max, n = 5) {
+    const raw = max / n;
+    const p = 10 ** Math.floor(Math.log10(raw));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw - 1e-9) return m * p;
+    return 10 * p;
+  }
+  var tick = (v) => Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(+v.toFixed(2));
+  function axes(ctx, W3, H, m, xMax, yMax, xLabel, yLabel) {
+    const pw = W3 - m.l - m.r, ph = H - m.t - m.b;
+    const xs = niceStep(xMax), ys = niceStep(yMax, 4);
+    for (let v = 0; v <= xMax + 1e-9; v += xs) {
+      const x = m.l + v / xMax * pw;
+      line(ctx, x, m.t, x, m.t + ph, { color: COLORS.grid, width: 1 });
+      text(ctx, tick(v), x, m.t + ph + 7, { color: COLORS.text3, size: 10, family: "mono", align: "center", baseline: "top" });
+    }
+    for (let v = ys; v <= yMax + 1e-9; v += ys) {
+      const y = m.t + ph - v / yMax * ph;
+      line(ctx, m.l, y, m.l + pw, y, { color: COLORS.grid, width: 1 });
+      text(ctx, tick(v), m.l - 6, y, { color: COLORS.text3, size: 10, family: "mono", align: "right" });
+    }
+    line(ctx, m.l, m.t - 6, m.l, m.t + ph, { color: COLORS.axis, width: 1.2 });
+    line(ctx, m.l, m.t + ph, m.l + pw + 6, m.t + ph, { color: COLORS.axis, width: 1.2 });
+    text(ctx, yLabel, 8, 12, { color: COLORS.text2, size: 11, family: "mono" });
+    text(ctx, xLabel, m.l + pw, H - 9, { color: COLORS.text2, size: 11, family: "mono", align: "right" });
+    return { pw, ph, X: (v) => m.l + v / xMax * pw, Y: (v) => m.t + ph - v / yMax * ph };
+  }
+  function drawChart() {
+    const { ctx, width: W3, height: H } = chart;
+    if (!W3) return;
+    clear(ctx, W3, H, COLORS.canvasBg);
+    const m = { l: 44, r: 16, t: 26, b: 38 };
+    const st = S();
+    if (current === "ohm") {
+      const U_MAXV = 24;
+      let iTop = st.sw.K ? st.E / st.R1 : 0;
+      for (const s of ohmSeries) for (const [, I] of s.pts) iTop = Math.max(iTop, I);
+      const yMax2 = niceCeil(Math.max(0.5, iTop * 1.15));
+      const ax2 = axes(ctx, W3, H, m, U_MAXV, yMax2, "U, Վ", "I, Ա");
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(m.l, m.t - 4, ax2.pw + 4, ax2.ph + 4);
+      ctx.clip();
+      ohmSeries.forEach((s, i) => {
+        const col = C.series[i % C.series.length];
+        line(ctx, ax2.X(0), ax2.Y(0), ax2.X(U_MAXV), ax2.Y(U_MAXV / s.R), { color: alpha(col, 0.55), width: 1.3, dash: [5, 4] });
+        for (const [U, I] of s.pts) circle(ctx, ax2.X(U), ax2.Y(I), 4, { fill: col, stroke: COLORS.canvasBg, width: 1.2 });
+      });
+      ctx.restore();
+      ohmSeries.forEach((s, i) => {
+        const col = C.series[i % C.series.length];
+        const y = m.t + 6 + i * 16;
+        circle(ctx, m.l + 14, y, 4, { fill: col });
+        text(ctx, `R = ${ohm(s.R)} Օմ, 1/R = ${num(1 / s.R)} Սմ`, m.l + 24, y, { color: COLORS.text2, size: 11, family: "mono" });
+      });
+      if (st.sw.K) {
+        const U = sol.res.V.U, I = sol.res.A.I;
+        circle(ctx, ax2.X(U), ax2.Y(I), 7.5, { stroke: COLORS.text, width: 1.5 });
+      }
+      return;
+    }
+    const R_MAX = 20;
+    const Pmax = st.E * st.E / (4 * st.r);
+    const yMax = niceCeil(Math.max(1, Pmax * 1.12));
+    const ax = axes(ctx, W3, H, m, R_MAX, yMax, "R, Օմ", "P, Վտ");
+    const Pof = (R) => st.E * st.E * R / (R + st.r) ** 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(m.l, m.t - 4, ax.pw + 4, ax.ph + 4);
+    ctx.clip();
+    line(ctx, ax.X(st.r), ax.Y(0), ax.X(st.r), ax.Y(Pmax), { color: alpha(COLORS.coral, 0.7), width: 1, dash: [4, 4] });
+    line(ctx, ax.X(0), ax.Y(Pmax), ax.X(st.r), ax.Y(Pmax), { color: alpha(COLORS.coral, 0.7), width: 1, dash: [4, 4] });
+    ctx.strokeStyle = C.series[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 400; i++) {
+      const R = R_MAX * i / 400;
+      const x = ax.X(R), y = ax.Y(Pof(R));
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    for (const [R, Pl] of srcPts) circle(ctx, ax.X(R), ax.Y(Pl), 3.5, { fill: C.series[2], stroke: COLORS.canvasBg, width: 1 });
+    ctx.restore();
+    const lx = ax.X(st.r) + 6;
+    text(ctx, `R = r,  Pmax = ${num(Pmax)} Վտ`, Math.min(lx, W3 - m.r - 150), m.t + 4, { color: COLORS.coral, size: 11, family: "mono" });
+    if (st.sw.K) {
+      const Rext = st.sw.KS ? 0 : st.RL;
+      const Pl = sol.res.R1.P;
+      circle(ctx, ax.X(Rext), ax.Y(Pl), 6, { fill: C.series[2], stroke: COLORS.text, width: 1.5 });
+    }
+  }
+  startLoop((dt) => {
+    L = layout(view.width);
+    stepCarriers(dt);
+    drawScene();
+    if (chartDirty && !byId("chartBox").hidden) {
+      chartDirty = false;
+      drawChart();
+    }
+  });
+  onThemeChange(() => {
+    chartDirty = true;
+  });
+  fontsReady().then(() => {
+    chartDirty = true;
+  });
+  L = layout(view.width);
+  cv.style.height = `${L.H}px`;
+  syncLegend();
+  update();
+})();
+  </script>
 </body>
 </html>

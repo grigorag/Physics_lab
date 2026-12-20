@@ -5,9 +5,1031 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Էլեկտրական դաշտ և պոտենցիալ · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="electric-field" data-section="electrodynamics">
   <header data-shell="header"></header>
@@ -132,5 +1154,1586 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function themed(build) {
+    const make = () => build(currentTheme() === "light");
+    const palette = make();
+    onThemeChange(() => Object.assign(palette, make()));
+    return palette;
+  }
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+  var fontsReady = () => document.fonts ? document.fonts.ready : Promise.resolve();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setText(id, text2) {
+    const el = byId(id);
+    if (el) el.textContent = text2;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current = b.dataset.value;
+        render();
+        onChange?.(current);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current;
+      },
+      set(v, { silent = false } = {}) {
+        current = String(v);
+        render();
+        if (!silent) onChange?.(current);
+      }
+    };
+  }
+  function onClick(id, handler) {
+    byId(id).addEventListener("click", handler);
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label);
+    label();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx2 = canvas.getContext("2d");
+    const view2 = { canvas, ctx: ctx2, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view2.width && h === view2.height && dpr === view2.dpr) return;
+      Object.assign(view2, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view2);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view2;
+  }
+  function pointerPos(view2, event) {
+    const r = view2.canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - r.left) * view2.width / r.width,
+      y: (event.clientY - r.top) * view2.height / r.height
+    };
+  }
+  function onDrag(view2, { start, move, end } = {}) {
+    const el = view2.canvas;
+    let active = false;
+    let last = null;
+    el.addEventListener("pointerdown", (e) => {
+      const p = pointerPos(view2, e);
+      if (start && start(p, e) === false) return;
+      active = true;
+      last = { x: e.clientX, y: e.clientY };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      const delta = { x: e.clientX - last.x, y: e.clientY - last.y };
+      last = { x: e.clientX, y: e.clientY };
+      move?.(pointerPos(view2, e), delta, e);
+    });
+    const stop = (e) => {
+      if (!active) return;
+      active = false;
+      end?.(e);
+    };
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick);
+    }
+    id = requestAnimationFrame(tick);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+
+  // assets/js/core/draw.js
+  function clear(ctx2, width, height, color) {
+    if (color) {
+      ctx2.fillStyle = color;
+      ctx2.fillRect(0, 0, width, height);
+    } else {
+      ctx2.clearRect(0, 0, width, height);
+    }
+  }
+  function line(ctx2, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx2.save();
+    ctx2.strokeStyle = color;
+    ctx2.lineWidth = width;
+    ctx2.lineCap = cap;
+    if (dash) ctx2.setLineDash(dash);
+    ctx2.beginPath();
+    ctx2.moveTo(x1, y1);
+    ctx2.lineTo(x2, y2);
+    ctx2.stroke();
+    ctx2.restore();
+  }
+  function arrow(ctx2, x1, y1, x2, y2, { color = "#fff", width = 2, head = 9, spread = 0.42 } = {}) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const a = Math.atan2(dy, dx);
+    const h = Math.min(head, len);
+    ctx2.save();
+    ctx2.strokeStyle = color;
+    ctx2.fillStyle = color;
+    ctx2.lineWidth = width;
+    ctx2.lineCap = "round";
+    ctx2.beginPath();
+    ctx2.moveTo(x1, y1);
+    ctx2.lineTo(x2 - Math.cos(a) * h * 0.8, y2 - Math.sin(a) * h * 0.8);
+    ctx2.stroke();
+    ctx2.beginPath();
+    ctx2.moveTo(x2, y2);
+    ctx2.lineTo(x2 - h * Math.cos(a - spread), y2 - h * Math.sin(a - spread));
+    ctx2.lineTo(x2 - h * Math.cos(a + spread), y2 - h * Math.sin(a + spread));
+    ctx2.closePath();
+    ctx2.fill();
+    ctx2.restore();
+  }
+  function circle(ctx2, x, y, r, { fill = null, stroke = null, width = 1.5 } = {}) {
+    ctx2.beginPath();
+    ctx2.arc(x, y, r, 0, TAU);
+    if (fill) {
+      ctx2.fillStyle = fill;
+      ctx2.fill();
+    }
+    if (stroke) {
+      ctx2.strokeStyle = stroke;
+      ctx2.lineWidth = width;
+      ctx2.stroke();
+    }
+  }
+  function text(ctx2, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx2.save();
+    ctx2.fillStyle = color;
+    ctx2.font = font(size, { weight, family, style });
+    ctx2.textAlign = align;
+    ctx2.textBaseline = baseline;
+    ctx2.fillText(str, x, y);
+    ctx2.restore();
+  }
+
+  // sims/electrodynamics/electric-field/field.js
+  var K = 899e7;
+  var NC = 1e-9;
+  var TAU2 = Math.PI * 2;
+  var clamp2 = (v, a, b) => v < a ? a : v > b ? b : v;
+  function fieldAt(charges2, x, y, out = { ex: 0, ey: 0 }) {
+    let ex = 0, ey = 0;
+    for (const c of charges2) {
+      const dx = x - c.x, dy = y - c.y;
+      const r2 = dx * dx + dy * dy;
+      if (r2 < 1e-12) continue;
+      const s = K * c.q * NC / (r2 * Math.sqrt(r2));
+      ex += s * dx;
+      ey += s * dy;
+    }
+    out.ex = ex;
+    out.ey = ey;
+    return out;
+  }
+  function potentialAt(charges2, x, y) {
+    let phi = 0;
+    for (const c of charges2) {
+      const r = Math.max(Math.hypot(x - c.x, y - c.y), 1e-6);
+      phi += K * c.q * NC / r;
+    }
+    return phi;
+  }
+  var START_R = 3e-3;
+  var CAPTURE = 4e-3;
+  var tmp = { ex: 0, ey: 0 };
+  function unitField(charges2, x, y, dir, out) {
+    fieldAt(charges2, x, y, tmp);
+    const m = Math.hypot(tmp.ex, tmp.ey);
+    if (!(m > 1e-9)) return false;
+    out.x = dir * tmp.ex / m;
+    out.y = dir * tmp.ey / m;
+    return true;
+  }
+  function trace(charges2, x, y, dir, ds, ext, maxLen) {
+    const pts = [x, y];
+    const k1 = { x: 0, y: 0 }, k2 = { x: 0, y: 0 }, k3 = { x: 0, y: 0 }, k4 = { x: 0, y: 0 };
+    let len = 0;
+    for (let step = 0; step < 8e3; step++) {
+      let dMin = Infinity, hit = -1;
+      for (let i = 0; i < charges2.length; i++) {
+        const c = charges2[i];
+        const d = Math.hypot(x - c.x, y - c.y);
+        if (d < dMin) dMin = d;
+        if (c.q * dir < 0 && d < CAPTURE) hit = i;
+      }
+      if (hit >= 0) {
+        const c = charges2[hit];
+        pts.push(c.x, c.y);
+        return { pts, end: hit, endAngle: Math.atan2(y - c.y, x - c.x) };
+      }
+      const h = clamp2(0.35 * dMin, 6e-4, ds);
+      if (!unitField(charges2, x, y, dir, k1)) break;
+      if (!unitField(charges2, x + 0.5 * h * k1.x, y + 0.5 * h * k1.y, dir, k2)) break;
+      if (!unitField(charges2, x + 0.5 * h * k2.x, y + 0.5 * h * k2.y, dir, k3)) break;
+      if (!unitField(charges2, x + h * k3.x, y + h * k3.y, dir, k4)) break;
+      x += h / 6 * (k1.x + 2 * k2.x + 2 * k3.x + k4.x);
+      y += h / 6 * (k1.y + 2 * k2.y + 2 * k3.y + k4.y);
+      len += h;
+      pts.push(x, y);
+      if (x < ext.xmin || x > ext.xmax || y < ext.ymin || y > ext.ymax || len > maxLen) break;
+    }
+    return { pts, end: -1, endAngle: 0 };
+  }
+  function fillGaps(angles, need) {
+    const out = [];
+    if (!angles.length) {
+      for (let k = 0; k < need; k++) out.push((k + 0.5) / need * TAU2);
+      return out;
+    }
+    const a = angles.map((v) => (v % TAU2 + TAU2) % TAU2).sort((p, q) => p - q);
+    for (let k = 0; k < need; k++) {
+      let best = 0, bestGap = -1;
+      for (let i = 0; i < a.length; i++) {
+        const next = i + 1 < a.length ? a[i + 1] : a[0] + TAU2;
+        if (next - a[i] > bestGap) {
+          bestGap = next - a[i];
+          best = i;
+        }
+      }
+      const mid = (a[best] + bestGap / 2) % TAU2;
+      out.push(mid);
+      a.push(mid);
+      a.sort((p, q) => p - q);
+    }
+    return out;
+  }
+  function traceFieldLines(charges2, { bounds, ds = 25e-4, base = 16, margin = 0.6, maxLen = 3 } = {}) {
+    const lines = [];
+    if (!charges2.length) return lines;
+    const qmax = Math.max(...charges2.map((c) => Math.abs(c.q)));
+    const count = (c) => Math.max(2, Math.round(base * Math.abs(c.q) / qmax));
+    const ext = {
+      xmin: bounds.xmin - margin,
+      xmax: bounds.xmax + margin,
+      ymin: bounds.ymin - margin,
+      ymax: bounds.ymax + margin
+    };
+    const arrivals = charges2.map(() => []);
+    for (const c of charges2) {
+      if (c.q <= 0) continue;
+      const n = count(c);
+      for (let k = 0; k < n; k++) {
+        const a = (k + 0.5) / n * TAU2;
+        const l = trace(charges2, c.x + START_R * Math.cos(a), c.y + START_R * Math.sin(a), 1, ds, ext, maxLen);
+        l.pts.unshift(c.x, c.y);
+        lines.push(l.pts);
+        if (l.end >= 0) arrivals[l.end].push(l.endAngle);
+      }
+    }
+    charges2.forEach((c, i) => {
+      if (c.q >= 0) return;
+      const need = count(c) - arrivals[i].length;
+      if (need <= 0) return;
+      for (const a of fillGaps(arrivals[i], need)) {
+        const l = trace(charges2, c.x + START_R * Math.cos(a), c.y + START_R * Math.sin(a), -1, ds, ext, maxLen);
+        const p = [];
+        for (let k = l.pts.length - 2; k >= 0; k -= 2) p.push(l.pts[k], l.pts[k + 1]);
+        p.push(c.x, c.y);
+        lines.push(p);
+      }
+    });
+    return lines;
+  }
+  function potentialGrid(charges2, bounds, nx, ny) {
+    const cols = nx + 1, rows = ny + 1;
+    const grid = new Float32Array(cols * rows);
+    const dx = (bounds.xmax - bounds.xmin) / nx;
+    const dy = (bounds.ymax - bounds.ymin) / ny;
+    for (let j = 0; j < rows; j++) {
+      const y = bounds.ymax - j * dy;
+      for (let i = 0; i < cols; i++) {
+        grid[j * cols + i] = potentialAt(charges2, bounds.xmin + i * dx, y);
+      }
+    }
+    return grid;
+  }
+  function potentialLevels(charges2) {
+    if (!charges2.length) return [];
+    const qmax = Math.max(...charges2.map((c) => Math.abs(c.q)));
+    const ref = K * qmax * NC / 0.1;
+    const lo = ref / 5, hi = ref * 30;
+    const pos = [];
+    for (let n = -2; n <= 7; n++) {
+      for (const m of [1, 1.5, 2, 3, 5, 7]) {
+        const v = m * 10 ** n;
+        if (v >= lo && v <= hi) pos.push(+v.toPrecision(2));
+      }
+    }
+    const hasPos = charges2.some((c) => c.q > 0);
+    const hasNeg = charges2.some((c) => c.q < 0);
+    const out = [];
+    if (hasNeg) for (let i = pos.length - 1; i >= 0; i--) out.push(-pos[i]);
+    if (hasPos && hasNeg) out.push(0);
+    if (hasPos) out.push(...pos);
+    return out;
+  }
+  function contours(grid, bounds, nx, ny, levels) {
+    const out = { pos: [], neg: [], zero: [] };
+    if (!levels.length) return out;
+    const cols = nx + 1;
+    const dx = (bounds.xmax - bounds.xmin) / nx;
+    const dy = (bounds.ymax - bounds.ymin) / ny;
+    for (let j = 0; j < ny; j++) {
+      const y0 = bounds.ymax - j * dy;
+      for (let i = 0; i < nx; i++) {
+        const a = grid[j * cols + i];
+        const b = grid[j * cols + i + 1];
+        const c = grid[(j + 1) * cols + i + 1];
+        const d = grid[(j + 1) * cols + i];
+        const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+        if (levels[0] >= hi || levels[levels.length - 1] <= lo) continue;
+        const x0 = bounds.xmin + i * dx;
+        for (let k = 0; k < levels.length; k++) {
+          const L = levels[k];
+          if (L <= lo) continue;
+          if (L >= hi) break;
+          const code = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (c > L ? 2 : 0) | (d > L ? 1 : 0);
+          if (code === 0 || code === 15) continue;
+          const dst = L > 0 ? out.pos : L < 0 ? out.neg : out.zero;
+          const tx = x0 + dx * (L - a) / (b - a), ty = y0;
+          const rx = x0 + dx, ry = y0 - dy * (L - b) / (c - b);
+          const bx = x0 + dx * (L - d) / (c - d), by = y0 - dy;
+          const lx = x0, ly = y0 - dy * (L - a) / (d - a);
+          switch (code) {
+            case 1:
+            case 14:
+              dst.push(lx, ly, bx, by);
+              break;
+            case 2:
+            case 13:
+              dst.push(bx, by, rx, ry);
+              break;
+            case 3:
+            case 12:
+              dst.push(lx, ly, rx, ry);
+              break;
+            case 4:
+            case 11:
+              dst.push(tx, ty, rx, ry);
+              break;
+            case 6:
+            case 9:
+              dst.push(tx, ty, bx, by);
+              break;
+            case 7:
+            case 8:
+              dst.push(lx, ly, tx, ty);
+              break;
+            default: {
+              const centreAbove = (a + b + c + d) / 4 > L;
+              if (code === 5 === centreAbove) dst.push(tx, ty, lx, ly, bx, by, rx, ry);
+              else dst.push(tx, ty, rx, ry, lx, ly, bx, by);
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+  function stepParticle(p, charges2, qm, h) {
+    fieldAt(charges2, p.x, p.y, tmp);
+    const ax = qm * tmp.ex, ay = qm * tmp.ey;
+    p.x += p.vx * h + 0.5 * ax * h * h;
+    p.y += p.vy * h + 0.5 * ay * h * h;
+    fieldAt(charges2, p.x, p.y, tmp);
+    p.vx += 0.5 * (ax + qm * tmp.ex) * h;
+    p.vy += 0.5 * (ay + qm * tmp.ey) * h;
+  }
+
+  // sims/electrodynamics/electric-field/main.js
+  var C = themed((light) => ({
+    pos: COLORS.red,
+    posRim: light ? "#8f1f1f" : "#ffb3b3",
+    neg: COLORS.blue,
+    negRim: light ? "#0f4a86" : "#b5dcff",
+    fieldLine: light ? "rgba(44,51,80,0.72)" : "rgba(205,211,238,0.7)",
+    eqPos: alpha(COLORS.red, 0.85),
+    eqNeg: alpha(COLORS.blue, 0.85),
+    eqZero: COLORS.text3,
+    vector: COLORS.teal,
+    probe: COLORS.amber,
+    testPos: COLORS.green,
+    testNeg: COLORS.purple,
+    select: COLORS.text,
+    gridStrong: light ? "rgba(30,42,90,0.13)" : "rgba(120,140,200,0.14)",
+    mapAlpha: light ? 0.5 : 0.6
+  }));
+  var WORLD_W = 0.8;
+  var ASPECT = 0.7;
+  var WORLD_H = WORLD_W * ASPECT;
+  var BOUNDS = { xmin: -WORLD_W / 2, xmax: WORLD_W / 2, ymin: -WORLD_H / 2, ymax: WORLD_H / 2 };
+  var MAX_CHARGES = 12;
+  var TEST_Q = 1e-9;
+  var TEST_M = 1e-5;
+  var TEST_H = 1 / 4e3;
+  var TEST_T_MAX = 30;
+  var MAX_TRAILS = 6;
+  var charges = [];
+  var selected = -1;
+  var probe = { x: 0, y: 0 };
+  var test = null;
+  var trails = [];
+  var stepDebt = 0;
+  var geomDirty = true;
+  var staticDirty = true;
+  var needsDraw = true;
+  var lowDetail = false;
+  var cache = { lines: [], arrows: [], eq: null, map: null, cell: 5, levels: [] };
+  var view = fluidCanvas(byId("cv"), {
+    height: (w) => Math.round(w * ASPECT),
+    onResize: () => {
+      geomDirty = true;
+    }
+  });
+  var { ctx } = view;
+  var layer = document.createElement("canvas");
+  var lctx = layer.getContext("2d");
+  var mapCanvas = document.createElement("canvas");
+  var mctx = mapCanvas.getContext("2d");
+  var S = 1;
+  var px = (x) => view.width / 2 + x * S;
+  var py = (y) => view.height / 2 - y * S;
+  var wx = (X) => (X - view.width / 2) / S;
+  var wy = (Y) => (view.height / 2 - Y) / S;
+  var chargeR = () => view.width >= 600 ? 11 : 9;
+  var SUP = { "-": "⁻", 0: "⁰", 1: "\xB9", 2: "\xB2", 3: "\xB3", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  function fmt(v) {
+    const a = Math.abs(v);
+    if (!Number.isFinite(v)) return "—";
+    if (a < 5e-4) return "0";
+    if (a >= 1e5) {
+      const e = Math.floor(Math.log10(a));
+      return `${(v / 10 ** e).toFixed(2)}\xB710${String(e).split("").map((ch) => SUP[ch]).join("")}`.replace("-", "−");
+    }
+    const s = a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 0.995 ? v.toFixed(2) : v.toFixed(3);
+    return (parseFloat(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
+  }
+  var fmtQ = (q) => `${q > 0 ? "+" : "−"}${Math.abs(q)} նԿլ`;
+  var layers = {
+    lines: bindCheckbox("showLines", { onChange: markGeom }),
+    equip: bindCheckbox("showEquip", { onChange: markGeom }),
+    vectors: bindCheckbox("showVectors", { onChange: markGeom }),
+    map: bindCheckbox("showMap", { onChange: markGeom })
+  };
+  var lastQ = 1;
+  var qCtl = bindRange("qSlider", {
+    format: fmtQ,
+    onInput: (v) => {
+      if (v === 0) qCtl.set(lastQ > 0 ? -1 : 1, { silent: true });
+      lastQ = qCtl.value;
+      if (charges[selected]) {
+        charges[selected].q = qCtl.value;
+        markGeom();
+      }
+    }
+  });
+  var signCtl = bindSegmented("testSign");
+  function markGeom() {
+    geomDirty = true;
+  }
+  function syncUI() {
+    const c = charges[selected];
+    qCtl.input.disabled = !c;
+    if (c) {
+      qCtl.set(c.q, { silent: true });
+      lastQ = c.q;
+    } else {
+      qCtl.show("—");
+    }
+    byId("addPos").disabled = byId("addNeg").disabled = charges.length >= MAX_CHARGES;
+    byId("removeBtn").disabled = byId("clearBtn").disabled = charges.length === 0;
+    setText("countHint", `Լիցքերի թիվը՝ ${charges.length} (առավելագույնը՝ ${MAX_CHARGES})։ Լիցքն ընտրելու համար սեղմեք դրա վրա։`);
+  }
+  function setCharges(list, sel, probePos) {
+    charges = list;
+    selected = sel;
+    if (probePos) {
+      probe.x = probePos[0];
+      probe.y = probePos[1];
+    }
+    test = null;
+    trails = [];
+    syncUI();
+    markGeom();
+  }
+  var PRESETS = {
+    single: () => setCharges([{ x: 0, y: 0, q: 1 }], 0, [0.1, 0]),
+    dipole: () => setCharges([{ x: -0.1, y: 0, q: 1 }, { x: 0.1, y: 0, q: -1 }], 0, [0, 0]),
+    like: () => setCharges([{ x: -0.1, y: 0, q: 1 }, { x: 0.1, y: 0, q: 1 }], 0, [0, 0.1]),
+    plates: () => {
+      const list = [];
+      for (const [y, q] of [[0.08, 1], [-0.08, -1]]) {
+        for (let i = 0; i < 6; i++) list.push({ x: -0.15 + i * 0.06, y, q });
+      }
+      setCharges(list, -1, [0, 0]);
+    }
+  };
+  onClick("presetSingle", PRESETS.single);
+  onClick("presetDipole", PRESETS.dipole);
+  onClick("presetLike", PRESETS.like);
+  onClick("presetPlates", PRESETS.plates);
+  var SPOTS = [
+    [0, 0],
+    [0.1, 0],
+    [-0.1, 0],
+    [0, 0.1],
+    [0, -0.1],
+    [0.2, 0.1],
+    [-0.2, 0.1],
+    [0.2, -0.1],
+    [-0.2, -0.1],
+    [0.1, 0.18],
+    [-0.1, 0.18],
+    [0.1, -0.18],
+    [-0.1, -0.18],
+    [0.3, 0],
+    [-0.3, 0],
+    [0.3, 0.18],
+    [-0.3, -0.18]
+  ];
+  function addCharge(q) {
+    if (charges.length >= MAX_CHARGES) return;
+    const free = SPOTS.find(([x, y]) => charges.every((c) => Math.hypot(c.x - x, c.y - y) > 0.045)) ?? [0.3, -0.2];
+    charges.push({ x: free[0], y: free[1], q });
+    selected = charges.length - 1;
+    syncUI();
+    markGeom();
+  }
+  onClick("addPos", () => addCharge(1));
+  onClick("addNeg", () => addCharge(-1));
+  onClick("removeBtn", () => {
+    if (!charges.length) return;
+    charges.splice(charges[selected] ? selected : charges.length - 1, 1);
+    selected = charges.length - 1;
+    syncUI();
+    markGeom();
+  });
+  onClick("clearBtn", () => setCharges([], -1));
+  onClick("releaseBtn", () => {
+    const sign = Number(signCtl.value);
+    test = {
+      x: probe.x,
+      y: probe.y,
+      vx: 0,
+      vy: 0,
+      t: 0,
+      sign,
+      phi0: potentialAt(charges, probe.x, probe.y),
+      state: "run"
+    };
+    stepDebt = 0;
+    trails.push({ sign, pts: [probe.x, probe.y] });
+    if (trails.length > MAX_TRAILS) trails.shift();
+    needsDraw = true;
+  });
+  onClick("clearTrails", () => {
+    trails = [];
+    test = null;
+    needsDraw = true;
+  });
+  var drag = null;
+  var snap = (v) => Math.round(v * 1e3) / 1e3;
+  function pick(p) {
+    const r = chargeR();
+    const dist = (o) => Math.hypot(px(o.x) - p.x, py(o.y) - p.y);
+    let best = -1, bestD = Infinity;
+    charges.forEach((c, i) => {
+      const d = dist(c);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    });
+    if (bestD <= r) return { kind: "charge", index: best };
+    if (dist(probe) <= 16) return { kind: "probe" };
+    if (bestD <= r + 10) return { kind: "charge", index: best };
+    return null;
+  }
+  onDrag(view, {
+    start: (p) => {
+      const hit = pick(p);
+      if (hit?.kind === "charge") {
+        selected = hit.index;
+        const c = charges[selected];
+        drag = { kind: "charge", dx: c.x - wx(p.x), dy: c.y - wy(p.y) };
+        syncUI();
+      } else if (hit) {
+        drag = { kind: "probe", dx: probe.x - wx(p.x), dy: probe.y - wy(p.y) };
+      } else {
+        drag = { kind: "probe", dx: 0, dy: 0 };
+        probe.x = snap(wx(p.x));
+        probe.y = snap(wy(p.y));
+      }
+      needsDraw = true;
+    },
+    move: (p) => {
+      if (!drag) return;
+      const m = 0.01;
+      const x = snap(clamp(wx(p.x) + drag.dx, BOUNDS.xmin + m, BOUNDS.xmax - m));
+      const y = snap(clamp(wy(p.y) + drag.dy, BOUNDS.ymin + m, BOUNDS.ymax - m));
+      if (drag.kind === "charge") {
+        const c = charges[selected];
+        if (c.x === x && c.y === y) return;
+        c.x = x;
+        c.y = y;
+        lowDetail = true;
+        geomDirty = true;
+      } else {
+        probe.x = x;
+        probe.y = y;
+        needsDraw = true;
+      }
+    },
+    end: () => {
+      if (drag?.kind === "charge" && lowDetail) {
+        lowDetail = false;
+        geomDirty = true;
+      }
+      drag = null;
+    }
+  });
+  function strength(E) {
+    const qmax = charges.reduce((m, c) => Math.max(m, Math.abs(c.q)), 0);
+    if (!qmax || !(E > 0)) return 0;
+    const ref = K * qmax * NC / 0.01;
+    return clamp((Math.log10(E / ref) + 1.3) / 2.3, 0, 1);
+  }
+  function inView(x, y, inset = 0.012) {
+    return x > BOUNDS.xmin + inset && x < BOUNDS.xmax - inset && y > BOUNDS.ymin + inset && y < BOUNDS.ymax - inset;
+  }
+  function arrowSpots(pts) {
+    const clearR = (chargeR() + 9) / S;
+    const idx = [], cum = [];
+    let total = 0;
+    for (let i = 2; i < pts.length - 2; i += 2) {
+      const x = pts[i], y = pts[i + 1];
+      if (!inView(x, y) || charges.some((c) => Math.hypot(c.x - x, c.y - y) < clearR)) continue;
+      total += Math.hypot(x - pts[i - 2], y - pts[i - 1]);
+      idx.push(i);
+      cum.push(total);
+    }
+    if (total < 0.03) return [];
+    const spots = [];
+    for (const f of total > 0.45 ? [0.25, 0.75] : [0.5]) {
+      const k = cum.findIndex((v) => v >= f * total);
+      const i = idx[k];
+      spots.push([pts[i], pts[i + 1], Math.atan2(-(pts[i + 3] - pts[i - 1]), pts[i + 2] - pts[i - 2])]);
+    }
+    return spots;
+  }
+  function hexRGB(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [n >> 16, n >> 8 & 255, n & 255];
+  }
+  function recompute() {
+    const { width: W, height: H } = view;
+    S = W / WORLD_W;
+    const n = charges.length;
+    cache.lines = [];
+    cache.arrows = [];
+    if (layers.lines.checked && n) {
+      cache.lines = traceFieldLines(charges, {
+        bounds: BOUNDS,
+        ds: lowDetail ? 6e-3 : 25e-4,
+        base: clamp(Math.round(48 / n), 6, 16)
+      });
+      for (const l of cache.lines) cache.arrows.push(...arrowSpots(l));
+    }
+    cache.levels = potentialLevels(charges);
+    cache.eq = null;
+    cache.map = null;
+    if ((layers.equip.checked || layers.map.checked) && n) {
+      const cell = lowDetail ? 10 : W >= 600 ? 5 : 4;
+      const nx = Math.ceil(W / cell), ny = Math.ceil(H / cell);
+      const grid = potentialGrid(charges, BOUNDS, nx, ny);
+      if (layers.equip.checked) cache.eq = contours(grid, BOUNDS, nx, ny, cache.levels);
+      if (layers.map.checked) {
+        const cols = nx + 1, rows = ny + 1;
+        mapCanvas.width = cols;
+        mapCanvas.height = rows;
+        const img = mctx.createImageData(cols, rows);
+        const pos = hexRGB(COLORS.red), neg2 = hexRGB(COLORS.blue);
+        const lo = Math.abs(cache.levels[cache.levels.length - 1] || 1) / 300;
+        const span = Math.log(300);
+        for (let i = 0; i < grid.length; i++) {
+          const v = grid[i];
+          const t = clamp(Math.log(Math.abs(v) / lo) / span, 0, 1);
+          const rgb = v > 0 ? pos : neg2;
+          img.data[4 * i] = rgb[0];
+          img.data[4 * i + 1] = rgb[1];
+          img.data[4 * i + 2] = rgb[2];
+          img.data[4 * i + 3] = Math.round(255 * C.mapAlpha * t);
+        }
+        mctx.putImageData(img, 0, 0);
+        cache.map = { nx, ny };
+      }
+    }
+    const shown = cache.levels.filter((v) => v > 0).slice(0, 5);
+    const neg = cache.levels.filter((v) => v < 0).reverse().slice(0, 5).map((v) => -v);
+    const list = (shown.length ? shown : neg).map(String).join(", ");
+    setText("levelsHint", list ? `Էկվիպոտենցիալ գծերի մակարդակները՝ \xB1${list} Վ և ավելի բարձր։ Վեկտորների երկարությունն ու պայծառությունը լարվածության մոդուլը ցույց են տալիս լոգարիթմական մասշտաբով։` : "Ավելացրեք լիցք՝ դաշտը տեսնելու համար։");
+  }
+  function strokeSegments(c, seg, color, width, dash) {
+    if (!seg.length) return;
+    c.save();
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    if (dash) c.setLineDash(dash);
+    c.beginPath();
+    for (let i = 0; i < seg.length; i += 4) {
+      c.moveTo(px(seg[i]), py(seg[i + 1]));
+      c.lineTo(px(seg[i + 2]), py(seg[i + 3]));
+    }
+    c.stroke();
+    c.restore();
+  }
+  function renderStatic() {
+    const { width: W, height: H, dpr } = view;
+    if (layer.width !== view.canvas.width || layer.height !== view.canvas.height) {
+      layer.width = view.canvas.width;
+      layer.height = view.canvas.height;
+    }
+    const c = lctx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    clear(c, W, H, COLORS.canvasBg);
+    if (cache.map) {
+      const cw = W / cache.map.nx, ch = H / cache.map.ny;
+      c.imageSmoothingEnabled = true;
+      c.drawImage(mapCanvas, -cw / 2, -ch / 2, W + cw, H + ch);
+    }
+    for (let i = -8; i <= 8; i++) {
+      const strong = i % 2 === 0;
+      const opt = { color: i === 0 ? COLORS.axis : strong ? C.gridStrong : COLORS.grid, width: i === 0 ? 1 : strong ? 1 : 0.5 };
+      line(c, px(i * 0.05), 0, px(i * 0.05), H, opt);
+      if (Math.abs(i * 0.05) <= WORLD_H / 2) line(c, 0, py(i * 0.05), W, py(i * 0.05), opt);
+    }
+    text(c, "x", W - 8, py(0) - 9, { color: COLORS.text3, size: 11, family: "mono", style: "italic", align: "right" });
+    text(c, "y", px(0) + 7, 9, { color: COLORS.text3, size: 11, family: "mono", style: "italic" });
+    if (cache.eq) {
+      strokeSegments(c, cache.eq.zero, C.eqZero, 1, [5, 4]);
+      strokeSegments(c, cache.eq.pos, C.eqPos, 1.1);
+      strokeSegments(c, cache.eq.neg, C.eqNeg, 1.1);
+    }
+    if (cache.lines.length) {
+      c.save();
+      c.strokeStyle = C.fieldLine;
+      c.fillStyle = C.fieldLine;
+      c.lineWidth = 1.3;
+      c.lineJoin = "round";
+      for (const l of cache.lines) {
+        c.beginPath();
+        c.moveTo(px(l[0]), py(l[1]));
+        for (let i = 2; i < l.length; i += 2) c.lineTo(px(l[i]), py(l[i + 1]));
+        c.stroke();
+      }
+      const h = W >= 600 ? 9 : 7;
+      for (const [x, y, a] of cache.arrows) {
+        const X = px(x) + Math.cos(a) * h * 0.5, Y = py(y) + Math.sin(a) * h * 0.5;
+        c.beginPath();
+        c.moveTo(X, Y);
+        c.lineTo(X - h * Math.cos(a - 0.42), Y - h * Math.sin(a - 0.42));
+        c.lineTo(X - h * Math.cos(a + 0.42), Y - h * Math.sin(a + 0.42));
+        c.closePath();
+        c.fill();
+      }
+      c.restore();
+    }
+    if (layers.vectors.checked && charges.length) {
+      const sp = W >= 600 ? 40 : 30;
+      const cols = Math.floor(W / sp), rows = Math.floor(H / sp);
+      const ox = (W - cols * sp) / 2 + sp / 2, oy = (H - rows * sp) / 2 + sp / 2;
+      const e = { ex: 0, ey: 0 };
+      const keep = chargeR() + 6;
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const X = ox + i * sp, Y = oy + j * sp;
+          if (charges.some((q) => Math.hypot(px(q.x) - X, py(q.y) - Y) < keep)) continue;
+          fieldAt(charges, wx(X), wy(Y), e);
+          const E = Math.hypot(e.ex, e.ey);
+          if (!(E > 0)) continue;
+          const t = strength(E);
+          const len = sp * 0.78 * (0.4 + 0.6 * t);
+          const ux = e.ex / E, uy = -e.ey / E;
+          arrow(c, X - ux * len / 2, Y - uy * len / 2, X + ux * len / 2, Y + uy * len / 2, {
+            color: alpha(C.vector, 0.3 + 0.7 * t),
+            width: 1.3,
+            head: 6,
+            spread: 0.45
+          });
+        }
+      }
+    }
+    const bx = 14, by = H - 16, bw = 0.1 * S;
+    line(c, bx, by, bx + bw, by, { color: COLORS.text2, width: 1.5 });
+    line(c, bx, by - 4, bx, by + 4, { color: COLORS.text2, width: 1.5 });
+    line(c, bx + bw, by - 4, bx + bw, by + 4, { color: COLORS.text2, width: 1.5 });
+    c.fillStyle = alpha(COLORS.canvasBg, 0.8);
+    c.fillRect(bx - 6, by - 18, bw + 12, 26);
+    line(c, bx, by, bx + bw, by, { color: COLORS.text2, width: 1.5 });
+    text(c, "10 սմ", bx + bw / 2, by - 9, { color: COLORS.text2, size: 11, align: "center" });
+  }
+  var probeField = { ex: 0, ey: 0 };
+  function drawTrails() {
+    for (const tr of trails) {
+      const color = tr.sign > 0 ? C.testPos : C.testNeg;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(px(tr.pts[0]), py(tr.pts[1]));
+      for (let i = 2; i < tr.pts.length; i += 2) ctx.lineTo(px(tr.pts[i]), py(tr.pts[i + 1]));
+      ctx.stroke();
+      ctx.restore();
+      circle(ctx, px(tr.pts[0]), py(tr.pts[1]), 3, { fill: COLORS.canvasBg, stroke: color, width: 1.5 });
+    }
+  }
+  function drawCharges() {
+    const r = chargeR();
+    const labels = view.width >= 600 && charges.length <= 8;
+    charges.forEach((c, i) => {
+      const X = px(c.x), Y = py(c.y);
+      const posi = c.q > 0;
+      if (i === selected) {
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        circle(ctx, X, Y, r + 5, { stroke: C.select, width: 1.3 });
+        ctx.restore();
+      }
+      circle(ctx, X, Y, r, { fill: posi ? C.pos : C.neg, stroke: posi ? C.posRim : C.negRim, width: 1.5 });
+      text(ctx, posi ? "+" : "−", X, Y + 0.5, { color: "#fff", size: r * 1.35, weight: 700, family: "mono", align: "center" });
+      if (labels || i === selected) {
+        const below = Y + r + 22 < view.height;
+        const ly = below ? Y + r + (i === selected ? 15 : 11) : Y - r - (i === selected ? 15 : 11);
+        const str = fmtQ(c.q);
+        ctx.save();
+        ctx.font = font(11, { weight: 600 });
+        const w = ctx.measureText(str).width + 10;
+        ctx.restore();
+        ctx.fillStyle = alpha(COLORS.canvasBg, 0.78);
+        ctx.fillRect(X - w / 2, ly - 8, w, 16);
+        text(ctx, str, X, ly, { color: posi ? C.pos : C.neg, size: 11, weight: 600, align: "center" });
+      }
+    });
+  }
+  function drawProbe() {
+    const X = px(probe.x), Y = py(probe.y);
+    fieldAt(charges, probe.x, probe.y, probeField);
+    const E = Math.hypot(probeField.ex, probeField.ey);
+    if (E > 0) {
+      const len = 26 + 54 * strength(E);
+      const ux = probeField.ex / E, uy = -probeField.ey / E;
+      arrow(ctx, X, Y, X + ux * len, Y + uy * len, { color: C.probe, width: 2.5, head: 10 });
+      text(ctx, "E", X + ux * (len + 10) - uy * 4, Y + uy * (len + 10) + ux * 4, {
+        color: C.probe,
+        size: 13,
+        weight: 700,
+        family: "mono",
+        style: "italic",
+        align: "center"
+      });
+    }
+    line(ctx, X - 11, Y, X + 11, Y, { color: C.probe, width: 1.2 });
+    line(ctx, X, Y - 11, X, Y + 11, { color: C.probe, width: 1.2 });
+    circle(ctx, X, Y, 6.5, { fill: alpha(COLORS.canvasBg, 0.85), stroke: C.probe, width: 2 });
+    circle(ctx, X, Y, 1.8, { fill: C.probe });
+    const phi = potentialAt(charges, probe.x, probe.y);
+    setText("probeE", `${fmt(E)} Վ/մ`);
+    if (E > 0) {
+      let a = Math.atan2(probeField.ey, probeField.ex) * 180 / Math.PI;
+      a = Math.round(a * 10) / 10;
+      if (a < 0) a += 360;
+      if (a >= 360) a -= 360;
+      setText("probeDir", `${a.toFixed(1)}\xB0 x առանցքից`);
+    } else {
+      setText("probeDir", "—");
+    }
+    setText("probePhi", `${fmt(phi)} Վ`);
+    setText("probePos", `x = ${(probe.x * 100).toFixed(1)} սմ, y = ${(probe.y * 100).toFixed(1)} սմ`.replace(/-/g, "−"));
+    const c = charges[selected];
+    setText("probeR", c ? `r = ${(Math.hypot(probe.x - c.x, probe.y - c.y) * 100).toFixed(1)} սմ` : "—");
+  }
+  var STATE_TEXT = {
+    run: "շարժվում է",
+    hit: "հասավ լիցքին",
+    out: "դուրս եկավ տեսադաշտից",
+    timeout: "դիտումն ավարտվեց"
+  };
+  function drawTest() {
+    if (!test) {
+      for (const id of ["testState", "testT", "testV", "testEk", "testW"]) setText(id, "—");
+      return;
+    }
+    const color = test.sign > 0 ? C.testPos : C.testNeg;
+    if (test.state !== "out") {
+      const X = px(test.x), Y = py(test.y);
+      circle(ctx, X, Y, 6, { fill: color, stroke: COLORS.canvasBg, width: 1.5 });
+      text(ctx, test.sign > 0 ? "+" : "−", X, Y + 0.5, { color: COLORS.canvasBg, size: 10, weight: 700, family: "mono", align: "center" });
+    }
+    const v = Math.hypot(test.vx, test.vy);
+    const q0 = test.sign * TEST_Q;
+    setText("testState", STATE_TEXT[test.state]);
+    setText("testT", `${test.t.toFixed(2)} վ`);
+    setText("testV", `${fmt(v)} մ/վ`);
+    setText("testEk", `${fmt(TEST_M * v * v / 2 / 1e-9)} նՋ`);
+    setText("testW", `${fmt(q0 * (test.phi0 - potentialAt(charges, test.x, test.y)) / 1e-9)} նՋ`);
+  }
+  function stepTest(dt) {
+    if (!test || test.state !== "run") return;
+    const qm = test.sign * TEST_Q / TEST_M;
+    const hitR = chargeR() / S;
+    const tr = trails[trails.length - 1];
+    const minMove = 1.5 / S;
+    stepDebt += dt;
+    while (stepDebt >= TEST_H && test.state === "run") {
+      stepDebt -= TEST_H;
+      stepParticle(test, charges, qm, TEST_H);
+      test.t += TEST_H;
+      if (charges.some((c) => Math.hypot(c.x - test.x, c.y - test.y) < hitR)) test.state = "hit";
+      else if (!inView(test.x, test.y, 0)) test.state = "out";
+      else if (test.t >= TEST_T_MAX) test.state = "timeout";
+      const n = tr.pts.length;
+      if (test.state !== "run" || Math.hypot(test.x - tr.pts[n - 2], test.y - tr.pts[n - 1]) >= minMove) {
+        if (n < 4e4) tr.pts.push(test.x, test.y);
+      }
+    }
+    needsDraw = true;
+  }
+  function draw() {
+    const { width: W, height: H } = view;
+    ctx.drawImage(layer, 0, 0, W, H);
+    drawTrails();
+    drawCharges();
+    drawTest();
+    drawProbe();
+  }
+  startLoop((dt) => {
+    if (!view.width) return;
+    if (geomDirty) {
+      recompute();
+      geomDirty = false;
+      staticDirty = true;
+    }
+    if (staticDirty) {
+      renderStatic();
+      staticDirty = false;
+      needsDraw = true;
+    }
+    stepTest(dt);
+    if (needsDraw) {
+      needsDraw = false;
+      draw();
+    }
+  });
+  onThemeChange(() => {
+    geomDirty = true;
+  });
+  fontsReady().then(() => {
+    staticDirty = true;
+  });
+  PRESETS.dipole();
+})();
+  </script>
 </body>
 </html>

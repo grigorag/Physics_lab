@@ -5,10 +5,1142 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Շղթայական միջուկային ռեակցիա · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <link rel="stylesheet" href="./sim.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* sims/nuclear/chain-reaction/sim.css */
+body {
+  --legend-238: #5d6584;
+  --legend-rod: #9aa3bf;
+}
+:root[data-theme=light] body {
+  --legend-238: #9aa0b4;
+  --legend-rod: #4a5068;
+}
+.fission-eq {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  row-gap: 6px;
+  font-size: var(--fs-sm);
+}
+.fission-eq .eq-tail {
+  display: inline-flex;
+  align-items: center;
+}
+.fission-eq .nuc {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.fission-eq .iso {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.68em;
+  line-height: 1.05;
+}
+.fission-eq .op {
+  margin: 0 0.45em;
+  color: var(--text-3);
+}
+.fission-eq b {
+  font-weight: 600;
+}
+.phase-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: phase;
+}
+.phase-list li {
+  position: relative;
+  padding: 6px 10px 6px 34px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+  transition:
+    color var(--ease),
+    background var(--ease),
+    border-color var(--ease);
+}
+.phase-list li::before {
+  counter-increment: phase;
+  content: counter(phase);
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  font-size: var(--fs-2xs);
+  line-height: 16px;
+  text-align: center;
+}
+.phase-list li.is-done {
+  color: var(--text-2);
+}
+.phase-list li.is-active {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.phase-list li.is-active::before,
+.phase-list li.is-done::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.scram {
+  --accent: var(--red);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+}
+.btn.scram[aria-pressed=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.reactor-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.reactor-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="chain-reaction" data-section="nuclear">
   <header data-shell="header"></header>
@@ -252,5 +1384,2038 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function themed(build) {
+    const make = () => build(currentTheme() === "light");
+    const palette = make();
+    onThemeChange(() => Object.assign(palette, make()));
+    return palette;
+  }
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setText(id, text2) {
+    const el = byId(id);
+    if (el) el.textContent = text2;
+  }
+  function setHTML(id, html) {
+    const el = byId(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current = b.dataset.value;
+        render();
+        onChange?.(current);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current;
+      },
+      set(v, { silent = false } = {}) {
+        current = String(v);
+        render();
+        if (!silent) onChange?.(current);
+      }
+    };
+  }
+  function bindTabs(id, { onChange, hash = false } = {}) {
+    const root = byId(id);
+    const tabs2 = $$('[role="tab"]', root);
+    let current = null;
+    function select(name, { silent = false } = {}) {
+      const tab = tabs2.find((t) => t.dataset.tab === name);
+      if (!tab) return;
+      current = name;
+      tabs2.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = byId(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (hash) history.replaceState(null, "", `#${name}`);
+      if (!silent) onChange?.(name);
+    }
+    tabs2.forEach((t, i) => {
+      t.type = "button";
+      t.addEventListener("click", () => select(t.dataset.tab));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        const next = tabs2[(i + dir + tabs2.length) % tabs2.length];
+        next.focus();
+        select(next.dataset.tab);
+      });
+    });
+    const fromHash = hash && location.hash.slice(1);
+    const initial = tabs2.some((t) => t.dataset.tab === fromHash) ? fromHash : (tabs2.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs2[0]).dataset.tab;
+    select(initial, { silent: true });
+    return {
+      get value() {
+        return current;
+      },
+      select
+    };
+  }
+  function bindPlayPause(id, {
+    paused = false,
+    onChange,
+    label = (p) => p ? "▶ Շարունակել" : "⏸ Դադար"
+  } = {}) {
+    const btn = byId(id);
+    let state = paused;
+    function render() {
+      btn.textContent = label(state);
+      btn.setAttribute("aria-pressed", String(state));
+    }
+    btn.addEventListener("click", () => {
+      state = !state;
+      render();
+      onChange?.(state);
+    });
+    render();
+    return {
+      get paused() {
+        return state;
+      },
+      set(p, { silent = true } = {}) {
+        state = p;
+        render();
+        if (!silent) onChange?.(state);
+      },
+      render
+    };
+  }
+  function onClick(id, handler) {
+    byId(id).addEventListener("click", handler);
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label);
+    label();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick);
+    }
+    id = requestAnimationFrame(tick);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx = canvas.getContext("2d");
+    const view = { canvas, ctx, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view.width && h === view.height && dpr === view.dpr) return;
+      Object.assign(view, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view;
+  }
+  function pointerPos(view, event) {
+    const r = view.canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - r.left) * view.width / r.width,
+      y: (event.clientY - r.top) * view.height / r.height
+    };
+  }
+  function onDrag(view, { start, move, end } = {}) {
+    const el = view.canvas;
+    let active = false;
+    let last = null;
+    el.addEventListener("pointerdown", (e) => {
+      const p = pointerPos(view, e);
+      if (start && start(p, e) === false) return;
+      active = true;
+      last = { x: e.clientX, y: e.clientY };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      const delta = { x: e.clientX - last.x, y: e.clientY - last.y };
+      last = { x: e.clientX, y: e.clientY };
+      move?.(pointerPos(view, e), delta, e);
+    });
+    const stop = (e) => {
+      if (!active) return;
+      active = false;
+      end?.(e);
+    };
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+  var lerp = (a, b, t) => a + (b - a) * t;
+
+  // assets/js/core/draw.js
+  function clear(ctx, width, height, color) {
+    if (color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.clearRect(0, 0, width, height);
+    }
+  }
+  function line(ctx, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = cap;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function arrow(ctx, x1, y1, x2, y2, { color = "#fff", width = 2, head = 9, spread = 0.42 } = {}) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const a = Math.atan2(dy, dx);
+    const h = Math.min(head, len);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(a) * h * 0.8, y2 - Math.sin(a) * h * 0.8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - h * Math.cos(a - spread), y2 - h * Math.sin(a - spread));
+    ctx.lineTo(x2 - h * Math.cos(a + spread), y2 - h * Math.sin(a + spread));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function text(ctx, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font(size, { weight, family, style });
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  // sims/nuclear/chain-reaction/physics.js
+  var MEV_PER_FISSION = 200;
+  var MEV_TO_J = 1602e-16;
+  var NU_MEAN = 2.43;
+  var P_THREE = NU_MEAN - 2;
+  var STEP = 1 / 120;
+  var TAU2 = Math.PI * 2;
+  var U_TO_MEV = 931.5;
+  var M_N = 1.008665;
+  var M_U235 = 235.04393;
+  var CHANNELS = {
+    BaKr: {
+      heavy: { sym: "Ba", A: 141, Z: 56, m: 140.914411 },
+      light: { sym: "Kr", A: 92, Z: 36, m: 91.926156 },
+      neutrons: 3
+    },
+    XeSr: {
+      heavy: { sym: "Xe", A: 140, Z: 54, m: 139.921641 },
+      light: { sym: "Sr", A: 94, Z: 38, m: 93.915361 },
+      neutrons: 2
+    }
+  };
+  function channelEnergy(ch) {
+    const dm = M_U235 + M_N - ch.heavy.m - ch.light.m - ch.neutrons * M_N;
+    return { dm, Q: dm * U_TO_MEV };
+  }
+  function scatter(count, sample, minDist, existing = []) {
+    const pts = [];
+    const all = existing.slice();
+    const d2 = minDist * minDist;
+    let tries = 0;
+    while (pts.length < count && tries < count * 300) {
+      tries++;
+      const p = sample();
+      let ok = true;
+      for (let i = 0; i < all.length; i++) {
+        const dx = all[i].x - p.x, dy = all[i].y - p.y;
+        if (dx * dx + dy * dy < d2) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) {
+        pts.push(p);
+        all.push(p);
+      }
+    }
+    return pts;
+  }
+  function assignIsotopes(pts, fraction) {
+    const n235 = Math.round(pts.length * fraction);
+    const order = pts.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const type = new Array(pts.length).fill(238);
+    for (let i = 0; i < n235; i++) type[order[i]] = 235;
+    return pts.map((p, i) => ({ x: p.x, y: p.y, type: type[i], alive: true, back: 0 }));
+  }
+  function buildLump({ R, density, enrichment, rc }) {
+    const count = Math.round(density * Math.PI * R * R);
+    const rIn = R - rc;
+    const pts = scatter(count, () => {
+      const r = rIn * Math.sqrt(Math.random());
+      const a = Math.random() * TAU2;
+      return { x: r * Math.cos(a), y: r * Math.sin(a) };
+    }, 2.2 * rc);
+    return {
+      nuclei: assignIsotopes(pts, enrichment),
+      inside: (x, y) => x * x + y * y <= R * R
+    };
+  }
+  function buildReactor({
+    strips = 6,
+    stripW = 0.24,
+    gap = 0.2,
+    H = 1.6,
+    rodW = 0.06,
+    density,
+    enrichment,
+    rc
+  }) {
+    const W = strips * stripW + (strips - 1) * gap;
+    const x0 = -W / 2;
+    const fuel = [];
+    for (let i = 0; i < strips; i++) {
+      const a = x0 + i * (stripW + gap);
+      fuel.push({ x0: a, x1: a + stripW });
+    }
+    const perStrip = Math.round(density * stripW * H);
+    const pts = [];
+    for (const s of fuel) {
+      pts.push(...scatter(perStrip, () => ({
+        x: s.x0 + rc + Math.random() * (stripW - 2 * rc),
+        y: -H / 2 + rc + Math.random() * (H - 2 * rc)
+      }), 2.2 * rc));
+    }
+    const rodX = [];
+    for (let i = 0; i < strips - 1; i++) rodX.push(fuel[i].x1 + gap / 2);
+    const edge = W / 2 + gap / 2;
+    return {
+      W,
+      H,
+      gap,
+      strips: fuel,
+      rodX,
+      rodW,
+      edge,
+      nuclei: assignIsotopes(pts, enrichment),
+      inside: (x, y) => Math.abs(x) <= edge && Math.abs(y) <= H / 2,
+      /** Absorbing rectangles for an insertion depth 0…1. */
+      rods: (depth) => depth <= 0 ? [] : rodX.map((x) => ({
+        x0: x - rodW / 2,
+        x1: x + rodW / 2,
+        y0: H / 2 - depth * H,
+        y1: H / 2 + 1
+      }))
+    };
+  }
+  function createWorld({ rc, speed, refuel = 0, kTau = 0, rateTau = 1, fragmentLife = Infinity }) {
+    const w = {
+      rc,
+      speed,
+      nuclei: [],
+      neutrons: [],
+      fragments: [],
+      flashes: [],
+      absorbers: [],
+      inside: () => true,
+      t: 0,
+      fired: 0,
+      fissions: 0,
+      escaped: 0,
+      captured: 0,
+      absorbed: 0,
+      gens: [],
+      // gens[g] = number of fissions in generation g (g ≥ 1)
+      maxGen: 0,
+      rate: 0,
+      // smoothed fissions per second
+      fuel0: 0,
+      // initial number of ²³⁵U nuclei
+      fuel: 0,
+      // intact ²³⁵U nuclei now
+      kParents: 0,
+      kChildren: 0,
+      setFuel,
+      fire,
+      step,
+      /** Measured multiplication factor: fissions caused by the neutrons of one fission. */
+      get k() {
+        return w.kParents > 0.5 ? w.kChildren / w.kParents : NaN;
+      },
+      get energyMeV() {
+        return w.fissions * MEV_PER_FISSION;
+      }
+    };
+    let acc = 0;
+    let grid = null;
+    function buildGrid() {
+      const cell = 0.05;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const q of w.nuclei) {
+        x0 = Math.min(x0, q.x);
+        y0 = Math.min(y0, q.y);
+        x1 = Math.max(x1, q.x);
+        y1 = Math.max(y1, q.y);
+      }
+      if (!w.nuclei.length) {
+        grid = null;
+        return;
+      }
+      const nx = Math.floor((x1 - x0) / cell) + 1;
+      const ny = Math.floor((y1 - y0) / cell) + 1;
+      const cells = Array.from({ length: nx * ny }, () => []);
+      for (const q of w.nuclei) {
+        cells[Math.floor((q.y - y0) / cell) * nx + Math.floor((q.x - x0) / cell)].push(q);
+      }
+      grid = { x0, y0, cell, nx, ny, cells };
+    }
+    function setFuel({ nuclei, inside }) {
+      w.nuclei = nuclei;
+      w.inside = inside;
+      w.neutrons = [];
+      w.fragments = [];
+      w.flashes = [];
+      w.t = 0;
+      acc = 0;
+      w.fired = w.fissions = w.escaped = w.captured = w.absorbed = 0;
+      w.gens = [];
+      w.maxGen = 0;
+      w.rate = 0;
+      w.kParents = w.kChildren = 0;
+      w.fuel0 = w.fuel = nuclei.reduce((s, n) => s + (n.type === 235 ? 1 : 0), 0);
+      buildGrid();
+    }
+    function addNeutron(x, y, angle, gen, parent) {
+      w.neutrons.push({ x, y, vx: speed * Math.cos(angle), vy: speed * Math.sin(angle), gen, parent });
+    }
+    function fire(x, y, angle = Math.random() * TAU2) {
+      w.fired++;
+      addNeutron(x, y, angle, 0, null);
+    }
+    function finish(n) {
+      const p = n.parent;
+      if (!p) return;
+      if (--p.pending === 0 && p.counted) {
+        w.kParents += 1;
+        w.kChildren += p.children;
+      }
+    }
+    function fission(nuc, n) {
+      nuc.alive = false;
+      w.fuel--;
+      if (refuel > 0) nuc.back = w.t + refuel * (0.5 + Math.random());
+      w.fissions++;
+      const gen = n.gen + 1;
+      w.gens[gen] = (w.gens[gen] || 0) + 1;
+      if (gen > w.maxGen) w.maxGen = gen;
+      if (n.parent) n.parent.children++;
+      const count = Math.random() < P_THREE ? 3 : 2;
+      const rec = { pending: count, children: 0, counted: kTau > 0 || w.fuel + 1 >= 0.85 * w.fuel0 };
+      for (let i = 0; i < count; i++) addNeutron(nuc.x, nuc.y, Math.random() * TAU2, gen, rec);
+      const a = Math.random() * TAU2;
+      const fv = 0.25;
+      w.fragments.push(
+        { x: nuc.x, y: nuc.y, vx: fv * Math.cos(a), vy: fv * Math.sin(a), age: 0, big: true },
+        { x: nuc.x, y: nuc.y, vx: -1.5 * fv * Math.cos(a), vy: -1.5 * fv * Math.sin(a), age: 0, big: false }
+      );
+      w.flashes.push({ x: nuc.x, y: nuc.y, age: 0 });
+    }
+    function firstNucleus(n, dx, dy, stepLen) {
+      if (!grid) return null;
+      const { x0, y0, cell, nx, ny, cells } = grid;
+      const rc2 = rc * rc;
+      const cx = Math.floor((n.x + dx / 2 - x0) / cell);
+      const cy = Math.floor((n.y + dy / 2 - y0) / cell);
+      let best = null, tBest = 2;
+      for (let j = cy - 1; j <= cy + 1; j++) {
+        if (j < 0 || j >= ny) continue;
+        for (let i = cx - 1; i <= cx + 1; i++) {
+          if (i < 0 || i >= nx) continue;
+          const list = cells[j * nx + i];
+          for (let m = 0; m < list.length; m++) {
+            const q = list[m];
+            if (!q.alive) continue;
+            const ex = q.x - n.x, ey = q.y - n.y;
+            let tp = (ex * dx + ey * dy) / (stepLen * stepLen);
+            tp = tp < 0 ? 0 : tp > 1 ? 1 : tp;
+            const px = ex - dx * tp, py = ey - dy * tp;
+            const d2 = px * px + py * py;
+            if (d2 >= rc2) continue;
+            const te = Math.max(0, tp - Math.sqrt(rc2 - d2) / stepLen);
+            if (te < tBest) {
+              tBest = te;
+              best = q;
+            }
+          }
+        }
+      }
+      return best ? { q: best, t: tBest } : null;
+    }
+    function firstAbsorber(n, dx, dy) {
+      let tBest = 2;
+      for (const r of w.absorbers) {
+        let t0 = 0, t12 = 1;
+        if (dx !== 0) {
+          const a = (r.x0 - n.x) / dx, b = (r.x1 - n.x) / dx;
+          t0 = Math.max(t0, Math.min(a, b));
+          t12 = Math.min(t12, Math.max(a, b));
+        } else if (n.x < r.x0 || n.x > r.x1) continue;
+        if (dy !== 0) {
+          const a = (r.y0 - n.y) / dy, b = (r.y1 - n.y) / dy;
+          t0 = Math.max(t0, Math.min(a, b));
+          t12 = Math.min(t12, Math.max(a, b));
+        } else if (n.y < r.y0 || n.y > r.y1) continue;
+        if (t0 <= t12 && t0 < tBest) tBest = t0;
+      }
+      return tBest;
+    }
+    function substep(h) {
+      w.t += h;
+      const stepLen = speed * h;
+      const before = w.fissions;
+      const list = w.neutrons;
+      const len0 = list.length;
+      const next = [];
+      for (let i = 0; i < len0; i++) {
+        const n = list[i];
+        const dx = n.vx * h, dy = n.vy * h;
+        const hit = firstNucleus(n, dx, dy, stepLen);
+        const tRod = w.absorbers.length ? firstAbsorber(n, dx, dy) : 2;
+        if (tRod <= 1 && (!hit || tRod < hit.t)) {
+          w.absorbed++;
+          finish(n);
+          continue;
+        }
+        if (hit) {
+          if (hit.q.type === 235) fission(hit.q, n);
+          else w.captured++;
+          finish(n);
+          continue;
+        }
+        n.x += dx;
+        n.y += dy;
+        if (!w.inside(n.x, n.y)) {
+          w.escaped++;
+          finish(n);
+          continue;
+        }
+        next.push(n);
+      }
+      for (let i = len0; i < list.length; i++) next.push(list[i]);
+      w.neutrons = next;
+      if (refuel > 0) {
+        for (const q of w.nuclei) {
+          if (!q.alive && q.type === 235 && w.t >= q.back) {
+            q.alive = true;
+            w.fuel++;
+          }
+        }
+      }
+      if (kTau > 0) {
+        const f = Math.exp(-h / kTau);
+        w.kParents *= f;
+        w.kChildren *= f;
+      }
+      w.rate += ((w.fissions - before) / h - w.rate) * (h / rateTau);
+      for (const f of w.fragments) {
+        const damp = Math.exp(-f.age / 0.12);
+        f.x += f.vx * damp * h;
+        f.y += f.vy * damp * h;
+        f.age += h;
+      }
+      for (const f of w.flashes) f.age += h;
+      if (w.flashes.length && w.flashes[0].age > 0.4) w.flashes = w.flashes.filter((f) => f.age <= 0.4);
+      if (w.fragments.length && w.fragments[0].age > fragmentLife) {
+        w.fragments = w.fragments.filter((f) => f.age <= fragmentLife);
+      }
+    }
+    function step(dt) {
+      acc += dt;
+      let guard = 0;
+      while (acc >= STEP && guard++ < 30) {
+        substep(STEP);
+        acc -= STEP;
+      }
+      if (acc >= STEP) acc = 0;
+    }
+    return w;
+  }
+
+  // sims/nuclear/chain-reaction/shared.js
+  var C = themed((light) => ({
+    u235: COLORS.green,
+    u238: light ? "#9aa0b4" : "#5d6584",
+    neutron: COLORS.blue,
+    proton: COLORS.coral,
+    nucleon: light ? "#5f8fcf" : "#6f9fe0",
+    fragment: COLORS.coral,
+    flash: COLORS.amber,
+    rod: light ? "#4a5068" : "#9aa3bf",
+    moderator: alpha(COLORS.blue, light ? 0.07 : 0.09),
+    fuelFill: alpha(COLORS.green, light ? 0.09 : 0.1),
+    fuelLine: alpha(COLORS.green, 0.45),
+    lumpFill: alpha(COLORS.green, light ? 0.06 : 0.07),
+    lumpLine: alpha(COLORS.green, 0.5)
+  }));
+  function fmt(v, digits = 2) {
+    const s = v.toFixed(digits);
+    if (parseFloat(s) === 0) return s.replace("-", "");
+    return s.replace("-", "−");
+  }
+  var SUP = { "-": "⁻", 0: "⁰", 1: "\xB9", 2: "\xB2", 3: "\xB3", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  function sci(v, digits = 2) {
+    if (v === 0) return "0";
+    const e = Math.floor(Math.log10(Math.abs(v)));
+    const m = v / 10 ** e;
+    if (e >= -2 && e <= 3) return fmt(v, Math.max(0, digits - e));
+    return `${fmt(m, digits)}\xB710${String(e).split("").map((c) => SUP[c]).join("")}`;
+  }
+  var int = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  function kVerdict(k) {
+    if (!(k === k)) return null;
+    if (k < 0.9) return { cls: "red", text: "մարող" };
+    if (k <= 1.1) return { cls: "amber", text: "կրիտիկական" };
+    return { cls: "green", text: "աճող" };
+  }
+  function drawParticles(ctx, w, { X, Y, s, fragmentLife = Infinity, rNuc }) {
+    for (const [type, color] of [[238, C.u238], [235, C.u235]]) {
+      ctx.beginPath();
+      for (const q of w.nuclei) {
+        if (!q.alive || q.type !== type) continue;
+        const x = X(q.x), y = Y(q.y);
+        ctx.moveTo(x + rNuc, y);
+        ctx.arc(x, y, rNuc, 0, TAU);
+      }
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ctx.fillStyle = C.fragment;
+    for (const f of w.fragments) {
+      const a = fragmentLife === Infinity ? 1 : Math.max(0, 1 - f.age / fragmentLife);
+      if (a <= 0) continue;
+      ctx.globalAlpha = 0.85 * a;
+      const r = Math.max(1.2, rNuc * (f.big ? 0.62 : 0.5));
+      ctx.beginPath();
+      ctx.arc(X(f.x), Y(f.y), r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const f of w.flashes) {
+      const k = f.age / 0.4;
+      const r = rNuc * (1.5 + 5 * k);
+      const g = ctx.createRadialGradient(X(f.x), Y(f.y), 0, X(f.x), Y(f.y), r);
+      g.addColorStop(0, alpha(C.flash, 0.75 * (1 - k)));
+      g.addColorStop(1, alpha(C.flash, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(X(f.x), Y(f.y), r, 0, TAU);
+      ctx.fill();
+    }
+    const tail = 0.05 / w.speed;
+    ctx.strokeStyle = alpha(C.neutron, 0.45);
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (const n of w.neutrons) {
+      const x = X(n.x), y = Y(n.y);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - n.vx * tail * s, y + n.vy * tail * s);
+    }
+    ctx.stroke();
+    ctx.fillStyle = C.neutron;
+    ctx.beginPath();
+    const rn = Math.max(1.8, rNuc * 0.7);
+    for (const n of w.neutrons) {
+      const x = X(n.x), y = Y(n.y);
+      ctx.moveTo(x + rn, y);
+      ctx.arc(x, y, rn, 0, TAU);
+    }
+    ctx.fill();
+  }
+  function niceStep(raw) {
+    const p = 10 ** Math.floor(Math.log10(raw));
+    const f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  }
+
+  // sims/nuclear/chain-reaction/fission.js
+  var N_PARENT = 70;
+  var GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  var T_APPROACH = 1.5;
+  var T_CAPTURE = 0.35;
+  var T_WOBBLE = 1.6;
+  var T_STRETCH = 0.9;
+  var T_FLY = 3.2;
+  var t1 = T_APPROACH;
+  var t2 = t1 + T_CAPTURE;
+  var t3 = t2 + T_WOBBLE;
+  var t4 = t3 + T_STRETCH;
+  var tEnd = t4 + T_FLY;
+  var SUPS = { 0: "⁰", 1: "\xB9", 2: "\xB2", 3: "\xB3", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  var sup = (n) => String(n).split("").map((c) => SUPS[c]).join("");
+  var ease = (u) => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  function sunflower(n) {
+    return Array.from({ length: n }, (_, i) => {
+      const r = Math.sqrt((i + 0.5) / n);
+      return { x: r * Math.cos(i * GOLDEN), y: r * Math.sin(i * GOLDEN) };
+    });
+  }
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function nuclideHTML(A, Z, sym) {
+    return `<span class="nuc"><span class="iso"><span>${A}</span><span>${Z}</span></span><b>${sym}</b></span>`;
+  }
+  function createFission() {
+    const view = fluidCanvas(byId("fScene"), {
+      height: (w) => clamp(Math.round(w * 0.46), 280, 430),
+      onResize: () => render()
+    });
+    const { ctx } = view;
+    let channel = CHANNELS.BaKr;
+    let t = -1;
+    let slow = false;
+    let model = null;
+    function buildModel() {
+      const ch = channel;
+      const k = ch.neutrons;
+      const total = N_PARENT + 1;
+      const bound = total - k;
+      const nH = Math.round(bound * ch.heavy.A / (ch.heavy.A + ch.light.A));
+      const nL = bound - nH;
+      const L70 = sunflower(N_PARENT).map((p) => ({ x: p.x * Math.sqrt(N_PARENT / total), y: p.y * Math.sqrt(N_PARENT / total) }));
+      const L71 = sunflower(total);
+      let slot = 0;
+      L71.forEach((p, i) => {
+        if (p.x < L71[slot].x) slot = i;
+      });
+      const dots = [];
+      let j = 0;
+      for (let i = 0; i < total; i++) {
+        if (i === slot) continue;
+        dots.push({ p70: L70[j++], p71: L71[i], incoming: false });
+      }
+      dots.push({ p70: null, p71: L71[slot], incoming: true });
+      const byNeck = dots.filter((d) => !d.incoming).sort((a, b) => Math.abs(a.p71.x) - Math.abs(b.p71.x));
+      const free = byNeck.slice(0, k);
+      free.forEach((d) => {
+        d.group = "free";
+      });
+      const rest = dots.filter((d) => !d.group).sort((a, b) => a.p71.x - b.p71.x);
+      rest.forEach((d, i) => {
+        d.group = i < nH ? "heavy" : "light";
+      });
+      const groups = {};
+      for (const [name, n, nuc] of [["heavy", nH, ch.heavy], ["light", nL, ch.light]]) {
+        const members = dots.filter((d) => d.group === name);
+        const cx = members.reduce((s, d) => s + d.p71.x, 0) / n;
+        const cy = members.reduce((s, d) => s + d.p71.y, 0) / n;
+        members.sort((a, b) => Math.hypot(a.p71.x - cx, a.p71.y - cy) - Math.hypot(b.p71.x - cx, b.p71.y - cy));
+        const lay = sunflower(n);
+        const rel = Math.sqrt(n / total);
+        members.forEach((d, i) => {
+          d.f = { x: lay[i].x * rel, y: lay[i].y * rel };
+        });
+        const nP = Math.round(n * nuc.Z / nuc.A);
+        shuffle(members.filter((d) => !d.incoming)).slice(0, nP).forEach((d) => {
+          d.proton = true;
+        });
+        groups[name] = { n, c0: { x: cx, y: cy }, rel, nuc };
+      }
+      const dirs = k === 3 ? [-1.15, 1.95, -2.2] : [-1.3, 1.85];
+      free.forEach((d, i) => {
+        d.dir = dirs[i];
+      });
+      const parentP = Math.round(N_PARENT * 92 / 235);
+      const have = dots.filter((d) => d.proton).length;
+      if (have < parentP) {
+        shuffle(dots.filter((d) => !d.proton && !d.incoming && d.group !== "free")).slice(0, parentP - have).forEach((d) => {
+          d.proton = true;
+        });
+      }
+      model = { dots, groups, nH, nL, k };
+    }
+    function geometry() {
+      const W = view.width, H = view.height;
+      const R = Math.min(W * 0.11, H * 0.16);
+      const rn = R / Math.sqrt(N_PARENT + 1) * 1.12;
+      return { W, H, cx: W / 2, cy: H * 0.5, R, rn };
+    }
+    function layout(g) {
+      const { cx, cy, R, rn, W } = g;
+      const { dots, groups } = model;
+      const AH = channel.heavy.A, AL = channel.light.A;
+      const out = [];
+      const contactX = cx - R * Math.sqrt(N_PARENT / (N_PARENT + 1)) - rn * 1.2;
+      const startX = Math.min(contactX - 40, Math.max(rn * 3, cx - W * 0.42));
+      const hd = groups.heavy, ld = groups.light;
+      const d0 = (ld.c0.x - hd.c0.x) * R;
+      const dTouch = (hd.rel + ld.rel) * R + rn * 0.6;
+      const dMax = Math.min(W * 0.62, W - 2 * (ld.rel * R + rn) - 24);
+      let d = d0;
+      let s4 = 0;
+      if (t >= t3 && t < t4) {
+        s4 = ease((t - t3) / T_STRETCH);
+        d = lerp(d0, dTouch, s4);
+      }
+      if (t >= t4) {
+        s4 = 1;
+        d = dTouch + (dMax - dTouch) * (1 - Math.exp(-(t - t4) / 0.45));
+      }
+      const cH = { x: cx - d * AL / (AH + AL), y: cy };
+      const cL = { x: cx + d * AH / (AH + AL), y: cy };
+      let a = 0;
+      if (t >= t2 && t < t3) {
+        const u = (t - t2) / T_WOBBLE;
+        a = 0.17 * u * Math.sin(TAU * 3 * u);
+      }
+      for (const dot of dots) {
+        let x, y;
+        if (t < t1) {
+          if (dot.incoming) {
+            const u = t < 0 ? 0 : t / T_APPROACH;
+            x = lerp(startX, contactX, u);
+            y = cy;
+          } else {
+            x = cx + dot.p70.x * R;
+            y = cy + dot.p70.y * R;
+          }
+        } else if (t < t2) {
+          const s = ease((t - t1) / T_CAPTURE);
+          if (dot.incoming) {
+            x = lerp(contactX, cx + dot.p71.x * R, s);
+            y = lerp(cy, cy + dot.p71.y * R, s);
+          } else {
+            x = cx + lerp(dot.p70.x, dot.p71.x, s) * R;
+            y = cy + lerp(dot.p70.y, dot.p71.y, s) * R;
+          }
+        } else if (t < t3) {
+          x = cx + dot.p71.x * R * (1 + a);
+          y = cy + dot.p71.y * R / (1 + a);
+        } else if (dot.group === "free") {
+          const nx = cx + dot.p71.x * R, ny = cy + dot.p71.y * R;
+          if (t < t4) {
+            x = nx;
+            y = ny;
+          } else {
+            const v = Math.max(W, 500) * 0.55;
+            x = nx + Math.cos(dot.dir) * v * (t - t4);
+            y = ny + Math.sin(dot.dir) * v * (t - t4);
+          }
+        } else {
+          const c = dot.group === "heavy" ? cH : cL;
+          const tx = c.x + dot.f.x * R, ty = c.y + dot.f.y * R;
+          x = lerp(cx + dot.p71.x * R, tx, s4);
+          y = lerp(cy + dot.p71.y * R, ty, s4);
+        }
+        out.push({ dot, x, y });
+      }
+      return { pts: out, cH, cL };
+    }
+    function drawDot(x, y, r, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = alpha(COLORS.canvasBg, 0.7);
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.arc(x - r * 0.32, y - r * 0.32, r * 0.38, 0, TAU);
+      ctx.fill();
+    }
+    function render() {
+      const W = view.width, H = view.height;
+      if (!W || !model) return;
+      const g = geometry();
+      const { rn, R, cx, cy } = g;
+      clear(ctx, W, H, COLORS.canvasBg);
+      const { pts, cH, cL } = layout(g);
+      const split = t >= t4;
+      const captured = t >= t1;
+      ctx.beginPath();
+      for (const p of pts) {
+        if (p.dot.incoming && !captured) continue;
+        if (p.dot.group === "free" && split) continue;
+        ctx.moveTo(p.x + rn * 1.9, p.y);
+        ctx.arc(p.x, p.y, rn * 1.9, 0, TAU);
+      }
+      ctx.fillStyle = alpha(COLORS.text, 0.07);
+      ctx.fill("nonzero");
+      if (split && t - t4 < 0.9) {
+        const u = (t - t4) / 0.9;
+        const r = R * (0.6 + 2.6 * u);
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, alpha(C.flash, 0.65 * (1 - u)));
+        grad.addColorStop(1, alpha(C.flash, 0));
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, TAU);
+        ctx.fill();
+      }
+      for (const p of pts) {
+        const fast = p.dot.group === "free" && split;
+        const slowN = p.dot.incoming && t >= 0 && !captured;
+        if (!fast && !slowN) continue;
+        const len = fast ? 34 : 18;
+        const ang = fast ? p.dot.dir : 0;
+        const grad = ctx.createLinearGradient(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len, p.x, p.y);
+        grad.addColorStop(0, alpha(C.neutron, 0));
+        grad.addColorStop(1, alpha(C.neutron, 0.6));
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = rn * 1.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      const sorted = pts.slice().sort((a, b) => a.y - b.y);
+      for (const p of sorted) drawDot(p.x, p.y, rn, p.dot.proton ? C.proton : C.nucleon);
+      const lab = { color: COLORS.text, size: 14, weight: 600, align: "center" };
+      const sub = { color: COLORS.text3, size: 11, align: "center" };
+      if (!split) {
+        const yLab = cy + R * 1.25 + 14;
+        if (!captured) {
+          text(ctx, `${sup(235)}U`, cx, yLab, lab);
+          const n = pts.find((p) => p.dot.incoming);
+          text(ctx, "n", n.x, n.y - rn - 13, { ...lab, color: C.neutron });
+          text(ctx, "դանդաղ նեյտրոն", n.x, n.y + rn + 13, sub);
+        } else {
+          text(ctx, `${sup(236)}U*`, cx, yLab, lab);
+          text(ctx, "գրգռված միջուկ", cx, yLab + 17, sub);
+        }
+      } else {
+        const ch = channel;
+        const rH = model.groups.heavy.rel * R, rL = model.groups.light.rel * R;
+        text(ctx, `${sup(ch.heavy.A)}${ch.heavy.sym}`, cH.x, cH.y + rH + rn + 16, lab);
+        text(ctx, `${sup(ch.light.A)}${ch.light.sym}`, cL.x, cL.y + rL + rn + 16, lab);
+        const fade = clamp((t - t4) / 0.4, 0, 1);
+        if (fade > 0) {
+          const vLen = Math.min(70, W * 0.09);
+          const AH = ch.heavy.A, AL = ch.light.A;
+          const yA = cH.y - Math.max(rH, rL) - rn - 14;
+          ctx.globalAlpha = fade;
+          arrow(ctx, cH.x, yA, cH.x - vLen * AL / AH, yA, { color: COLORS.text2, width: 2, head: 7 });
+          arrow(ctx, cL.x, yA, cL.x + vLen, yA, { color: COLORS.text2, width: 2, head: 7 });
+          text(ctx, "v₁", cH.x + 10, yA, { color: COLORS.text2, size: 12, style: "italic" });
+          text(ctx, "v₂", cL.x - 10, yA, { color: COLORS.text2, size: 12, style: "italic", align: "right" });
+          text(ctx, "≈ 200 ՄէՎ", cx, Math.max(16, cy - R * 1.6), { color: C.flash, size: 15, weight: 700, align: "center" });
+          ctx.globalAlpha = 1;
+        }
+        for (const p of pts) {
+          if (p.dot.group !== "free") continue;
+          if (p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) continue;
+          text(ctx, "n", p.x + rn + 6, p.y - rn - 4, { color: C.neutron, size: 13, weight: 600 });
+        }
+      }
+    }
+    const phaseItems = $$("#fPhases li");
+    let shownPhase = -1;
+    function updatePhases() {
+      const ph = t < 0 ? 0 : t < t1 ? 1 : t < t2 ? 2 : t < t4 ? 3 : 4;
+      if (ph === shownPhase) return;
+      shownPhase = ph;
+      phaseItems.forEach((li, i) => {
+        li.classList.toggle("is-active", i + 1 === ph);
+        li.classList.toggle("is-done", i + 1 < ph);
+      });
+    }
+    function updateNumbers() {
+      const ch = channel;
+      const { dm, Q } = channelEnergy(ch);
+      const m1 = M_U235 + M_N;
+      const m2 = ch.heavy.m + ch.light.m + ch.neutrons * M_N;
+      setText("fM1", `${fmt(m1, 4)} ա.զ.մ.`);
+      setText("fM2", `${fmt(m2, 4)} ա.զ.մ.`);
+      setText("fDm", `${fmt(dm, 4)} ա.զ.մ.`);
+      setText("fQ", `${fmt(Q, 0)} ՄէՎ`);
+      setText("fQJ", `${sci(Q * MEV_TO_J, 2)} Ջ`);
+      setText("fVLabel", `v(${ch.light.sym})/v(${ch.heavy.sym})`);
+      setText("fV", `${ch.heavy.A}/${ch.light.A} ≈ ${fmt(ch.heavy.A / ch.light.A, 2)}`);
+      const nuc = (A, Z, s) => nuclideHTML(A, Z, s);
+      const op = (s) => `<span class="op">${s}</span>`;
+      setHTML(
+        "fEquation",
+        `${nuc(235, 92, "U")}${op("+")}${nuc(1, 0, "n")}${op("→")}${nuc(236, 92, "U*")}${op("→")}<span class="eq-tail">${nuc(ch.heavy.A, ch.heavy.Z, ch.heavy.sym)}${op("+")}${nuc(ch.light.A, ch.light.Z, ch.light.sym)}${op("+")}<span class="nuc">${ch.neutrons}&thinsp;</span>${nuc(1, 0, "n")}${op("+")}<span class="nuc">${fmt(Q, 0)} ՄէՎ</span></span>`
+      );
+    }
+    function reset() {
+      t = -1;
+      buildModel();
+      updateNumbers();
+      updatePhases();
+      render();
+    }
+    bindSegmented("fChannel", {
+      onChange: (v) => {
+        channel = CHANNELS[v];
+        reset();
+      }
+    });
+    bindCheckbox("fSlow", { onChange: (v) => {
+      slow = v;
+    } });
+    onClick("fFire", () => {
+      buildModel();
+      t = 0;
+      updatePhases();
+    });
+    onClick("fReset", reset);
+    onThemeChange(render);
+    reset();
+    return {
+      show: render,
+      frame(dt) {
+        if (t < 0 || t >= tEnd) return;
+        t = Math.min(tEnd, t + dt * (slow ? 0.3 : 1));
+        updatePhases();
+        render();
+      },
+      /** For testing: jump to an animation time. */
+      _seek(time) {
+        t = time;
+        updatePhases();
+        render();
+      }
+    };
+  }
+
+  // sims/nuclear/chain-reaction/chain.js
+  var RC = 0.012;
+  var SPEED = 0.4;
+  var R_MAX = 1;
+  function createChain() {
+    const view = fluidCanvas(byId("cScene"), {
+      height: (w) => clamp(Math.round(w * 0.62), 330, 520),
+      onResize: () => render()
+    });
+    const chartView = fluidCanvas(byId("cChart"), {
+      height: (w) => clamp(Math.round(w * 0.28), 150, 200),
+      onResize: () => drawChart()
+    });
+    const { ctx } = view;
+    const world = createWorld({ rc: RC, speed: SPEED });
+    let paused = false;
+    let simSpeed = 1;
+    let uiTimer = 0;
+    const radius = bindRange("cRadius", { format: (v) => `${fmt(v, 2)} պ.մ.`, onInput: rebuild });
+    const enrich = bindRange("cEnrich", { format: (v) => `${v} %`, onInput: rebuild });
+    const density = bindRange("cDensity", { format: (v) => String(v), onInput: rebuild });
+    const scale = () => 0.46 * Math.min(view.width, view.height) / R_MAX;
+    const X = (x) => view.width / 2 + x * scale();
+    const Y = (y) => view.height / 2 - y * scale();
+    function rebuild() {
+      world.setFuel(buildLump({
+        R: radius.value,
+        density: density.value,
+        enrichment: enrich.value / 100,
+        rc: RC
+      }));
+      const n = world.nuclei.length;
+      const lambda = 1 / (2 * RC * density.value);
+      byId("cInfo").innerHTML = `Միջուկներ՝ <b>${n}</b>, որից <sup>235</sup>U՝ <b>${world.fuel0}</b>։ Նեյտրոնի միջին ազատ վազքը մինչև միջուկի հանդիպելը՝ λ ≈ <b>${fmt(lambda, 2)} պ.մ.</b>`;
+      render();
+      drawChart();
+      updateStats();
+    }
+    function render() {
+      const W = view.width, H = view.height;
+      if (!W) return;
+      const s = scale();
+      clear(ctx, W, H, COLORS.canvasBg);
+      const cx = W / 2, cy = H / 2;
+      ctx.save();
+      ctx.setLineDash([3, 6]);
+      ctx.strokeStyle = alpha(COLORS.text3, 0.35);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R_MAX * s, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+      const R = radius.value * s;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, TAU);
+      ctx.fillStyle = C.lumpFill;
+      ctx.fill();
+      ctx.strokeStyle = C.lumpLine;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      drawParticles(ctx, world, { X, Y, s, rNuc: Math.max(1.8, RC * s * 1.15) });
+      const a = Math.PI * 0.25;
+      const ex = cx + Math.cos(a) * R, ey = cy + Math.sin(a) * R;
+      line(ctx, ex, ey, ex + 14, ey + 14, { color: C.lumpLine, width: 1 });
+      text(ctx, "R", ex + 18, ey + 18, { color: COLORS.text2, size: 13, style: "italic", family: "display" });
+    }
+    function drawChart() {
+      const { ctx: c, width: W, height: H } = chartView;
+      if (!W) return;
+      clear(c, W, H, COLORS.canvasBg);
+      const padL = 44, padR = 12, top = 26, bottom = H - 24;
+      const G = Math.max(10, world.maxGen);
+      let maxN = 0;
+      for (let g = 1; g <= world.maxGen; g++) maxN = Math.max(maxN, world.gens[g] || 0);
+      const step = Math.max(1, niceStep(Math.max(1, maxN) / 4));
+      const top_ = Math.max(step, Math.ceil(maxN / step) * step);
+      const plotW = W - padL - padR;
+      const Yc = (v) => bottom - v / top_ * (bottom - top);
+      for (let v = 0; v <= top_ + 1e-9; v += step) {
+        const y = Yc(v);
+        line(c, padL, y, W - padR, y, { color: v === 0 ? COLORS.axis : COLORS.grid, width: 1 });
+        text(c, String(v), padL - 6, y, { color: COLORS.text3, size: 10, family: "mono", align: "right" });
+      }
+      text(c, "N (բաժանումներ)", padL, 10, { color: COLORS.text3, size: 11 });
+      const bw = plotW / G;
+      const every = Math.ceil(G / Math.max(4, Math.floor(plotW / 34)));
+      for (let g = 1; g <= G; g++) {
+        const x = padL + (g - 1) * bw;
+        const n = world.gens[g] || 0;
+        if (n > 0) {
+          c.fillStyle = alpha(C.u235, 0.75);
+          const y = Yc(n);
+          c.fillRect(x + bw * 0.14, y, bw * 0.72, bottom - y);
+        }
+        if (g % every === 0 || g === 1) {
+          text(c, String(g), x + bw / 2, bottom + 11, { color: COLORS.text3, size: 10, family: "mono", align: "center" });
+        }
+      }
+      text(c, "սերունդ g", W - padR, 10, { color: COLORS.text3, size: 11, align: "right" });
+      if (!world.fissions) {
+        text(c, "Դեռ բաժանումներ չկան", padL + plotW / 2, (top + bottom) / 2, { color: COLORS.text3, size: 12, align: "center" });
+      }
+    }
+    function updateStats() {
+      const w = world;
+      setText("cGen", String(w.maxGen));
+      setText("cFis", `${int(w.fissions)} (${w.fuel0 ? fmt(100 * w.fissions / w.fuel0, 0) : 0} %)`);
+      setText("cNeu", int(w.neutrons.length));
+      setText("cEsc", int(w.escaped));
+      setText("cCap", int(w.captured));
+      setText("cEMeV", `${int(w.energyMeV)} ՄէՎ`);
+      setText("cEJ", `${sci(w.energyMeV * MEV_TO_J, 2)} Ջ`);
+      const k = w.k;
+      setText("cK", k === k ? fmt(k, 2) : "—");
+      const box = byId("cVerdict");
+      const v = kVerdict(k);
+      const running = w.neutrons.length > 0;
+      let html;
+      if (!w.fired) {
+        html = "Արձակեք նեյտրոն կենտրոնից կամ սեղմեք կտորի ներսում։";
+      } else if (!v) {
+        html = running ? "Ռեակցիան ընթանում է… k-ն չափվում է։" : "Նեյտրոնը դուրս թռավ կամ կլանվեց՝ ոչ մի բաժանում չառաջացնելով։ Փորձեք ևս մեկ անգամ։";
+      } else {
+        const kk = fmt(k, 2);
+        if (v.cls === "red") html = `k ≈ ${kk} &lt; 1՝ <b>մարող</b> ռեակցիա. նեյտրոնների մեծ մասը դուրս է թռչում կամ կլանվում <sup>238</sup>U-ով։`;
+        else if (v.cls === "amber") html = `k ≈ ${kk}՝ <b>կրիտիկական</b> վիճակ. բաժանումների թիվը սերնդից սերունդ մոտավորապես չի փոխվում։`;
+        else html = `k ≈ ${kk} &gt; 1՝ <b>աճող</b> ռեակցիա (պայթյուն). բաժանումների թիվը յուրաքանչյուր սերնդում մեծանում է մոտ ${kk} անգամ։`;
+        if (!running) html += ` Ռեակցիան ավարտվեց՝ բաժանվեց ${fmt(100 * w.fissions / w.fuel0, 0)} % <sup>235</sup>U։`;
+      }
+      box.innerHTML = html;
+      box.style.setProperty("--accent", v ? `var(--${v.cls})` : "var(--green)");
+    }
+    onClick("cFire", () => {
+      world.fire(0, 0);
+      updateStats();
+    });
+    onClick("cReset", rebuild);
+    bindSegmented("cSpeed", { onChange: (v) => {
+      simSpeed = parseFloat(v);
+    } });
+    bindPlayPause("cPlay", { onChange: (p) => {
+      paused = p;
+    } });
+    onDrag(view, {
+      start: (p) => {
+        const s = scale();
+        const x = (p.x - view.width / 2) / s, y = (view.height / 2 - p.y) / s;
+        if (Math.hypot(x, y) > radius.value) return false;
+        world.fire(x, y);
+        updateStats();
+        return false;
+      }
+    });
+    onThemeChange(() => {
+      render();
+      drawChart();
+    });
+    rebuild();
+    return {
+      world,
+      show() {
+        render();
+        drawChart();
+      },
+      frame(dt) {
+        if (!paused) world.step(dt * simSpeed);
+        render();
+        uiTimer += dt;
+        if (uiTimer > 0.1) {
+          uiTimer = 0;
+          updateStats();
+          drawChart();
+        }
+      }
+    };
+  }
+
+  // sims/nuclear/chain-reaction/reactor.js
+  var RC2 = 0.012;
+  var SPEED2 = 0.4;
+  var CORE = { density: 170, enrichment: 1, strips: 8, stripW: 0.14, gap: 0.16, rodW: 0.1, H: 1.5 };
+  var NOMINAL = 80;
+  var BAND = [70, 130];
+  var SCRAM_AT = 200;
+  var ROD_SPEED = 0.25;
+  var SCRAM_SPEED = 1.5;
+  var WINDOW = 40;
+  var TOP = 0.32;
+  function createReactor() {
+    const view = fluidCanvas(byId("rScene"), {
+      height: (w) => clamp(Math.round(w * 0.62), 290, 500),
+      onResize: () => render()
+    });
+    const chartView = fluidCanvas(byId("rChart"), {
+      height: (w) => clamp(Math.round(w * 0.3), 160, 220),
+      onResize: () => drawChart()
+    });
+    const { ctx } = view;
+    const world = createWorld({ rc: RC2, speed: SPEED2, refuel: 0.5, kTau: 3, rateTau: 1, fragmentLife: 0.8 });
+    let core = null;
+    let rodDepth = 0.75;
+    let scrammed = false;
+    let started = false;
+    let samples = [];
+    let sampleTimer = 0, uiTimer = 0;
+    const depth = bindRange("rDepth", {
+      format: (v) => `${v} %`,
+      onInput: () => {
+        if (scrammed) setScram(false);
+      }
+    });
+    const auto = bindCheckbox("rAuto");
+    const scramBtn = byId("rScram");
+    function frameGeom() {
+      const W = view.width, H = view.height;
+      const wW = 2 * core.edge, wH = CORE.H + TOP;
+      const s = Math.min((W - 16) / wW, (H - 14) / wH);
+      const mid = TOP / 2;
+      return { s, X: (x) => W / 2 + x * s, Y: (y) => H / 2 - (y - mid) * s };
+    }
+    function rebuild() {
+      core = buildReactor({ ...CORE, rc: RC2 });
+      world.setFuel(core);
+      world.absorbers = core.rods(rodDepth);
+      samples = [];
+      started = false;
+      render();
+      drawChart();
+      updateStats();
+    }
+    function setScram(on) {
+      scrammed = on;
+      scramBtn.setAttribute("aria-pressed", String(on));
+      if (on) depth.set(100, { silent: true });
+    }
+    function render() {
+      const W = view.width, H = view.height;
+      if (!W || !core) return;
+      const { s, X, Y } = frameGeom();
+      clear(ctx, W, H, COLORS.canvasBg);
+      const h2 = CORE.H / 2;
+      const vx = X(-core.edge), vy = Y(h2), vw = 2 * core.edge * s, vh = CORE.H * s;
+      ctx.fillStyle = C.moderator;
+      ctx.fillRect(vx, vy, vw, vh);
+      ctx.strokeStyle = COLORS.axis;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(vx, vy, vw, vh);
+      for (const f of core.strips) {
+        ctx.fillStyle = C.fuelFill;
+        ctx.fillRect(X(f.x0), Y(h2), (f.x1 - f.x0) * s, CORE.H * s);
+        ctx.strokeStyle = C.fuelLine;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(X(f.x0), Y(h2), (f.x1 - f.x0) * s, CORE.H * s);
+      }
+      drawParticles(ctx, world, { X, Y, s, fragmentLife: 0.8, rNuc: Math.max(1.6, RC2 * s * 1.15) });
+      const rodColor = scrammed ? COLORS.red : C.rod;
+      const topY = h2 + TOP * 0.9;
+      for (const x of core.rodX) {
+        const tip = h2 - rodDepth * CORE.H;
+        const x0 = X(x - core.rodW / 2);
+        ctx.fillStyle = alpha(rodColor, 0.85);
+        ctx.fillRect(x0, Y(topY), core.rodW * s, (topY - tip) * s);
+        ctx.fillStyle = rodColor;
+        ctx.fillRect(x0 - 3, Y(topY) - 2, core.rodW * s + 6, 7);
+      }
+      line(ctx, X(core.rodX[0]) - 6, Y(topY) - 2, X(core.rodX.at(-1)) + 6, Y(topY) - 2, { color: rodColor, width: 2 });
+    }
+    function drawChart() {
+      const { ctx: c, width: W, height: H } = chartView;
+      if (!W) return;
+      clear(c, W, H, COLORS.canvasBg);
+      const padL = 44, padR = 12, top = 24, bottom = H - 24;
+      const t = world.t;
+      const t0 = Math.max(0, t - WINDOW);
+      let maxV = 0;
+      for (const [ts, v] of samples) if (ts >= t0) maxV = Math.max(maxV, v);
+      const yTop = Math.max(240, Math.ceil(maxV * 1.1 / 50) * 50);
+      const plotW = W - padL - padR;
+      const Xc = (ts) => padL + (ts - t0) / WINDOW * plotW;
+      const Yc = (v) => bottom - v / yTop * (bottom - top);
+      c.fillStyle = alpha(COLORS.green, 0.14);
+      c.fillRect(padL, Yc(BAND[1]), plotW, Yc(BAND[0]) - Yc(BAND[1]));
+      const ystep = niceStep(yTop / 4);
+      for (let v = 0; v <= yTop + 1e-9; v += ystep) {
+        const y = Yc(v);
+        line(c, padL, y, W - padR, y, { color: v === 0 ? COLORS.axis : COLORS.grid, width: 1 });
+        text(c, String(v), padL - 6, y, { color: COLORS.text3, size: 10, family: "mono", align: "right" });
+      }
+      text(c, "P, % անվանականից", padL, 10, { color: COLORS.text3, size: 11 });
+      line(c, padL, Yc(100), W - padR, Yc(100), { color: alpha(COLORS.green, 0.7), width: 1, dash: [4, 4] });
+      line(c, padL, Yc(SCRAM_AT), W - padR, Yc(SCRAM_AT), { color: COLORS.red, width: 1.2, dash: [6, 4] });
+      text(c, "SCRAM", W - padR - 2, Yc(SCRAM_AT) - 8, { color: COLORS.red, size: 10, align: "right", weight: 600 });
+      const tstep = W < 520 ? 10 : 5;
+      for (let k = Math.ceil(t0 / tstep); k * tstep <= t0 + WINDOW; k++) {
+        const x = Xc(k * tstep);
+        if (x > W - padR - 30) continue;
+        text(c, String(k * tstep), x, bottom + 12, { color: COLORS.text3, size: 10, family: "mono", align: "center" });
+      }
+      text(c, "t, վ", W - padR, bottom + 12, { color: COLORS.text3, size: 11, align: "right" });
+      line(c, padL, top, padL, bottom, { color: COLORS.axis, width: 1 });
+      if (samples.length > 1) {
+        c.save();
+        c.beginPath();
+        c.rect(padL, top - 2, plotW, bottom - top + 4);
+        c.clip();
+        c.strokeStyle = COLORS.amber;
+        c.lineWidth = 2;
+        c.lineJoin = "round";
+        c.beginPath();
+        let first = true;
+        for (const [ts, v] of samples) {
+          if (ts < t0 - 1) continue;
+          if (first) {
+            c.moveTo(Xc(ts), Yc(v));
+            first = false;
+          } else c.lineTo(Xc(ts), Yc(v));
+        }
+        c.stroke();
+        c.restore();
+      }
+      if (!started) {
+        text(c, "Սեղմեք \xABԳործարկել\xBB", padL + plotW / 2, (top + bottom) / 2 + 20, { color: COLORS.text3, size: 12, align: "center" });
+      }
+    }
+    function updateStats() {
+      const w = world;
+      const pct = w.rate / NOMINAL * 100;
+      const k = w.k;
+      setText("rPow", `${fmt(pct, 0)} %`);
+      setText("rRate", fmt(w.rate, 0));
+      setText("rK", k === k && started ? fmt(k, 2) : "—");
+      setText("rNeu", int(w.neutrons.length));
+      setText("rRod", `${Math.round(rodDepth * 100)} %`);
+      setText("rFuel", `${fmt(100 * w.fuel / w.fuel0, 0)} %`);
+      setText("rE", `${sci(w.energyMeV * MEV_TO_J, 2)} Ջ`);
+      let cls = "green", html;
+      const running = w.neutrons.length > 0;
+      if (!started) {
+        cls = "blue";
+        html = "Ռեակտորն անջատված է։ Սեղմեք \xABԳործարկել\xBB, ապա ձողերը աստիճանաբար բարձրացրեք։";
+      } else if (!running) {
+        cls = "red";
+        html = scrammed ? "<b>Ռեակտորը կանգ առավ</b>՝ վթարային պաշտպանությունն իջեցրեց բոլոր ձողերը։ Բարձրացրեք ձողերը մի փոքր և նորից գործարկեք։" : "<b>Ռեակտորը կանգ առավ</b>. k &lt; 1, նեյտրոնները կլանվեցին։ Բարձրացրեք ձողերը և նորից գործարկեք։";
+      } else if (scrammed) {
+        cls = "red";
+        html = "<b>Վթարային պաշտպանություն (SCRAM)</b>. բոլոր ձողերն արագ իջնում են, k &lt; 1, շղթայական ռեակցիան մարում է։";
+      } else if (pct > BAND[1]) {
+        cls = "amber";
+        html = `Հզորությունը <b>չափազանց բարձր</b> է${k > 1.03 ? " և աճում է (k &gt; 1)" : ""}։ Մի փոքր իջեցրեք ձողերը։`;
+      } else if (pct < BAND[0]) {
+        cls = k > 1.03 ? "green" : "amber";
+        html = k > 1.03 ? "Հզորությունն աճում է (k &gt; 1)։ Երբ մոտենա կանաչ շերտին, մի փոքր իջեցրեք ձողերը։" : `Հզորությունը <b>ցածր</b> է${k < 0.97 ? " և նվազում է (k &lt; 1)" : ""}։ Մի փոքր բարձրացրեք ձողերը։`;
+      } else {
+        cls = "green";
+        html = Math.abs(k - 1) < 0.06 ? "<b>Կայուն աշխատանք</b>. k ≈ 1, ամեն բաժանում առաջացնում է միջինում ևս մեկը։" : `Հզորությունը թույլատրելի տիրույթում է, բայց k ≈ ${fmt(k, 2)}. հետևեք գրաֆիկին։`;
+      }
+      const box = byId("rStatus");
+      box.innerHTML = html;
+      box.style.setProperty("--accent", `var(--${cls})`);
+    }
+    onClick("rStart", () => {
+      const fuel = world.nuclei.filter((q) => q.alive && q.type === 235);
+      for (let i = 0; i < 8; i++) {
+        const q = fuel[Math.floor(Math.random() * fuel.length)];
+        world.fire(q.x, q.y);
+      }
+      started = true;
+      updateStats();
+    });
+    onClick("rReset", () => {
+      setScram(false);
+      depth.set(75, { silent: true });
+      rodDepth = 0.75;
+      rebuild();
+    });
+    onClick("rScram", () => setScram(true));
+    onThemeChange(() => {
+      render();
+      drawChart();
+    });
+    rebuild();
+    return {
+      show() {
+        render();
+        drawChart();
+      },
+      frame(dt) {
+        const target = depth.value / 100;
+        const v = scrammed ? SCRAM_SPEED : ROD_SPEED;
+        if (rodDepth !== target) {
+          const d = clamp(target - rodDepth, -v * dt, v * dt);
+          rodDepth = Math.abs(target - rodDepth) < 1e-4 ? target : rodDepth + d;
+          world.absorbers = core.rods(rodDepth);
+        }
+        world.step(dt);
+        if (auto.checked && !scrammed && world.rate / NOMINAL * 100 > SCRAM_AT) setScram(true);
+        sampleTimer += dt;
+        if (started && sampleTimer >= 0.1) {
+          sampleTimer = 0;
+          samples.push([world.t, world.rate / NOMINAL * 100]);
+          while (samples.length && samples[0][0] < world.t - WINDOW - 2) samples.shift();
+        }
+        render();
+        uiTimer += dt;
+        if (uiTimer > 0.1) {
+          uiTimer = 0;
+          updateStats();
+          drawChart();
+        }
+      }
+    };
+  }
+
+  // sims/nuclear/chain-reaction/main.js
+  var sims2 = {
+    fission: createFission(),
+    chain: createChain(),
+    reactor: createReactor()
+  };
+  var tabs = bindTabs("tabs", { hash: true, onChange: (name) => sims2[name]?.show?.() });
+  sims2[tabs.value]?.show?.();
+  startLoop((dt) => sims2[tabs.value]?.frame(dt));
+})();
+  </script>
 </body>
 </html>

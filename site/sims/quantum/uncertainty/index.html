@@ -5,9 +5,1031 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Անորոշությունների առնչություն · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="uncertainty" data-section="quantum">
   <header data-shell="header"></header>
@@ -198,5 +1220,1496 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function themed(build) {
+    const make = () => build(currentTheme() === "light");
+    const palette = make();
+    onThemeChange(() => Object.assign(palette, make()));
+    return palette;
+  }
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+  var fontsReady = () => document.fonts ? document.fonts.ready : Promise.resolve();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setText(id, text2) {
+    const el = byId(id);
+    if (el) el.textContent = text2;
+  }
+  function setHTML(id, html) {
+    const el = byId(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current = b.dataset.value;
+        render();
+        onChange?.(current);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current;
+      },
+      set(v, { silent = false } = {}) {
+        current = String(v);
+        render();
+        if (!silent) onChange?.(current);
+      }
+    };
+  }
+  function bindTabs(id, { onChange, hash = false } = {}) {
+    const root = byId(id);
+    const tabs2 = $$('[role="tab"]', root);
+    let current = null;
+    function select(name, { silent = false } = {}) {
+      const tab = tabs2.find((t) => t.dataset.tab === name);
+      if (!tab) return;
+      current = name;
+      tabs2.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = byId(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (hash) history.replaceState(null, "", `#${name}`);
+      if (!silent) onChange?.(name);
+    }
+    tabs2.forEach((t, i) => {
+      t.type = "button";
+      t.addEventListener("click", () => select(t.dataset.tab));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        const next = tabs2[(i + dir + tabs2.length) % tabs2.length];
+        next.focus();
+        select(next.dataset.tab);
+      });
+    });
+    const fromHash = hash && location.hash.slice(1);
+    const initial = tabs2.some((t) => t.dataset.tab === fromHash) ? fromHash : (tabs2.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs2[0]).dataset.tab;
+    select(initial, { silent: true });
+    return {
+      get value() {
+        return current;
+      },
+      select
+    };
+  }
+  function bindPlayPause(id, {
+    paused = false,
+    onChange,
+    label = (p) => p ? "▶ Շարունակել" : "⏸ Դադար"
+  } = {}) {
+    const btn = byId(id);
+    let state = paused;
+    function render() {
+      btn.textContent = label(state);
+      btn.setAttribute("aria-pressed", String(state));
+    }
+    btn.addEventListener("click", () => {
+      state = !state;
+      render();
+      onChange?.(state);
+    });
+    render();
+    return {
+      get paused() {
+        return state;
+      },
+      set(p, { silent = true } = {}) {
+        state = p;
+        render();
+        if (!silent) onChange?.(state);
+      },
+      render
+    };
+  }
+  function onClick(id, handler) {
+    byId(id).addEventListener("click", handler);
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label);
+    label();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick);
+    }
+    id = requestAnimationFrame(tick);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx = canvas.getContext("2d");
+    const view = { canvas, ctx, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view.width && h === view.height && dpr === view.dpr) return;
+      Object.assign(view, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view;
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+
+  // assets/js/core/draw.js
+  function clear(ctx, width, height, color) {
+    if (color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.clearRect(0, 0, width, height);
+    }
+  }
+  function line(ctx, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = cap;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function text(ctx, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font(size, { weight, family, style });
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+
+  // sims/quantum/uncertainty/physics.js
+  var HBAR = 1054571817e-43;
+  var H = 662607015e-42;
+  var ME = 91093837015e-41;
+  var EV = 1602176634e-28;
+  var DISP = HBAR / (2 * ME) * 1e18 / 1e15;
+  var P_PER_K = HBAR * 1e9;
+  var SPAN = { 1: 0, 3: 1.5, 7: 2.4, 21: 3 };
+  var MANY = 301;
+  var MANY_SPAN = 5;
+  function buildComponents(k0, dk, n) {
+    const many = !n;
+    const count = many ? MANY : n;
+    const span = many ? MANY_SPAN : SPAN[n];
+    const step = count > 1 ? 2 * span * dk / (count - 1) : 0;
+    const k = new Float64Array(count);
+    const w = new Float64Array(count);
+    let sum = 0;
+    for (let j = 0; j < count; j++) {
+      const d = (j - (count - 1) / 2) * step;
+      k[j] = k0 + d;
+      w[j] = Math.exp(-(d * d) / (4 * dk * dk));
+      sum += w[j];
+    }
+    for (let j = 0; j < count; j++) w[j] /= sum;
+    return { k, w, step, period: step > 0 ? 2 * Math.PI / step : Infinity, many };
+  }
+  function sampleWave(comp, t, x0, dx, n, re, im) {
+    re.fill(0, 0, n);
+    im.fill(0, 0, n);
+    const { k, w } = comp;
+    for (let j = 0; j < k.length; j++) {
+      const ph = k[j] * x0 - DISP * k[j] * k[j] * t;
+      let c = w[j] * Math.cos(ph);
+      let s = w[j] * Math.sin(ph);
+      const rc = Math.cos(k[j] * dx);
+      const rs = Math.sin(k[j] * dx);
+      for (let i = 0; i < n; i++) {
+        re[i] += c;
+        im[i] += s;
+        const c2 = c * rc - s * rs;
+        s = s * rc + c * rs;
+        c = c2;
+      }
+    }
+  }
+  var groupVelocity = (k0) => 2 * DISP * k0;
+  var sigmaAnalytic = (s0, t) => s0 * Math.hypot(1, DISP * t / (s0 * s0));
+  function positionSpread(comp, t, center, half, n = 1600) {
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    const dx = 2 * half / n;
+    sampleWave(comp, t, center - half + dx / 2, dx, n, re, im);
+    let m0 = 0, m1 = 0, m2 = 0;
+    for (let i = 0; i < n; i++) {
+      const rho = re[i] * re[i] + im[i] * im[i];
+      const x = -half + dx / 2 + i * dx;
+      m0 += rho;
+      m1 += rho * x;
+      m2 += rho * x * x;
+    }
+    const mean = m1 / m0;
+    return { mean: center + mean, sigma: Math.sqrt(Math.max(m2 / m0 - mean * mean, 0)) };
+  }
+  function momentumSpread(comp) {
+    const { k, w } = comp;
+    let m0 = 0, m1 = 0;
+    for (let j = 0; j < k.length; j++) {
+      m0 += w[j] * w[j];
+      m1 += w[j] * w[j] * k[j];
+    }
+    const mean = m1 / m0;
+    let m2 = 0;
+    for (let j = 0; j < k.length; j++) m2 += w[j] * w[j] * (k[j] - mean) ** 2;
+    return { mean, sigma: Math.sqrt(m2 / m0) };
+  }
+  function uncertainties(comp, k0, s0, t) {
+    const kk = momentumSpread(comp);
+    const center = groupVelocity(k0) * t;
+    if (comp.k.length === 1) return { x: center, dx: Infinity, k: kk.mean, dk: 0 };
+    const half = comp.many ? Math.min(7 * sigmaAnalytic(s0, t), comp.period / 2) : comp.period / 2;
+    const xx = positionSpread(comp, t, center, half);
+    return { x: xx.mean, dx: xx.sigma, k: kk.mean, dk: kk.sigma };
+  }
+  function slitIntensity(sinTheta, a, lambda) {
+    const b = Math.PI * a * sinTheta / lambda;
+    if (Math.abs(b) < 1e-9) return 1;
+    const s = Math.sin(b) / b;
+    return s * s;
+  }
+  function screenDensity(T, a, lambda) {
+    const c = 1 / Math.sqrt(1 + T * T);
+    return slitIntensity(T * c, a, lambda) * c * c * c;
+  }
+  function sampleScreen(a, lambda, tMax, rnd = Math.random) {
+    for (; ; ) {
+      const T = (2 * rnd() - 1) * tMax;
+      if (rnd() < screenDensity(T, a, lambda)) return T;
+    }
+  }
+  function screenBins(a, lambda, tMax, n) {
+    const SUB = 24;
+    const share = new Float64Array(n);
+    const w = 2 * tMax / n;
+    let sum = 0;
+    for (let i = 0; i < n; i++) {
+      let s = 0;
+      for (let q = 0; q < SUB; q++) s += screenDensity(-tMax + (i + (q + 0.5) / SUB) * w, a, lambda);
+      share[i] = s / SUB;
+      sum += share[i];
+    }
+    for (let i = 0; i < n; i++) share[i] /= sum;
+    return { share, mean: sum / n };
+  }
+  function firstMinimumTan(a, lambda) {
+    const s = lambda / a;
+    return s < 1 ? s / Math.sqrt(1 - s * s) : Infinity;
+  }
+  function centralShare(a, lambda, tMax) {
+    const t1 = Math.min(firstMinimumTan(a, lambda), tMax);
+    const N = 4e3;
+    let all = 0, mid = 0;
+    for (let i = 0; i < N; i++) {
+      const T = -tMax + (i + 0.5) / N * 2 * tMax;
+      const d = screenDensity(T, a, lambda);
+      all += d;
+      if (Math.abs(T) < t1) mid += d;
+    }
+    return mid / all;
+  }
+
+  // sims/quantum/uncertainty/shared.js
+  var SUP = { "-": "⁻", 0: "⁰", 1: "\xB9", 2: "\xB2", 3: "\xB3", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  var sup = (n) => String(n).replace(/[-\d]/g, (c) => SUP[c]);
+  function sci(v, digits = 2) {
+    if (v === 0) return "0";
+    let e = Math.floor(Math.log10(Math.abs(v)));
+    let m = v / 10 ** e;
+    if (Math.abs(m).toFixed(digits) === 10 .toFixed(digits)) {
+      m /= 10;
+      e += 1;
+    }
+    return `${m.toFixed(digits)}\xB710${sup(e)}`;
+  }
+  function fixedPow(v, exp, digits = 3) {
+    return `${(v / 10 ** exp).toFixed(digits)}\xB710${sup(exp)}`;
+  }
+
+  // sims/quantum/uncertainty/packet.js
+  var HALF = 6;
+  var T_MAX = 30;
+  var RATE = 2;
+  var P_AXIS = 30;
+  var P_UNIT = 1e-25;
+  var PAD = 14;
+  var MAX_N = 2400;
+  function createPacket() {
+    const redraw = () => {
+      dirty = true;
+    };
+    const wave = fluidCanvas(byId("pkWave"), {
+      height: (w) => clamp(Math.round(w * 0.36), 230, 310),
+      onResize: redraw
+    });
+    const dens = fluidCanvas(byId("pkDens"), {
+      height: (w) => clamp(Math.round(w * 0.24), 170, 210),
+      onResize: redraw
+    });
+    const mom = fluidCanvas(byId("pkMom"), {
+      height: (w) => clamp(Math.round(w * 0.24), 170, 210),
+      onResize: redraw
+    });
+    let dirty = true;
+    let t = 0;
+    let comp = null;
+    const re = new Float64Array(MAX_N);
+    const im = new Float64Array(MAX_N);
+    const width = bindRange("pkWidth", { format: (v) => `${v.toFixed(2)} նմ`, onInput: rebuild });
+    const k0 = bindRange("pkK0", { format: (v) => `${v.toFixed(1)} նմ⁻\xB9`, onInput: rebuild });
+    const count = bindSegmented("pkCount", { onChange: rebuild });
+    const animate = bindCheckbox("pkAnimate", {
+      onChange: (on) => {
+        if (on && t >= T_MAX) t = 0;
+        redraw();
+      }
+    });
+    onClick("pkReset", () => {
+      t = 0;
+      redraw();
+    });
+    const dk = () => 1 / (2 * width.value);
+    function rebuild() {
+      comp = buildComponents(k0.value, dk(), Number(count.value));
+      t = 0;
+      setText(
+        "pkDkHint",
+        `Իմպուլսների բաշխման լայնությունը՝ Δk = 1/(2Δx₀) = ${dk().toFixed(2)} նմ⁻\xB9, այսինքն՝ Δp = ħΔk։`
+      );
+      const p0 = P_PER_K * k0.value;
+      setText("pkLambda", `${(2 * Math.PI / k0.value).toFixed(3)} նմ`);
+      setText("pkP0", `${sci(p0)} կգ\xB7մ/վ`);
+      setText("pkV", `${sci(p0 / ME)} մ/վ`);
+      setText("pkE", `${(p0 * p0 / (2 * ME) / EV).toFixed(2)} էՎ`);
+      redraw();
+    }
+    function updateStats(u) {
+      const dp = u.dk * P_PER_K;
+      const product = u.dx * 1e-9 * dp;
+      const finite = Number.isFinite(u.dx);
+      setText("pkDx", finite ? `${u.dx.toFixed(3)} նմ` : "∞");
+      setText("pkDp", u.dk === 0 ? "0" : `${sci(dp)} կգ\xB7մ/վ`);
+      setText("pkProd", finite ? `${fixedPow(product, -34)} Ջ\xB7վ` : "անորոշ (∞ \xB7 0)");
+      setText("pkLimit", `${fixedPow(HBAR / 2, -34)} Ջ\xB7վ`);
+      setText("pkRatio", finite ? (product / HBAR).toFixed(3) : "—");
+      setText("pkTime", `${t.toFixed(2)} ֆվ`);
+      const n = comp.k.length;
+      let note;
+      if (n === 1) {
+        note = "<b>Մեկ հարթ ալիք։</b> Իմպուլսը ճշգրիտ հայտնի է (Δp = 0), բայց էլեկտրոնը նույն հավանականությամբ կարող է լինել ցանկացած կետում (Δx → ∞)։";
+      } else if (!comp.many) {
+        note = `<b>${n} ալիքի գումար։</b> Ալիքները տեղ-տեղ ուժեղացնում են իրար, բայց պատկերը կրկնվում է ամեն ${comp.period.toFixed(1)} նմ-ը մեկ. մասնիկը դեռ լիովին տեղայնացված չէ։ Δx-ը հաշվված է մեկ խմբի համար։`;
+      } else if (t === 0) {
+        note = "<b>Գաուսյան փաթեթ։</b> Δx\xB7Δp = ħ/2. սա հնարավոր ամենափոքր արժեքն է։ Փոխեք լայնությունը. արտադրյալը չի փոխվի։";
+      } else {
+        note = "<b>Փաթեթը լայնանում է։</b> Δp-ն մնում է նույնը, Δx-ն աճում է, ուստի Δx\xB7Δp &gt; ħ/2։";
+      }
+      setHTML("pkNote", note);
+    }
+    function xAxis(view, top, bottom, xc) {
+      const { ctx, width: W } = view;
+      const plotW = W - 2 * PAD;
+      const X = (x) => PAD + (x - (xc - HALF)) / (2 * HALF) * plotW;
+      const labelStep = W < 520 ? 2 : 1;
+      const unitX = W - PAD;
+      for (let k = Math.ceil(xc - HALF - 1e-9); k <= xc + HALF + 1e-9; k++) {
+        const x = X(k);
+        line(ctx, x, top, x, bottom, { color: COLORS.grid, width: 1 });
+        if (k % labelStep === 0 && x < unitX - 46 && x > PAD + 6) {
+          text(ctx, String(k), x, bottom + 12, { color: COLORS.text3, size: 10, family: "mono", align: "center" });
+        }
+      }
+      line(ctx, PAD, bottom, W - PAD, bottom, { color: COLORS.axis, width: 1 });
+      text(ctx, "x, նմ", unitX, bottom + 12, { color: COLORS.text3, size: 11, align: "right" });
+      return X;
+    }
+    function band(view, x1, x2, top, bottom, label, labelY) {
+      const { ctx, width: W } = view;
+      const a = clamp(x1, PAD, W - PAD);
+      const b = clamp(x2, PAD, W - PAD);
+      ctx.fillStyle = alpha(COLORS.coral, 0.14);
+      ctx.fillRect(a, top, b - a, bottom - top);
+      const edge = { color: COLORS.coral, width: 1.2, dash: [4, 4] };
+      if (x1 >= PAD && x1 <= W - PAD) line(ctx, x1, top, x1, bottom, edge);
+      if (x2 >= PAD && x2 <= W - PAD) line(ctx, x2, top, x2, bottom, edge);
+      ctx.font = font(11, { family: "mono" });
+      const tw = ctx.measureText(label).width;
+      const cx = clamp((a + b) / 2, PAD + tw / 2, W - PAD - tw / 2);
+      text(ctx, label, cx, labelY, { color: COLORS.coral, size: 11, family: "mono", align: "center" });
+    }
+    function drawWave(xc, n, x0, dxs) {
+      const { ctx, width: W, height: H2 } = wave;
+      clear(ctx, W, H2, COLORS.canvasBg);
+      const top = 12, bottom = H2 - 26;
+      const mid = (top + bottom) / 2;
+      const amp = (bottom - top) / 2 / 1.08;
+      const X = xAxis(wave, top, bottom, xc);
+      line(ctx, PAD, mid, W - PAD, mid, { color: COLORS.axis, width: 1 });
+      const px = (W - 2 * PAD) / n;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PAD, top, W - 2 * PAD, bottom - top);
+      ctx.clip();
+      ctx.lineJoin = "round";
+      const cnt = comp.k.length;
+      const c = (cnt - 1) / 2;
+      let shown;
+      if (cnt <= 7) shown = [...comp.k.keys()];
+      else {
+        const per = Math.round(dk() / comp.step);
+        shown = [-2, -1, 0, 1, 2].map((m) => c + m * per);
+      }
+      const boost = Math.max(1, 0.2 / comp.w[c]);
+      ctx.strokeStyle = alpha(COLORS.text3, cnt === 1 ? 0 : 0.6);
+      ctx.lineWidth = 1;
+      for (const j of shown) {
+        const k = comp.k[j];
+        const a = comp.w[j] * boost * amp;
+        const ph0 = k * x0 - DISP * k * k * t;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const y = mid - a * Math.cos(ph0 + k * dxs * i);
+          if (i) ctx.lineTo(PAD + (i + 0.5) * px, y);
+          else ctx.moveTo(PAD + 0.5 * px, y);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = COLORS.amber;
+      ctx.lineWidth = 1.5;
+      for (const sign of [1, -1]) {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const y = mid - sign * Math.hypot(re[i], im[i]) * amp;
+          if (i) ctx.lineTo(PAD + (i + 0.5) * px, y);
+          else ctx.moveTo(PAD + 0.5 * px, y);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = COLORS.blue;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const y = mid - re[i] * amp;
+        if (i) ctx.lineTo(PAD + (i + 0.5) * px, y);
+        else ctx.moveTo(PAD + 0.5 * px, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+      return X;
+    }
+    function drawDensity(xc, n, u) {
+      const { ctx, width: W, height: H2 } = dens;
+      clear(ctx, W, H2, COLORS.canvasBg);
+      const top = 42, bottom = H2 - 26;
+      const X = xAxis(dens, top, bottom, xc);
+      const scale = (bottom - top) / 1.08;
+      const px = (W - 2 * PAD) / n;
+      text(ctx, "|ψ(x)|\xB2", PAD + 2, 14, { color: COLORS.text2, size: 13 });
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PAD, top - 2, W - 2 * PAD, bottom - top + 2);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.moveTo(PAD, bottom);
+      for (let i = 0; i < n; i++) {
+        ctx.lineTo(PAD + (i + 0.5) * px, bottom - (re[i] * re[i] + im[i] * im[i]) * scale);
+      }
+      ctx.lineTo(W - PAD, bottom);
+      ctx.fillStyle = alpha(COLORS.teal, 0.22);
+      ctx.fill();
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const y = bottom - (re[i] * re[i] + im[i] * im[i]) * scale;
+        if (i) ctx.lineTo(PAD + (i + 0.5) * px, y);
+        else ctx.moveTo(PAD + 0.5 * px, y);
+      }
+      ctx.strokeStyle = COLORS.teal;
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+      ctx.restore();
+      if (Number.isFinite(u.dx)) {
+        band(dens, X(u.x - u.dx), X(u.x + u.dx), top, bottom, `⟨x⟩ \xB1 Δx,  Δx = ${u.dx.toFixed(2)} նմ`, 30);
+      } else {
+        text(ctx, "Δx → ∞", W / 2, 30, { color: COLORS.coral, size: 11, family: "mono", align: "center" });
+      }
+    }
+    function drawMomentum(u) {
+      const { ctx, width: W, height: H2 } = mom;
+      clear(ctx, W, H2, COLORS.canvasBg);
+      const top = 42, bottom = H2 - 26;
+      const plotW = W - 2 * PAD;
+      const X = (p) => PAD + p / P_AXIS * plotW;
+      const XK = (k2) => X(k2 * P_PER_K / P_UNIT);
+      const scale = (bottom - top) / 1.08;
+      text(ctx, "|φ(p)|\xB2", PAD + 2, 14, { color: COLORS.text2, size: 13 });
+      const unit = "p, 10⁻\xB2⁵ կգ\xB7մ/վ";
+      ctx.font = font(11);
+      const unitW = ctx.measureText(unit).width;
+      for (let p = 0; p <= P_AXIS; p += 5) {
+        const x = X(p);
+        line(ctx, x, top, x, bottom, { color: COLORS.grid, width: 1 });
+        if (x < W - PAD - unitW - 12) {
+          text(ctx, String(p), Math.max(x, PAD + 4), bottom + 12, {
+            color: COLORS.text3,
+            size: 10,
+            family: "mono",
+            align: "center"
+          });
+        }
+      }
+      line(ctx, PAD, bottom, W - PAD, bottom, { color: COLORS.axis, width: 1 });
+      text(ctx, unit, W - PAD, bottom + 12, { color: COLORS.text3, size: 11, align: "right" });
+      const { k, w } = comp;
+      const wMax = w[(k.length - 1) / 2];
+      const h = (j) => (w[j] / wMax) ** 2 * scale;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PAD, top - 2, plotW, bottom - top + 2);
+      ctx.clip();
+      if (comp.many) {
+        ctx.beginPath();
+        ctx.moveTo(XK(k[0]), bottom);
+        for (let j = 0; j < k.length; j++) ctx.lineTo(XK(k[j]), bottom - h(j));
+        ctx.lineTo(XK(k[k.length - 1]), bottom);
+        ctx.fillStyle = alpha(COLORS.purple, 0.22);
+        ctx.fill();
+        ctx.beginPath();
+        for (let j = 0; j < k.length; j++) {
+          if (j) ctx.lineTo(XK(k[j]), bottom - h(j));
+          else ctx.moveTo(XK(k[j]), bottom - h(j));
+        }
+        ctx.strokeStyle = COLORS.purple;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        for (let j = 0; j < k.length; j++) {
+          const x = XK(k[j]);
+          line(ctx, x, bottom, x, bottom - h(j), { color: COLORS.purple, width: 2.5, cap: "round" });
+          ctx.fillStyle = COLORS.purple;
+          ctx.beginPath();
+          ctx.arc(x, bottom - h(j), 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      if (u.dk > 0) {
+        band(
+          mom,
+          XK(u.k - u.dk),
+          XK(u.k + u.dk),
+          top,
+          bottom,
+          `⟨p⟩ \xB1 Δp,  Δp = ${sci(u.dk * P_PER_K)} կգ\xB7մ/վ`,
+          30
+        );
+      } else {
+        const x = XK(u.k);
+        ctx.font = font(11, { family: "mono" });
+        const tw = ctx.measureText("Δp = 0").width;
+        text(ctx, "Δp = 0", clamp(x, PAD + tw / 2, W - PAD - tw / 2), 30, {
+          color: COLORS.coral,
+          size: 11,
+          family: "mono",
+          align: "center"
+        });
+      }
+    }
+    function render() {
+      if (!wave.width || !comp) return;
+      const xc = groupVelocity(k0.value) * t;
+      const n = Math.min(MAX_N, Math.round((wave.width - 2 * PAD) * 2));
+      const dxs = 2 * HALF / n;
+      const x0 = xc - HALF + dxs / 2;
+      sampleWave(comp, t, x0, dxs, n, re, im);
+      const u = uncertainties(comp, k0.value, width.value, t);
+      drawWave(xc, n, x0, dxs);
+      drawDensity(xc, n, u);
+      drawMomentum(u);
+      updateStats(u);
+    }
+    function frame(dt) {
+      if (animate.checked) {
+        t = Math.min(t + RATE * dt, T_MAX);
+        if (t >= T_MAX) animate.set(false, { silent: true });
+        dirty = true;
+      }
+      if (!dirty) return;
+      dirty = false;
+      render();
+    }
+    onThemeChange(redraw);
+    fontsReady().then(redraw);
+    rebuild();
+    return { frame, get state() {
+      return { t, comp };
+    } };
+  }
+
+  // sims/quantum/uncertainty/slit.js
+  var T_MAX2 = 1 / 1.3;
+  var BINS = 81;
+  var GAP_PX = 10;
+  var WAVE_PX = 60;
+  var MAX_DOTS = 8e3;
+  var BEAM_HALF = 36;
+  var SPEED = 320;
+  var C = themed((light) => ({
+    wall: light ? "#59627f" : "#8a94b8",
+    screen: light ? "#e9edf6" : "#161b2b",
+    dot: COLORS.teal,
+    curve: COLORS.amber,
+    minimum: COLORS.coral,
+    front: alpha(COLORS.blue, light ? 0.3 : 0.28)
+  }));
+  function createSlit() {
+    const view = fluidCanvas(byId("slScene"), {
+      height: (w) => clamp(Math.round(w * 0.5), 320, 440),
+      onResize: () => {
+        dirty = true;
+      }
+    });
+    const { ctx } = view;
+    let dirty = true;
+    let emitAcc = 0, blockAcc = 0, phase = 0;
+    let flying = [];
+    let dots = [];
+    let counts = new Uint32Array(BINS);
+    let total = 0, central = 0;
+    let expected = screenBins(1, 0.2, T_MAX2, BINS);
+    let shareTheory = 0;
+    const width = bindRange("slWidth", { format: (v) => `${v.toFixed(2)} նմ`, onInput: reset });
+    const mom = bindRange("slP", { format: (v) => `${v.toFixed(1)}\xB710⁻\xB2⁴ կգ\xB7մ/վ`, onInput: reset });
+    const rate = bindRange("slRate", { format: (v) => `${v.toFixed(0)} վ⁻\xB9` });
+    const play = bindPlayPause("slPlay");
+    onClick("slClear", () => clearScreen());
+    const p = () => mom.value * 1e-24;
+    const lambda = () => H / p() * 1e9;
+    function clearScreen() {
+      flying = [];
+      dots = [];
+      counts = new Uint32Array(BINS);
+      total = 0;
+      central = 0;
+      emitAcc = 0;
+      blockAcc = 0;
+      dirty = true;
+      updateCounts();
+    }
+    function reset() {
+      const a = width.value, lam = lambda();
+      expected = screenBins(a, lam, T_MAX2, BINS);
+      shareTheory = centralShare(a, lam, T_MAX2);
+      const sin1 = lam / a;
+      const dp = p() * sin1;
+      setText("slDx", `${a.toFixed(2)} նմ`);
+      setText("slTheta", `${sin1.toFixed(3)}  (θ₁ = ${(Math.asin(sin1) / DEG).toFixed(1)}\xB0)`);
+      setText("slDp", `${sci(dp)} կգ\xB7մ/վ`);
+      setText("slProd", `${sci(a * 1e-9 * dp)} Ջ\xB7վ`);
+      setText("slH", `${sci(H)} Ջ\xB7վ`);
+      setText("slLambda", `${lam.toFixed(3)} նմ`);
+      setText("slV", `${sci(p() / ME)} մ/վ`);
+      setText("slE", `${(p() * p() / (2 * ME) / EV).toFixed(1)} էՎ`);
+      setHTML(
+        "slNote",
+        `Ճեղքով անցած էլեկտրոնի կոորդինատը հայտնի է <b>${a.toFixed(2)} նմ</b> ճշտությամբ, իսկ լայնական իմպուլսը \xABլղոզվում\xBB է մոտ <b>\xB1${sci(dp)} կգ\xB7մ/վ</b>-ով. փունջը բացվում է \xB1${(Math.asin(sin1) / DEG).toFixed(1)}\xB0 անկյան տակ։`
+      );
+      clearScreen();
+    }
+    function updateCounts() {
+      setText("slCount", String(total));
+      const theory = `${(shareTheory * 100).toFixed(1)} %`;
+      setText("slShare", total ? `${(central / total * 100).toFixed(1)} % / ${theory}` : `— / ${theory}`);
+    }
+    function geometry() {
+      const { width: W, height: Hh } = view;
+      const half = Hh / 2 - 22;
+      const L = half / T_MAX2;
+      const stripW = W < 520 ? 22 : 32;
+      const slitX = Math.max(30, Math.min(W > 560 ? Math.max(W * 0.3, 240) : W * 0.22, W - 10 - 84 - 8 - stripW - L));
+      const screenX = slitX + L;
+      const histW = W - 10 - 8 - stripW - screenX;
+      return {
+        W,
+        Hh,
+        half,
+        L,
+        stripW,
+        histW,
+        screenX,
+        cy: Hh / 2,
+        slitX,
+        histX: screenX + stripW + 8,
+        gap: width.value * GAP_PX
+      };
+    }
+    function land(e) {
+      total++;
+      if (Math.abs(e.T) < firstMinimumTan(width.value, lambda())) central++;
+      counts[clamp(Math.floor((e.T + T_MAX2) / (2 * T_MAX2) * BINS), 0, BINS - 1)]++;
+      if (dots.length >= MAX_DOTS) dots.shift();
+      dots.push({ T: e.T, r: Math.random() });
+    }
+    function step(dt, g) {
+      const a = width.value, lam = lambda();
+      phase += dt;
+      emitAcc += rate.value * dt;
+      while (emitAcc >= 1) {
+        emitAcc -= 1;
+        flying.push({
+          y0: (Math.random() - 0.5) * g.gap * 0.86,
+          T: sampleScreen(a, lam, T_MAX2),
+          s: 0,
+          blocked: false
+        });
+      }
+      blockAcc += Math.min(rate.value * ((2 * BEAM_HALF - g.gap) / g.gap), 140) * dt;
+      while (blockAcc >= 1) {
+        blockAcc -= 1;
+        const side = Math.random() < 0.5 ? -1 : 1;
+        flying.push({
+          y0: side * (g.gap / 2 + 2 + Math.random() * (BEAM_HALF - g.gap / 2 - 2)),
+          T: 0,
+          s: 0,
+          blocked: true
+        });
+      }
+      const ds = SPEED * (mom.value / 3.3) * dt;
+      const d1 = g.slitX + 6;
+      let landed = false;
+      flying = flying.filter((e) => {
+        e.s += ds;
+        if (e.blocked) return e.s < d1 - 5;
+        const d2 = Math.hypot(g.L, e.T * g.L + e.y0);
+        if (e.s < d1 + d2) return true;
+        land(e);
+        landed = true;
+        return false;
+      });
+      if (landed) updateCounts();
+    }
+    function draw(g) {
+      const { W, Hh, cy, half, L, slitX, screenX, stripW, histX, histW, gap } = g;
+      const a = width.value, lam = lambda();
+      clear(ctx, W, Hh, COLORS.canvasBg);
+      const top = cy - half, bottom = cy + half;
+      const spacing = lam * WAVE_PX;
+      const shift = phase * 30 % spacing;
+      for (let x = slitX - 8 - spacing + shift; x > 0; x -= spacing) {
+        if (x > slitX - 8) continue;
+        line(ctx, x, cy - BEAM_HALF - 8, x, cy + BEAM_HALF + 8, { color: C.front, width: 1.5 });
+      }
+      line(ctx, slitX, cy, screenX, cy, { color: COLORS.axis, width: 1, dash: [3, 5] });
+      const t1 = firstMinimumTan(a, lam);
+      for (const sgn of [-1, 1]) {
+        line(ctx, slitX, cy, screenX, cy - sgn * t1 * L, { color: C.minimum, width: 1.2, dash: [5, 4] });
+      }
+      if (t1 * L > 26) {
+        const ang = Math.atan(t1);
+        const r = Math.min(64, L * 0.3);
+        ctx.strokeStyle = C.minimum;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(slitX, cy, r, -ang, 0);
+        ctx.stroke();
+        text(ctx, "θ₁", slitX + (r + 12) * Math.cos(ang / 2), cy - (r + 12) * Math.sin(ang / 2), {
+          color: C.minimum,
+          size: 12,
+          align: "center"
+        });
+      }
+      ctx.fillStyle = C.wall;
+      ctx.fillRect(slitX - 4, top - 8, 8, half + 8 - gap / 2);
+      ctx.fillRect(slitX - 4, cy + gap / 2, 8, half + 8 - gap / 2);
+      text(ctx, `a = ${a.toFixed(2)} նմ`, slitX + 10, bottom + 2, { color: COLORS.text2, size: 11, family: "mono", baseline: "bottom" });
+      ctx.fillStyle = C.screen;
+      ctx.fillRect(screenX, top, stripW, 2 * half);
+      ctx.strokeStyle = COLORS.axis;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(screenX + 0.5, top + 0.5, stripW - 1, 2 * half - 1);
+      ctx.fillStyle = alpha(C.dot, 0.85);
+      for (const d of dots) {
+        ctx.fillRect(screenX + 2 + d.r * (stripW - 5), cy - d.T * L - 0.8, 1.7, 1.7);
+      }
+      const d1 = slitX + 6;
+      ctx.fillStyle = C.dot;
+      for (const e of flying) {
+        let x, y;
+        if (e.s < d1 || e.blocked) {
+          x = e.s - 6;
+          y = cy + e.y0;
+        } else {
+          const d2 = Math.hypot(L, e.T * L + e.y0);
+          const f = (e.s - d1) / d2;
+          x = slitX + f * L;
+          y = cy + e.y0 - f * (e.T * L + e.y0);
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      line(ctx, histX, top, histX, bottom, { color: COLORS.axis, width: 1 });
+      const c = (BINS - 1) / 2;
+      const full = histW * 0.86;
+      const binH = 2 * half / BINS;
+      if (total) {
+        ctx.fillStyle = alpha(C.dot, 0.5);
+        for (let i = 0; i < BINS; i++) {
+          if (!counts[i]) continue;
+          const len = Math.min(counts[i] / total / expected.share[c] * full, histW);
+          ctx.fillRect(histX, bottom - (i + 1) * binH + 0.5, len, Math.max(binH - 1, 1));
+        }
+      }
+      const peak = expected.share[c] * BINS * expected.mean;
+      ctx.strokeStyle = C.curve;
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      for (let y = -half; y <= half; y += 0.5) {
+        const len = Math.min(screenDensity(-y / L, a, lam) / peak * full, histW);
+        if (y === -half) ctx.moveTo(histX + len, cy + y);
+        else ctx.lineTo(histX + len, cy + y);
+      }
+      ctx.stroke();
+      if (t1 < T_MAX2) {
+        for (const sgn of [-1, 1]) {
+          const y = cy - sgn * t1 * L;
+          line(ctx, screenX - 5, y, histX + 12, y, { color: C.minimum, width: 1.5 });
+        }
+      }
+      const cap = { color: COLORS.text3, size: 10, align: "center" };
+      text(ctx, "ճեղք", slitX, top - 14, cap);
+      text(ctx, "էկրան", screenX + stripW / 2, top - 10, cap);
+      text(ctx, histW < 150 ? "բաշխում" : "հարվածների բաշխումը", histX + histW / 2, top - 10, cap);
+    }
+    function frame(dt) {
+      if (!view.width) return;
+      const g = geometry();
+      if (!play.paused) {
+        step(dt, g);
+        dirty = true;
+      }
+      if (!dirty) return;
+      dirty = false;
+      draw(g);
+    }
+    onThemeChange(() => {
+      dirty = true;
+    });
+    fontsReady().then(() => {
+      dirty = true;
+    });
+    reset();
+    return { frame, get state() {
+      return { total, central, counts };
+    } };
+  }
+
+  // sims/quantum/uncertainty/main.js
+  var sims2 = {
+    packet: createPacket(),
+    slit: createSlit()
+  };
+  var tabs = bindTabs("tabs", { hash: true });
+  startLoop((dt) => sims2[tabs.value]?.frame(dt));
+})();
+  </script>
 </body>
 </html>

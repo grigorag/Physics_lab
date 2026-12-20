@@ -5,10 +5,1045 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Մոլորակների շարժումը․ Կեպլերի օրենքները · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <link rel="stylesheet" href="./sim.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* sims/mechanics/kepler/sim.css */
+.chart-title {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.chart-caption .swatch {
+  margin: 0 4px 0 10px;
+  vertical-align: -1px;
+}
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="kepler" data-section="mechanics">
   <header data-shell="header"></header>
@@ -177,5 +1212,1772 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function themed(build) {
+    const make = () => build(currentTheme() === "light");
+    const palette = make();
+    onThemeChange(() => Object.assign(palette, make()));
+    return palette;
+  }
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+  var fontsReady = () => document.fonts ? document.fonts.ready : Promise.resolve();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setText(id, text2) {
+    const el = byId(id);
+    if (el) el.textContent = text2;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current = b.dataset.value;
+        render();
+        onChange?.(current);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current;
+      },
+      set(v, { silent = false } = {}) {
+        current = String(v);
+        render();
+        if (!silent) onChange?.(current);
+      }
+    };
+  }
+  function bindPlayPause(id, {
+    paused: paused2 = false,
+    onChange,
+    label: label2 = (p) => p ? "▶ Շարունակել" : "⏸ Դադար"
+  } = {}) {
+    const btn = byId(id);
+    let state = paused2;
+    function render() {
+      btn.textContent = label2(state);
+      btn.setAttribute("aria-pressed", String(state));
+    }
+    btn.addEventListener("click", () => {
+      state = !state;
+      render();
+      onChange?.(state);
+    });
+    render();
+    return {
+      get paused() {
+        return state;
+      },
+      set(p, { silent = true } = {}) {
+        state = p;
+        render();
+        if (!silent) onChange?.(state);
+      },
+      render
+    };
+  }
+  function onClick(id, handler) {
+    byId(id).addEventListener("click", handler);
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label2 = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label2);
+    label2();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label2) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label2}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx2 = canvas.getContext("2d");
+    const view2 = { canvas, ctx: ctx2, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view2.width && h === view2.height && dpr === view2.dpr) return;
+      Object.assign(view2, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view2);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view2;
+  }
+  function pointerPos(view2, event) {
+    const r = view2.canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - r.left) * view2.width / r.width,
+      y: (event.clientY - r.top) * view2.height / r.height
+    };
+  }
+  function onDrag(view2, { start, move, end } = {}) {
+    const el = view2.canvas;
+    let active = false;
+    let last = null;
+    el.addEventListener("pointerdown", (e) => {
+      const p = pointerPos(view2, e);
+      if (start && start(p, e) === false) return;
+      active = true;
+      last = { x: e.clientX, y: e.clientY };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      const delta = { x: e.clientX - last.x, y: e.clientY - last.y };
+      last = { x: e.clientX, y: e.clientY };
+      move?.(pointerPos(view2, e), delta, e);
+    });
+    const stop = (e) => {
+      if (!active) return;
+      active = false;
+      end?.(e);
+    };
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick);
+    }
+    id = requestAnimationFrame(tick);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+
+  // assets/js/core/draw.js
+  function clear(ctx2, width, height, color) {
+    if (color) {
+      ctx2.fillStyle = color;
+      ctx2.fillRect(0, 0, width, height);
+    } else {
+      ctx2.clearRect(0, 0, width, height);
+    }
+  }
+  function line(ctx2, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx2.save();
+    ctx2.strokeStyle = color;
+    ctx2.lineWidth = width;
+    ctx2.lineCap = cap;
+    if (dash) ctx2.setLineDash(dash);
+    ctx2.beginPath();
+    ctx2.moveTo(x1, y1);
+    ctx2.lineTo(x2, y2);
+    ctx2.stroke();
+    ctx2.restore();
+  }
+  function arrow(ctx2, x1, y1, x2, y2, { color = "#fff", width = 2, head = 9, spread = 0.42 } = {}) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const a = Math.atan2(dy, dx);
+    const h = Math.min(head, len);
+    ctx2.save();
+    ctx2.strokeStyle = color;
+    ctx2.fillStyle = color;
+    ctx2.lineWidth = width;
+    ctx2.lineCap = "round";
+    ctx2.beginPath();
+    ctx2.moveTo(x1, y1);
+    ctx2.lineTo(x2 - Math.cos(a) * h * 0.8, y2 - Math.sin(a) * h * 0.8);
+    ctx2.stroke();
+    ctx2.beginPath();
+    ctx2.moveTo(x2, y2);
+    ctx2.lineTo(x2 - h * Math.cos(a - spread), y2 - h * Math.sin(a - spread));
+    ctx2.lineTo(x2 - h * Math.cos(a + spread), y2 - h * Math.sin(a + spread));
+    ctx2.closePath();
+    ctx2.fill();
+    ctx2.restore();
+  }
+  function circle(ctx2, x, y, r, { fill = null, stroke = null, width = 1.5 } = {}) {
+    ctx2.beginPath();
+    ctx2.arc(x, y, r, 0, TAU);
+    if (fill) {
+      ctx2.fillStyle = fill;
+      ctx2.fill();
+    }
+    if (stroke) {
+      ctx2.strokeStyle = stroke;
+      ctx2.lineWidth = width;
+      ctx2.stroke();
+    }
+  }
+  function text(ctx2, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx2.save();
+    ctx2.fillStyle = color;
+    ctx2.font = font(size, { weight, family, style });
+    ctx2.textAlign = align;
+    ctx2.textBaseline = baseline;
+    ctx2.fillText(str, x, y);
+    ctx2.restore();
+  }
+
+  // sims/mechanics/kepler/physics.js
+  var TAU2 = Math.PI * 2;
+  var MU_SUN = 4 * Math.PI * Math.PI;
+  var KMS_PER_AUYR = 4.74;
+  var SQRT2 = Math.SQRT2;
+  var PARABOLA_SNAP = 8e-4;
+  var CIRCLE_E = 1e-3;
+  var PLANETS = [
+    ["Մերկուրի", 0.387, 0.241],
+    ["Վեներա", 0.723, 0.615],
+    ["Երկիր", 1, 1],
+    ["Մարս", 1.524, 1.881],
+    ["Յուպիտեր", 5.203, 11.86]
+  ];
+  var wrapPi = (x) => x - TAU2 * Math.floor((x + Math.PI) / TAU2);
+  function solveElliptic(M, e) {
+    M = wrapPi(M);
+    let E = e > 0.8 ? M >= 0 ? Math.PI : -Math.PI : M + e * Math.sin(M);
+    for (let i = 0; i < 60; i++) {
+      const f = E - e * Math.sin(E) - M;
+      const d = f / (1 - e * Math.cos(E));
+      E -= d;
+      if (Math.abs(d) < 1e-14) break;
+    }
+    return E;
+  }
+  function solveHyperbolic(M, e) {
+    let H = Math.sign(M) * Math.log(2 * Math.abs(M) / e + 1.8);
+    for (let i = 0; i < 80; i++) {
+      const f = e * Math.sinh(H) - H - M;
+      const d = f / (e * Math.cosh(H) - 1);
+      H -= d;
+      if (Math.abs(d) < 1e-14 * Math.max(1, Math.abs(H))) break;
+    }
+    return H;
+  }
+  function makeOrbit({ r0, k, beta, M }) {
+    const mu = MU_SUN * M;
+    const parabolic = Math.abs(k - SQRT2) < PARABOLA_SNAP;
+    if (parabolic) k = SQRT2;
+    const vc = Math.sqrt(mu / r0);
+    const v0 = k * vc;
+    const b = beta * Math.PI / 180;
+    const x0 = r0, y0 = 0;
+    const vx0 = v0 * Math.sin(b), vy0 = v0 * Math.cos(b);
+    const h = x0 * vy0 - y0 * vx0;
+    const s = h >= 0 ? 1 : -1;
+    const energy = v0 * v0 / 2 - mu / r0;
+    const rv = x0 * vx0 + y0 * vy0;
+    const ex = ((v0 * v0 - mu / r0) * x0 - rv * vx0) / mu;
+    const ey = ((v0 * v0 - mu / r0) * y0 - rv * vy0) / mu;
+    let e = Math.hypot(ex, ey);
+    const p = h * h / mu;
+    let type;
+    if (parabolic) {
+      type = "parabola";
+      e = 1;
+    } else if (e < CIRCLE_E) type = "circle";
+    else if (e < 1) type = "ellipse";
+    else type = "hyperbola";
+    const omega = e > 1e-12 ? Math.atan2(ey, ex) : 0;
+    const nu0 = wrapPi(s * (Math.atan2(y0, x0) - omega));
+    const q = p / (1 + e);
+    const bound = e < 1;
+    const a = parabolic ? Infinity : -mu / (2 * energy);
+    const T = bound ? TAU2 * Math.sqrt(a * a * a / mu) : Infinity;
+    const n = parabolic ? 0 : Math.sqrt(mu / Math.abs(a * a * a));
+    function timeFromNu(nu) {
+      if (bound) {
+        const E = 2 * Math.atan(Math.sqrt((1 - e) / (1 + e)) * Math.tan(nu / 2));
+        return (E - e * Math.sin(E)) / n;
+      }
+      if (parabolic) {
+        const D = Math.tan(nu / 2);
+        return 0.5 * Math.sqrt(p * p * p / mu) * (D + D * D * D / 3);
+      }
+      const H = 2 * Math.atanh(Math.sqrt((e - 1) / (e + 1)) * Math.tan(nu / 2));
+      return (e * Math.sinh(H) - H) / n;
+    }
+    function nuAt(tau) {
+      if (bound) {
+        const E = solveElliptic(n * tau, e);
+        return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+      }
+      if (parabolic) {
+        const sArg = 2 * tau * Math.sqrt(mu / (p * p * p));
+        const w = 1.5 * sArg;
+        const root = Math.sqrt(w * w + 1);
+        const D = Math.cbrt(w + root) + Math.cbrt(w - root);
+        return 2 * Math.atan(D);
+      }
+      const H = solveHyperbolic(n * tau, e);
+      return 2 * Math.atan(Math.sqrt((e + 1) / (e - 1)) * Math.tanh(H / 2));
+    }
+    const tau0 = timeFromNu(nu0);
+    const rOfNu = (nu) => p / (1 + e * Math.cos(nu));
+    const angleOfNu = (nu) => omega + s * nu;
+    function state(t2) {
+      const nu = nuAt(tau0 + t2);
+      const r = rOfNu(nu);
+      const phi = angleOfNu(nu);
+      const c = Math.cos(phi), sn = Math.sin(phi);
+      const k1 = Math.sqrt(mu / p);
+      const vr = k1 * e * Math.sin(nu);
+      const vt = s * k1 * (1 + e * Math.cos(nu));
+      return {
+        t: t2,
+        nu,
+        r,
+        phi,
+        x: r * c,
+        y: r * sn,
+        vx: vr * c - vt * sn,
+        vy: vr * sn + vt * c,
+        v: Math.hypot(vr, vt)
+      };
+    }
+    const pointAt = (nu) => {
+      const r = rOfNu(nu), phi = angleOfNu(nu);
+      return { x: r * Math.cos(phi), y: r * Math.sin(phi), r };
+    };
+    const nuLimit = (R) => bound ? Math.PI : Math.acos(Math.max(-1, Math.min(1, (p / R - 1) / e)));
+    function path(R, n2 = 360) {
+      const lim = bound ? Math.PI : nuLimit(R);
+      const pts = [];
+      for (let i = 0; i <= n2; i++) pts.push(pointAt(-lim + 2 * lim * i / n2));
+      return pts;
+    }
+    const Q = bound ? a * (1 + e) : Infinity;
+    const vAt = (r) => Math.sqrt(Math.max(0, mu * (2 / r - (parabolic ? 0 : 1 / a))));
+    function sweptArea(t1, t2, samples = 160) {
+      const n1 = nuAt(tau0 + t1);
+      let n2 = nuAt(tau0 + t2);
+      if (bound && n2 <= n1) n2 += TAU2;
+      const pts = [];
+      for (let i = 0; i <= samples; i++) pts.push(pointAt(n1 + (n2 - n1) * i / samples));
+      let A = 0;
+      for (let i = 1; i < pts.length; i++) A += pts[i - 1].x * pts[i].y - pts[i].x * pts[i - 1].y;
+      return { area: Math.abs(A) / 2, pts };
+    }
+    return {
+      mu,
+      M,
+      r0,
+      k,
+      beta,
+      vc,
+      v0,
+      h,
+      s,
+      e,
+      p,
+      q,
+      Q,
+      a,
+      T,
+      n,
+      omega,
+      energy,
+      type,
+      bound,
+      parabolic,
+      tau0,
+      nu0,
+      b: bound ? a * Math.sqrt(1 - e * e) : NaN,
+      vq: vAt(q),
+      vQ: bound ? vAt(Q) : NaN,
+      vInf: !bound && !parabolic ? Math.sqrt(2 * energy) : 0,
+      arealVelocity: Math.abs(h) / 2,
+      state,
+      nuAt,
+      timeFromNu,
+      pointAt,
+      path,
+      nuLimit,
+      sweptArea,
+      /** Time after launch of the first perihelion passage at or after launch. */
+      firstPerihelion: bound ? (-tau0 % T + T) % T : -tau0
+    };
+  }
+  var energyOf = (o, s) => s.v * s.v / 2 - o.mu / s.r;
+
+  // sims/mechanics/kepler/main.js
+  var C = themed((light) => ({
+    sun: COLORS.amber,
+    sunCore: light ? "#f2b636" : "#ffd36b",
+    sunGlow: alpha(COLORS.amber, light ? 0.22 : 0.3),
+    planet: COLORS.blue,
+    planetRim: light ? "#0e3f73" : "#cfe6ff",
+    trail: COLORS.blue,
+    orbit: alpha(COLORS.text3, 0.9),
+    v: COLORS.coral,
+    f: COLORS.teal,
+    sectorA: alpha(COLORS.purple, light ? 0.17 : 0.24),
+    sectorB: alpha(COLORS.purple, light ? 0.07 : 0.1),
+    sectorCur: alpha(COLORS.purple, light ? 0.3 : 0.38),
+    sectorEdge: alpha(COLORS.purple, 0.45),
+    sectorText: light ? "#3d2fb0" : "#c4bdff",
+    semiA: COLORS.pink,
+    semiB: COLORS.green,
+    guide: light ? "rgba(30,42,90,0.3)" : "rgba(170,180,215,0.3)",
+    ghosts: [COLORS.green, COLORS.pink, COLORS.red, COLORS.purple]
+  }));
+  var PRESETS = {
+    // Launched at perihelion: r₀ = a(1 − e), v₀ = √(1 + e)·v_շ.
+    earth: { r0: 1, k: 1, beta: 0, M: 1 },
+    mars: { r0: 1.381, k: 1.0457, beta: 0, M: 1 },
+    // a = 1.524, e = 0.093
+    mercury: { r0: 0.3074, k: 1.098, beta: 0, M: 1 },
+    // a = 0.387, e = 0.206
+    halley: { r0: 0.587, k: 1.4025, beta: 0, M: 1 }
+    // a = 17.8, e = 0.967
+  };
+  var MAX_GHOSTS = 4;
+  var SECTORS = 12;
+  var P = { ...PRESETS.earth };
+  var orbit = null;
+  var cur = null;
+  var t = 0;
+  var paused = false;
+  var speedMul = 1;
+  var escaped = false;
+  var trail = [];
+  var passages = [];
+  var E0 = 0;
+  var drift = 0;
+  var sectors = [];
+  var sectorDt = 0;
+  var ghosts = [];
+  var ghostCount = 0;
+  var vScale = 1;
+  var gScale = 1;
+  var chartDirty = true;
+  var show = { elements: true, areas: false, vel: true, force: true, trail: true };
+  var rView = (o) => 3 * o.r0;
+  var rStop = (o) => 10 * o.r0;
+  function baseRate(o) {
+    if (o.bound) return o.T / 8;
+    return Math.abs(o.timeFromNu(o.nuLimit(rView(o)))) / 4;
+  }
+  function rebuild() {
+    orbit = makeOrbit(P);
+    const o = orbit;
+    const tp = o.firstPerihelion;
+    sectors = [];
+    if (o.bound) {
+      sectorDt = o.T / SECTORS;
+      for (let i = 0; i < SECTORS; i++) {
+        sectors.push(sector(tp + i * sectorDt, tp + (i + 1) * sectorDt, i));
+      }
+    } else {
+      sectorDt = Math.abs(o.timeFromNu(o.nuLimit(rView(o)))) / 4;
+      for (let i = -4; i < 4; i++) sectors.push(sector(tp + i * sectorDt, tp + (i + 1) * sectorDt, i));
+    }
+    if (!dragMode) scalesFor(o);
+    restart();
+    chartDirty = true;
+    updateStatic();
+  }
+  function sector(t1, t2, i) {
+    const { area, pts } = orbit.sweptArea(t1, t2, orbit.e > 0.8 ? 400 : 160);
+    return { t1, t2, area, pts, i };
+  }
+  function scalesFor(o) {
+    const small = view.width < 520;
+    vScale = Math.min((small ? 46 : 60) / o.vc, (small ? 105 : 140) / o.vq);
+    gScale = (small ? 60 : 80) / (o.mu / (o.q * o.q));
+  }
+  function restart() {
+    t = 0;
+    escaped = false;
+    cur = orbit.state(0);
+    trail = [{ x: cur.x, y: cur.y, t: 0 }];
+    passages = orbit.bound && Math.abs(cur.nu) < 1e-9 ? [0] : [];
+    E0 = energyOf(orbit, cur);
+    drift = 0;
+  }
+  function refinePassage(ta, tb) {
+    for (let i = 0; i < 50; i++) {
+      const tm = (ta + tb) / 2;
+      if (orbit.nuAt(orbit.tau0 + tm) < 0) ta = tm;
+      else tb = tm;
+    }
+    return (ta + tb) / 2;
+  }
+  function advance(dtSim) {
+    const o = orbit;
+    let remaining = dtSim;
+    let prev = cur;
+    for (let guard = 0; remaining > 0 && guard < 5e3; guard++) {
+      const step = Math.min(remaining, 0.025 * prev.r * prev.r / Math.abs(o.h));
+      const next = o.state(t + step);
+      if (o.bound && prev.nu < 0 && next.nu >= 0 && next.nu < 1) {
+        const tp = refinePassage(t, t + step);
+        if (!passages.length || tp - passages[passages.length - 1] > 0.5 * o.T) passages.push(tp);
+      }
+      t += step;
+      remaining -= step;
+      prev = next;
+      trail.push({ x: next.x, y: next.y, t });
+      const dE = Math.abs(energyOf(o, next) - E0);
+      if (dE > drift) drift = dE;
+      if (!o.bound && next.r > rStop(o)) {
+        escaped = true;
+        break;
+      }
+    }
+    cur = prev;
+    if (passages.length > 3) passages.splice(0, passages.length - 3);
+    if (o.bound) {
+      const keep = t - 0.92 * o.T;
+      let cut = 0;
+      while (cut < trail.length - 2 && trail[cut].t < keep) cut++;
+      if (cut) trail.splice(0, cut);
+    } else if (trail.length > 6e3) trail.splice(0, trail.length - 6e3);
+  }
+  var view = fluidCanvas(byId("cv"), {
+    height: (w) => Math.round(clamp(w * 0.62, 320, 600)),
+    onResize: () => {
+      scalesFor(orbit);
+      vw.S = 0;
+    }
+  });
+  var { ctx } = view;
+  var legend = document.querySelector(".canvas-wrap .legend");
+  var vw = { S: 0, cx: 0, cy: 0 };
+  var X = (x) => view.width / 2 + (x - vw.cx) * vw.S;
+  var Y = (y) => view.height / 2 - (y - vw.cy) * vw.S;
+  var toWorld = (p) => ({ x: (p.x - view.width / 2) / vw.S + vw.cx, y: -(p.y - view.height / 2) / vw.S + vw.cy });
+  function orbitPath(o, n = 240) {
+    return o.path(rView(o), n);
+  }
+  function fitTarget() {
+    const { width: W, height: H } = view;
+    let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    const add = (p) => {
+      if (p.x < x0) x0 = p.x;
+      if (p.x > x1) x1 = p.x;
+      if (p.y < y0) y0 = p.y;
+      if (p.y > y1) y1 = p.y;
+    };
+    orbitPath(orbit, 120).forEach(add);
+    add({ x: orbit.r0, y: 0 });
+    if (!orbit.bound) trail.forEach((p, i) => {
+      if (i % 8 === 0 || i === trail.length - 1) add(p);
+    });
+    ghosts.forEach((g) => orbitPath(g.orbit, 120).forEach(add));
+    const pad = W < 520 ? 30 : 46;
+    let ex = 0, ey = 0;
+    if (show.elements && orbit.type !== "circle") {
+      ex = (W < 520 ? 34 : 90) * Math.abs(Math.cos(orbit.omega));
+      ey = 26 * Math.abs(Math.sin(orbit.omega));
+    }
+    const S = Math.min((W - 2 * pad - 2 * ex) / Math.max(x1 - x0, 1e-3), (H - 2 * pad - 2 * ey) / Math.max(y1 - y0, 1e-3));
+    let cx = (x0 + x1) / 2;
+    if (legend.offsetParent && getComputedStyle(legend).position === "absolute") {
+      const left = (W - (x1 - x0) * S) / 2 - ex;
+      const need = legend.offsetLeft + legend.offsetWidth + 10;
+      const top = (H - (y1 - y0) * S) / 2;
+      if (left < need && top < legend.offsetTop + legend.offsetHeight + 6) {
+        cx -= Math.max(0, Math.min(need - left, left - pad)) / S;
+      }
+    }
+    return { S, cx, cy: (y0 + y1) / 2 };
+  }
+  function easeView(dt) {
+    if (dragMode && vw.S) return;
+    const tg = fitTarget();
+    if (!vw.S) {
+      Object.assign(vw, tg);
+      return;
+    }
+    const k = 1 - Math.exp(-dt * 5);
+    vw.S = Math.exp(Math.log(vw.S) + (Math.log(tg.S) - Math.log(vw.S)) * k);
+    vw.cx += (tg.cx - vw.cx) * k;
+    vw.cy += (tg.cy - vw.cy) * k;
+  }
+  function niceStep(raw) {
+    const p = 10 ** Math.floor(Math.log10(raw));
+    const f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  }
+  function polyline(pts, { color, width = 2, dash = null, close = false }) {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)));
+    if (close) ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+  function fan(pts, fill) {
+    ctx.beginPath();
+    ctx.moveTo(X(0), Y(0));
+    pts.forEach((p) => ctx.lineTo(X(p.x), Y(p.y)));
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  function label(str, x, y, { color = COLORS.text2, size = 11, align = "left", family = "mono", weight = 500 } = {}) {
+    ctx.save();
+    ctx.font = font(size, { family, weight });
+    const w = ctx.measureText(str).width;
+    ctx.restore();
+    let left = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+    left = clamp(left, 4, view.width - w - 4);
+    text(ctx, str, left, clamp(y, 9, view.height - 9), { color, size, family, weight });
+  }
+  function drawGrid() {
+    const { width: W, height: H } = view;
+    const step = niceStep((W < 520 ? 55 : 80) / vw.S);
+    ctx.save();
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const wx0 = toWorld({ x: 0, y: 0 }).x, wx1 = toWorld({ x: W, y: 0 }).x;
+    const wy1 = toWorld({ x: 0, y: 0 }).y, wy0 = toWorld({ x: 0, y: H }).y;
+    for (let gx = Math.ceil(wx0 / step) * step; gx <= wx1; gx += step) {
+      const x = Math.round(X(gx)) + 0.5;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+    }
+    for (let gy = Math.ceil(wy0 / step) * step; gy <= wy1; gy += step) {
+      const y = Math.round(Y(gy)) + 0.5;
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+    const len = step * vw.S;
+    const x0 = 14, y0 = H - 14;
+    line(ctx, x0, y0, x0 + len, y0, { color: COLORS.text3, width: 1.5 });
+    line(ctx, x0, y0 - 4, x0, y0 + 1, { color: COLORS.text3, width: 1.5 });
+    line(ctx, x0 + len, y0 - 4, x0 + len, y0 + 1, { color: COLORS.text3, width: 1.5 });
+    const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    text(ctx, `${step.toFixed(digits)} ա.մ.`, x0 + len + 6, y0 - 1, { color: COLORS.text3, size: 10, family: "mono" });
+  }
+  function drawSun() {
+    const x = X(0), y = Y(0);
+    const g = ctx.createRadialGradient(x, y, 3, x, y, 24);
+    g.addColorStop(0, C.sunGlow);
+    g.addColorStop(1, alpha(COLORS.amber, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, 24, 0, TAU2);
+    ctx.fill();
+    const r = 6 + 2 * Math.sqrt(P.M);
+    circle(ctx, x, y, r, { fill: C.sunCore, stroke: C.sun, width: 1.5 });
+  }
+  function drawSectors() {
+    const o = orbit;
+    sectors.forEach((s) => fan(s.pts, s.i & 1 ? C.sectorB : C.sectorA));
+    let ta = null;
+    if (o.bound) ta = t - ((t - sectors[0].t1) % sectorDt + sectorDt) % sectorDt;
+    else {
+      const first = sectors[0].t1, last = sectors[sectors.length - 1].t2;
+      if (t > first && t < last) ta = first + Math.floor((t - first) / sectorDt) * sectorDt;
+    }
+    if (ta !== null && t - ta > 1e-9) {
+      const part = o.sweptArea(ta, t, 120);
+      fan(part.pts, C.sectorCur);
+    }
+    ctx.save();
+    ctx.strokeStyle = C.sectorEdge;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    sectors.forEach((s) => {
+      const p = s.pts[0];
+      ctx.moveTo(X(0), Y(0));
+      ctx.lineTo(X(p.x), Y(p.y));
+    });
+    const lastPt = sectors[sectors.length - 1].pts.at(-1);
+    ctx.moveTo(X(0), Y(0));
+    ctx.lineTo(X(lastPt.x), Y(lastPt.y));
+    ctx.stroke();
+    ctx.restore();
+    for (const s of sectors) {
+      const m = s.pts[Math.floor(s.pts.length / 2)];
+      const a0 = Math.atan2(s.pts[0].y, s.pts[0].x);
+      const a1 = Math.atan2(s.pts.at(-1).y, s.pts.at(-1).x);
+      let span = Math.abs(a1 - a0);
+      if (span > Math.PI) span = TAU2 - span;
+      const rr = Math.hypot(m.x, m.y) * vw.S * 0.62;
+      if (rr < 28 || span * rr < 38) continue;
+      text(ctx, fmtSig(s.area, 3), X(m.x * 0.62), Y(m.y * 0.62), {
+        color: C.sectorText,
+        size: 10,
+        family: "mono",
+        align: "center",
+        weight: 600
+      });
+    }
+  }
+  function vertexLabel(name, r, x, y, dx, dy) {
+    if (view.width < 520 && Math.abs(dx) > 0.3) dy = -1;
+    const align = dx > 0.3 ? "left" : dx < -0.3 ? "right" : "center";
+    const ax = x + dx * 12, ay = y + dy * 12;
+    const y1 = dy > 0.3 ? ay + 6 : dy < -0.3 ? ay - 19 : ay - 7;
+    label(name, ax, y1, { align, family: "sans", size: 10, color: COLORS.text3 });
+    label(`r = ${fmtAU(r)} ա.մ.`, ax, y1 + 13, { align, color: COLORS.text2 });
+  }
+  function drawElements() {
+    const o = orbit;
+    const ux = Math.cos(o.omega), uy = Math.sin(o.omega);
+    const peri = { x: o.q * ux, y: o.q * uy };
+    if (o.bound && o.type !== "circle") {
+      const c = { x: -o.a * o.e * ux, y: -o.a * o.e * uy };
+      const aph = { x: -o.Q * ux, y: -o.Q * uy };
+      const f2 = { x: 2 * c.x, y: 2 * c.y };
+      const nx = -uy, ny = ux;
+      const co = { x: c.x + o.b * nx, y: c.y + o.b * ny };
+      line(ctx, X(peri.x), Y(peri.y), X(aph.x), Y(aph.y), { color: C.guide, dash: [4, 4] });
+      line(ctx, X(c.x), Y(c.y), X(c.x - o.b * nx), Y(c.y - o.b * ny), { color: C.guide, dash: [4, 4] });
+      line(ctx, X(c.x), Y(c.y), X(aph.x), Y(aph.y), { color: C.semiA, width: 2 });
+      line(ctx, X(c.x), Y(c.y), X(co.x), Y(co.y), { color: C.semiB, width: 2 });
+      const ma = { x: (c.x + aph.x) / 2, y: (c.y + aph.y) / 2 };
+      if (o.a * vw.S > 40) {
+        text(ctx, "a", X(ma.x) - nx * 12, Y(ma.y) + ny * 12, { color: C.semiA, size: 13, family: "mono", weight: 700, align: "center" });
+      }
+      if (o.b * vw.S > 22) {
+        const mb = { x: (c.x + co.x) / 2, y: (c.y + co.y) / 2 };
+        text(ctx, "b", X(mb.x) - ux * 10, Y(mb.y) + uy * 10, { color: C.semiB, size: 13, family: "mono", weight: 700, align: "center" });
+      }
+      circle(ctx, X(c.x), Y(c.y), 2.5, { fill: C.guide });
+      const fx = X(f2.x), fy = Y(f2.y);
+      line(ctx, fx - 5, fy - 5, fx + 5, fy + 5, { color: COLORS.text2, width: 1.5 });
+      line(ctx, fx - 5, fy + 5, fx + 5, fy - 5, { color: COLORS.text2, width: 1.5 });
+      if (Math.hypot(f2.x, f2.y) * vw.S > 34 && o.q * vw.S > 40) {
+        text(ctx, "F₂", fx, fy - 13, { color: COLORS.text2, size: 11, family: "mono", align: "center" });
+        text(ctx, "F₁", X(0), Y(0) - 22, { color: COLORS.text2, size: 11, family: "mono", align: "center" });
+      }
+      circle(ctx, X(aph.x), Y(aph.y), 3.5, { fill: COLORS.canvasBg, stroke: COLORS.text2, width: 1.5 });
+      vertexLabel("աֆելիոն", o.Q, X(aph.x), Y(aph.y), -ux, uy);
+    }
+    if (o.type !== "circle") {
+      circle(ctx, X(peri.x), Y(peri.y), 3.5, { fill: COLORS.canvasBg, stroke: COLORS.text2, width: 1.5 });
+      vertexLabel("պերիհելիոն", o.q, X(peri.x), Y(peri.y), ux, -uy);
+    } else {
+      const ang = -0.75;
+      const ex = o.a * Math.cos(ang), ey = o.a * Math.sin(ang);
+      line(ctx, X(0), Y(0), X(ex), Y(ey), { color: C.semiA, width: 2 });
+      text(ctx, `R = ${fmtAU(o.a)} ա.մ.`, X(ex / 2) + 8, Y(ey / 2) + 12, { color: C.semiA, size: 11, family: "mono", weight: 600 });
+    }
+  }
+  function drawTrail() {
+    if (trail.length < 2) return;
+    const n = trail.length;
+    const chunks = orbit.bound ? 10 : 1;
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 2.5;
+    for (let c = 0; c < chunks; c++) {
+      const i0 = Math.floor(c * (n - 1) / chunks), i1 = Math.floor((c + 1) * (n - 1) / chunks);
+      if (i1 <= i0) continue;
+      ctx.strokeStyle = alpha(C.trail, orbit.bound ? 0.12 + 0.88 * ((c + 1) / chunks) : 0.9);
+      ctx.beginPath();
+      for (let i = i0; i <= i1; i++) {
+        const p = trail[i];
+        if (i === i0) ctx.moveTo(X(p.x), Y(p.y));
+        else ctx.lineTo(X(p.x), Y(p.y));
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  var launchPx = () => ({ x: X(P.r0), y: Y(0) });
+  function launchTip() {
+    const o = orbit;
+    const b = o.beta * Math.PI / 180;
+    const L = o.v0 * vScale;
+    const lp = launchPx();
+    return { x: lp.x + L * Math.sin(b), y: lp.y - L * Math.cos(b) };
+  }
+  function drawLaunch() {
+    const lp = launchPx();
+    const tip = launchTip();
+    const atStart = t === 0;
+    const col = atStart ? C.v : alpha(C.v, 0.45);
+    circle(ctx, lp.x, lp.y, 5, { stroke: alpha(COLORS.text2, 0.8), width: 1.5 });
+    if (!atStart || !show.vel) arrow(ctx, lp.x, lp.y, tip.x, tip.y, { color: col, width: 1.8, head: 9 });
+    circle(ctx, tip.x, tip.y, 5.5, { fill: alpha(C.v, 0.2), stroke: col, width: 1.5 });
+    if (!atStart) text(ctx, "v₀", tip.x + 8, tip.y - 6, { color: col, size: 11, family: "mono", weight: 600 });
+  }
+  function drawPlanet() {
+    const x = X(cur.x), y = Y(cur.y);
+    if (show.force) {
+      const g = orbit.mu / (cur.r * cur.r);
+      const L = Math.min(g * gScale, cur.r * vw.S - 12);
+      if (L > 4) {
+        const ex = x - cur.x / cur.r * L, ey = y + cur.y / cur.r * L;
+        arrow(ctx, x, y, ex, ey, { color: C.f, width: 2.2, head: 9 });
+        if (L > 22) text(ctx, "F", ex + cur.y / cur.r * 10, ey + cur.x / cur.r * 10, { color: C.f, size: 12, family: "mono", weight: 700, align: "center" });
+      }
+    }
+    if (show.vel) {
+      const ex = x + cur.vx * vScale, ey = y - cur.vy * vScale;
+      arrow(ctx, x, y, ex, ey, { color: C.v, width: 2.5, head: 10 });
+      const l = Math.hypot(ex - x, ey - y) || 1;
+      text(ctx, "v", ex + (ex - x) / l * 9, ey + (ey - y) / l * 9, { color: C.v, size: 12, family: "mono", weight: 700, align: "center" });
+    }
+    circle(ctx, x, y, 7, { fill: C.planet, stroke: C.planetRim, width: 1.5 });
+  }
+  function draw(dt) {
+    const { width: W, height: H } = view;
+    if (!W) return;
+    easeView(dt);
+    clear(ctx, W, H, COLORS.canvasBg);
+    drawGrid();
+    ghosts.forEach((g) => {
+      polyline(orbitPath(g.orbit), { color: alpha(C.ghosts[g.color], 0.7), width: 1.5, dash: [6, 5], close: g.orbit.bound });
+    });
+    if (show.areas) drawSectors();
+    polyline(orbitPath(orbit, 360), { color: C.orbit, width: 1.3, dash: [5, 5], close: orbit.bound });
+    if (show.elements) drawElements();
+    if (show.trail) drawTrail();
+    drawSun();
+    drawLaunch();
+    drawPlanet();
+    if (escaped) {
+      label("Մարմինը հեռացավ անվերջություն․ սեղմեք \xABՎերագործարկել\xBB", W / 2, H - 34, {
+        align: "center",
+        family: "sans",
+        size: 12,
+        color: COLORS.text,
+        weight: 600
+      });
+    }
+  }
+  var chart = fluidCanvas(byId("chart"), {
+    height: (w) => Math.round(clamp(w * 0.42, 230, 320)),
+    onResize: () => {
+      chartDirty = true;
+    }
+  });
+  var A_RANGE = [0.1, 50];
+  var T_RANGE = [0.02, 500];
+  function drawChart() {
+    const { ctx: g, width: W, height: H } = chart;
+    if (!W) return;
+    const small = W < 520;
+    const m = { l: small ? 40 : 50, r: 14, t: 26, b: 34 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const lx = (a) => m.l + (Math.log10(a) - Math.log10(A_RANGE[0])) / Math.log10(A_RANGE[1] / A_RANGE[0]) * pw;
+    const ly = (T) => m.t + ph - (Math.log10(T) - Math.log10(T_RANGE[0])) / Math.log10(T_RANGE[1] / T_RANGE[0]) * ph;
+    clear(g, W, H, COLORS.canvasBg);
+    const lab = { color: COLORS.text3, size: 10, family: "mono" };
+    for (let d = -2; d <= 3; d++) {
+      for (const f of [1, 2, 5]) {
+        const v = f * 10 ** d;
+        if (v >= A_RANGE[0] && v <= A_RANGE[1]) {
+          const x = Math.round(lx(v)) + 0.5;
+          line(g, x, m.t, x, m.t + ph, { color: f === 1 ? COLORS.grid : alpha(COLORS.text3, 0.06), width: 1 });
+          if (f === 1) text(g, String(v), x, m.t + ph + 11, { ...lab, align: "center" });
+        }
+        if (v >= T_RANGE[0] && v <= T_RANGE[1]) {
+          const y = Math.round(ly(v)) + 0.5;
+          line(g, m.l, y, m.l + pw, y, { color: f === 1 ? COLORS.grid : alpha(COLORS.text3, 0.06), width: 1 });
+          if (f === 1) text(g, String(v), m.l - 6, y, { ...lab, align: "right" });
+        }
+      }
+    }
+    line(g, m.l, m.t - 4, m.l, m.t + ph, { color: COLORS.axis, width: 1.2 });
+    line(g, m.l, m.t + ph, m.l + pw + 4, m.t + ph, { color: COLORS.axis, width: 1.2 });
+    text(g, "T, տարի", m.l + 6, 12, { color: COLORS.text2, size: 11, family: "mono" });
+    text(g, "a, ա.մ.", m.l + pw, H - 9, { color: COLORS.text2, size: 11, family: "mono", align: "right" });
+    g.save();
+    g.beginPath();
+    g.rect(m.l, m.t, pw, ph);
+    g.clip();
+    const lawLine = (M, color, dash) => {
+      g.save();
+      g.strokeStyle = color;
+      g.lineWidth = 1.5;
+      if (dash) g.setLineDash(dash);
+      g.beginPath();
+      g.moveTo(lx(A_RANGE[0]), ly(Math.sqrt(A_RANGE[0] ** 3 / M)));
+      g.lineTo(lx(A_RANGE[1]), ly(Math.sqrt(A_RANGE[1] ** 3 / M)));
+      g.stroke();
+      g.restore();
+    };
+    lawLine(1, alpha(COLORS.text3, 0.8));
+    if (Math.abs(P.M - 1) > 1e-6) lawLine(P.M, alpha(COLORS.blue, 0.75), [5, 4]);
+    g.restore();
+    const aL = 22;
+    text(g, "T\xB2 = a\xB3", lx(aL) - 8, ly(Math.sqrt(aL ** 3)) - 4, { color: COLORS.text3, size: 10, family: "mono", align: "right" });
+    if (Math.abs(P.M - 1) > 1e-6) {
+      const aR = 12;
+      text(g, `T\xB2 = a\xB3/${P.M.toFixed(2)}`, lx(aR) + 6, ly(Math.sqrt(aR ** 3 / P.M)) + (P.M > 1 ? 12 : -12), {
+        color: COLORS.blue,
+        size: 10,
+        family: "mono"
+      });
+    }
+    PLANETS.forEach(([name, a, T], i) => {
+      const x = lx(a), y = ly(T);
+      circle(g, x, y, 4, { fill: COLORS.text2, stroke: COLORS.canvasBg, width: 1.5 });
+      const above = i % 2 === 0;
+      text(g, name, above ? x - 6 : x + 6, above ? y - 9 : y + 10, {
+        color: COLORS.text2,
+        size: small ? 9 : 10,
+        align: above ? "right" : "left"
+      });
+    });
+    ghosts.forEach((gh) => {
+      if (!gh.orbit.bound) return;
+      circle(
+        g,
+        lx(clamp(gh.orbit.a, A_RANGE[0], A_RANGE[1])),
+        ly(clamp(gh.orbit.T, T_RANGE[0], T_RANGE[1])),
+        5,
+        { fill: C.ghosts[gh.color], stroke: COLORS.canvasBg, width: 1.5 }
+      );
+    });
+    const o = orbit;
+    if (o.bound) {
+      const inside = o.a >= A_RANGE[0] && o.a <= A_RANGE[1] && o.T >= T_RANGE[0] && o.T <= T_RANGE[1];
+      const x = lx(clamp(o.a, A_RANGE[0], A_RANGE[1])), y = ly(clamp(o.T, T_RANGE[0], T_RANGE[1]));
+      line(g, x, y, x, m.t + ph, { color: alpha(COLORS.blue, 0.5), dash: [2, 3] });
+      line(g, m.l, y, x, y, { color: alpha(COLORS.blue, 0.5), dash: [2, 3] });
+      circle(g, x, y, 6.5, { fill: inside ? COLORS.blue : COLORS.canvasBg, stroke: COLORS.blue, width: 2 });
+      const msg = inside ? `a = ${fmtAU(o.a)} ա.մ., T = ${fmtT(o.T)} տարի` : `a = ${fmtAU(o.a)} ա.մ.՝ գրաֆիկից դուրս`;
+      circle(g, m.l + 14, m.t + 12, 5, { fill: COLORS.blue });
+      text(g, msg, m.l + 24, m.t + 12, { color: COLORS.blue, size: small ? 10 : 11, family: "mono", weight: 600 });
+    } else {
+      text(g, "Ուղեծիրը փակ չէ․ պարբերություն չունի", m.l + pw - 4, m.t + 12, {
+        color: COLORS.blue,
+        size: 11,
+        align: "right",
+        weight: 600
+      });
+    }
+  }
+  var fmtSig = (v, s = 4) => {
+    if (!Number.isFinite(v)) return "∞";
+    const d = Math.max(0, s - 1 - Math.floor(Math.log10(Math.abs(v) || 1)));
+    return v.toFixed(Math.min(d, 4));
+  };
+  var fmtAU = (v) => v < 10 ? v.toFixed(3) : v < 100 ? v.toFixed(2) : v.toFixed(1);
+  var fmtT = (v) => v < 10 ? v.toFixed(3) : v < 100 ? v.toFixed(2) : v.toFixed(1);
+  var SUP = { "-": "⁻", 0: "⁰", 1: "\xB9", 2: "\xB2", 3: "\xB3", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  function sci(v) {
+    if (v === 0) return "0";
+    const [mant, ex] = v.toExponential(1).split("e");
+    return `${mant}\xB710${String(parseInt(ex, 10)).replace(/./g, (c) => SUP[c] ?? c)}`;
+  }
+  var kms = (v) => (v * KMS_PER_AUYR).toFixed(v * KMS_PER_AUYR < 100 ? 2 : 1);
+  var cache = {};
+  function put(id, html) {
+    if (cache[id] === html) return;
+    cache[id] = html;
+    byId(id).innerHTML = html;
+  }
+  function updateStatic() {
+    const o = orbit;
+    put("sA", o.bound ? `${fmtAU(o.a)} ա.մ.` : o.parabolic ? "∞" : "— (հիպերբոլ)");
+    put("sB", o.bound ? `${fmtAU(o.b)} ա.մ.` : "—");
+    put("sE", o.parabolic ? "1 (պարաբոլ)" : o.e < 1e-6 ? "0.000" : o.e.toFixed(o.e < 0.01 ? 4 : 3));
+    put("sT", o.bound ? `${fmtT(o.T)} տարի` : "∞ (չի վերադառնում)");
+    put("sQ", `${fmtAU(o.q)} ա.մ.`);
+    put("sVq", `${kms(o.vq)} կմ/վ`);
+    put("sAp", o.bound ? `${fmtAU(o.Q)} ա.մ.` : "—");
+    put("sVa", o.bound ? `${kms(o.vQ)} կմ/վ` : "—");
+    const E = o.parabolic ? 0 : o.energy;
+    put("sEn", `${o.parabolic ? "0" : fmtSig(E, 4)} (${E < 0 ? "E < 0" : E > 0 ? "E > 0" : "E = 0"})`);
+    put("sAreal", `${fmtSig(o.arealVelocity)} ա.մ.\xB2/տարի`);
+    const vII = SQRT2 * o.vc;
+    put("kvHint", `v₀ = <b>${kms(o.v0)}</b> կմ/վ, v₁ = ${kms(o.vc)} կմ/վ, v₂ = √2\xB7v₁ = ${kms(vII)} կմ/վ`);
+    let msg;
+    if (o.type === "circle") {
+      msg = `<b>Շրջանագիծ</b> (e = 0)։ v₀ = v₁, E &lt; 0՝ մոլորակը կապված է Արեգակին և շարժվում է հաստատուն արագությամբ։`;
+    } else if (o.type === "ellipse") {
+      msg = "<b>Էլիպս</b>։ E &lt; 0՝ մոլորակը կապված է Արեգակին և պարբերաբար վերադառնում է։";
+      if (P.beta === 0) msg += o.k < 1 ? " Սկզբնական կետը աֆելիոնն է (v₀ &lt; v₁)։" : " Սկզբնական կետը պերիհելիոնն է (v₀ &gt; v₁)։";
+    } else if (o.type === "parabola") {
+      msg = "<b>Պարաբոլ</b>։ E = 0, v₀ = √2\xB7v₁՝ երկրորդ տիեզերական արագությունը։ Մարմինը հեռանում է Արեգակից և այլևս չի վերադառնում։";
+    } else {
+      msg = `<b>Հիպերբոլ</b>։ E &gt; 0՝ մարմինը հաղթահարում է Արեգակի ձգողությունը և հեռանում է անվերջ։ Շատ հեռվում նրա արագությունը ձգտում է v<sub>∞</sub> = √(2E) = ${kms(o.vInf)} կմ/վ։`;
+    }
+    put("typeBox", msg);
+    const areas = sectors.map((s) => s.area);
+    const lo = Math.min(...areas), hi = Math.max(...areas);
+    const expected = o.arealVelocity * sectorDt;
+    put(
+      "areaOut",
+      `Δt = ${o.bound ? "T/12 = " : ""}<b>${fmtSig(sectorDt)}</b> տարի<br>ΔS = (ΔS/Δt)\xB7Δt = <b>${fmtSig(expected)}</b> ա.մ.\xB2<br>չափված՝ <b>${fmtSig(lo)}</b> … <b>${fmtSig(hi)}</b><br>շեղում՝ <b>${((hi - lo) / expected * 100).toFixed(3)}</b> %`
+    );
+    speedOut();
+  }
+  function updateLive() {
+    const o = orbit;
+    const s = cur;
+    const vPerp = Math.abs(s.x * s.vy - s.y * s.vx) / s.r;
+    put(
+      "posOut",
+      `t = <b>${fmtSig(t, 4)}</b> տարի<br>` + (o.bound ? `պտույտներ՝ <b>${(t / o.T).toFixed(2)}</b><br>` : "") + `r = <b>${fmtAU(s.r)}</b> ա.մ.<br>F/F₀ = (r₀/r)\xB2 = <b>${fmtSig((o.r0 / s.r) ** 2, 3)}</b>`
+    );
+    put(
+      "velOut",
+      `v = <b>${fmtSig(s.v)}</b> ա.մ./տարի<br>v = <b>${kms(s.v)}</b> կմ/վ<br>r\xB7v<sub>⊥</sub>/2 = <b>${fmtSig(s.r * vPerp / 2)}</b> ա.մ.\xB2/տարի`
+    );
+    if (o.bound) {
+      const n = passages.length;
+      put("sTm", n >= 2 ? `${fmtT(passages[n - 1] - passages[n - 2])} տարի` : "չափվում է…");
+    } else put("sTm", "—");
+    put("sDrift", o.parabolic || Math.abs(E0) < 1e-12 ? `|ΔE| = ${sci(drift)}` : sci(drift / Math.abs(E0)));
+  }
+  function speedOut() {
+    const r = baseRate(orbit) * speedMul;
+    setText("speedOut", `${fmtSig(r, 3)} տարի/վ`);
+  }
+  var fmtR0 = (v) => `${Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? v.toFixed(2) : v.toFixed(3)} ա.մ.`;
+  var fmtK = (v) => Math.abs(v - SQRT2) < PARABOLA_SNAP ? "√2 = 1.414" : v.toFixed(3);
+  function paramsChanged(fromPreset = false) {
+    if (!fromPreset) presetCtl.set("custom", { silent: true });
+    rebuild();
+  }
+  var r0Ctl = bindRange("r0", { format: fmtR0, onInput: (v) => {
+    P.r0 = v;
+    paramsChanged();
+  } });
+  var kCtl = bindRange("kv", { format: fmtK, onInput: (v) => {
+    P.k = v;
+    paramsChanged();
+  } });
+  var betaCtl = bindRange("beta", { format: (v) => `${v}\xB0`, onInput: (v) => {
+    P.beta = v;
+    paramsChanged();
+  } });
+  var massCtl = bindRange("mass", { format: (v) => `${v.toFixed(2)} M☉`, onInput: (v) => {
+    P.M = v;
+    paramsChanged();
+  } });
+  var presetCtl = bindSegmented("preset", {
+    onChange: (name) => {
+      const p = PRESETS[name];
+      if (!p) return;
+      Object.assign(P, p);
+      r0Ctl.set(P.r0, { silent: true });
+      r0Ctl.show(fmtR0(P.r0));
+      kCtl.set(P.k, { silent: true });
+      kCtl.show(fmtK(P.k));
+      betaCtl.set(P.beta, { silent: true });
+      massCtl.set(P.M, { silent: true });
+      paramsChanged(true);
+      if (paused) playCtl.set(false);
+      paused = false;
+    }
+  });
+  bindCheckbox("elements", { onChange: (on) => {
+    show.elements = on;
+  } });
+  bindCheckbox("areas", {
+    onChange: (on) => {
+      show.areas = on;
+      $$(".js-areas").forEach((el) => {
+        el.hidden = !on;
+      });
+    }
+  });
+  bindCheckbox("vel", {
+    onChange: (on) => {
+      show.vel = on;
+      $$(".js-vel").forEach((el) => {
+        el.hidden = !on;
+      });
+    }
+  });
+  bindCheckbox("force", {
+    onChange: (on) => {
+      show.force = on;
+      $$(".js-force").forEach((el) => {
+        el.hidden = !on;
+      });
+    }
+  });
+  bindCheckbox("trail", { onChange: (on) => {
+    show.trail = on;
+  } });
+  bindSegmented("speed", { onChange: (v) => {
+    speedMul = parseFloat(v);
+    speedOut();
+  } });
+  var playCtl = bindPlayPause("playBtn", {
+    onChange: (p) => {
+      paused = p;
+      if (!p && escaped) restart();
+    }
+  });
+  onClick("resetBtn", () => {
+    restart();
+  });
+  onClick("keepBtn", () => {
+    const key = JSON.stringify(P);
+    if (ghosts.some((g) => g.key === key)) return;
+    ghosts.push({ key, orbit: makeOrbit(P), color: ghostCount++ % C.ghosts.length });
+    if (ghosts.length > MAX_GHOSTS) ghosts.shift();
+    chartDirty = true;
+  });
+  onClick("clearBtn", () => {
+    ghosts = [];
+    chartDirty = true;
+  });
+  var dragMode = null;
+  onDrag(view, {
+    start: (p, e) => {
+      const reach = e.pointerType === "touch" ? 24 : 14;
+      const tip = launchTip(), lp = launchPx();
+      if (Math.hypot(p.x - tip.x, p.y - tip.y) < reach) dragMode = "vel";
+      else if (Math.hypot(p.x - lp.x, p.y - lp.y) < reach) dragMode = "r0";
+      else return false;
+      return void 0;
+    },
+    move: (p) => {
+      if (dragMode === "vel") {
+        const lp = launchPx();
+        const dx = p.x - lp.x, dy = lp.y - p.y;
+        const v = Math.hypot(dx, dy) / vScale;
+        const k = clamp(Math.round(v / orbit.vc * 1e3) / 1e3, 0.4, 1.5);
+        const beta = clamp(Math.round(Math.atan2(dx, dy) * 180 / Math.PI), -60, 60);
+        P.k = k;
+        P.beta = beta;
+        kCtl.set(k, { silent: true });
+        kCtl.show(fmtK(k));
+        betaCtl.set(beta, { silent: true });
+      } else if (dragMode === "r0") {
+        const r0 = clamp(Math.round(toWorld(p).x * 100) / 100, 0.3, 3);
+        P.r0 = r0;
+        r0Ctl.set(r0, { silent: true });
+      }
+      paramsChanged();
+    },
+    end: () => {
+      dragMode = null;
+      scalesFor(orbit);
+    }
+  });
+  rebuild();
+  onThemeChange(() => {
+    chartDirty = true;
+  });
+  fontsReady().then(() => {
+    chartDirty = true;
+  });
+  startLoop((dt) => {
+    if (!paused && !escaped && !dragMode) advance(dt * speedMul * baseRate(orbit));
+    if (escaped && !paused) {
+      paused = true;
+      playCtl.set(true);
+    }
+    draw(dt);
+    updateLive();
+    if (chartDirty) {
+      chartDirty = false;
+      drawChart();
+    }
+  });
+  window.__kepler = {
+    get orbit() {
+      return orbit;
+    },
+    get t() {
+      return t;
+    },
+    get passages() {
+      return passages;
+    },
+    get drift() {
+      return drift;
+    },
+    get sectors() {
+      return sectors;
+    },
+    advance: (years) => {
+      advance(years);
+    },
+    tip: () => launchTip(),
+    launch: () => launchPx()
+  };
+})();
+  </script>
 </body>
 </html>

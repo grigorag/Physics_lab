@@ -5,10 +5,1045 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Արքիմեդի օրենքը · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <link rel="stylesheet" href="./sim.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* sims/mechanics/archimedes/sim.css */
+.btn-row > .btn {
+  flex: 1 1 auto;
+}
+#fOutcome[data-kind=floats] {
+  --accent: var(--teal);
+}
+#fOutcome[data-kind=suspended] {
+  --accent: var(--amber);
+}
+#fOutcome[data-kind=sinks] {
+  --accent: var(--coral);
+}
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="archimedes" data-section="mechanics">
   <header data-shell="header"></header>
@@ -184,5 +1219,1688 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function themed(build) {
+    const make = () => build(currentTheme() === "light");
+    const palette = make();
+    onThemeChange(() => Object.assign(palette, make()));
+    return palette;
+  }
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setText(id, text2) {
+    const el = byId(id);
+    if (el) el.textContent = text2;
+  }
+  function setHTML(id, html) {
+    const el = byId(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSelect(id, { onChange } = {}) {
+    const input = byId(id);
+    input.addEventListener("change", () => onChange?.(input.value));
+    return {
+      input,
+      get value() {
+        return input.value;
+      },
+      set(v) {
+        input.value = v;
+        onChange?.(input.value);
+      }
+    };
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current = b.dataset.value;
+        render();
+        onChange?.(current);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current;
+      },
+      set(v, { silent = false } = {}) {
+        current = String(v);
+        render();
+        if (!silent) onChange?.(current);
+      }
+    };
+  }
+  function bindTabs(id, { onChange, hash = false } = {}) {
+    const root = byId(id);
+    const tabs2 = $$('[role="tab"]', root);
+    let current = null;
+    function select(name, { silent = false } = {}) {
+      const tab = tabs2.find((t) => t.dataset.tab === name);
+      if (!tab) return;
+      current = name;
+      tabs2.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = byId(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (hash) history.replaceState(null, "", `#${name}`);
+      if (!silent) onChange?.(name);
+    }
+    tabs2.forEach((t, i) => {
+      t.type = "button";
+      t.addEventListener("click", () => select(t.dataset.tab));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        const next = tabs2[(i + dir + tabs2.length) % tabs2.length];
+        next.focus();
+        select(next.dataset.tab);
+      });
+    });
+    const fromHash = hash && location.hash.slice(1);
+    const initial = tabs2.some((t) => t.dataset.tab === fromHash) ? fromHash : (tabs2.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs2[0]).dataset.tab;
+    select(initial, { silent: true });
+    return {
+      get value() {
+        return current;
+      },
+      select
+    };
+  }
+  function onClick(id, handler) {
+    byId(id).addEventListener("click", handler);
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label);
+    label();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick);
+    }
+    id = requestAnimationFrame(tick);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx = canvas.getContext("2d");
+    const view = { canvas, ctx, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view.width && h === view.height && dpr === view.dpr) return;
+      Object.assign(view, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view;
+  }
+  function pointerPos(view, event) {
+    const r = view.canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - r.left) * view.width / r.width,
+      y: (event.clientY - r.top) * view.height / r.height
+    };
+  }
+  function onDrag(view, { start, move, end } = {}) {
+    const el = view.canvas;
+    let active = false;
+    let last = null;
+    el.addEventListener("pointerdown", (e) => {
+      const p = pointerPos(view, e);
+      if (start && start(p, e) === false) return;
+      active = true;
+      last = { x: e.clientX, y: e.clientY };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      const delta = { x: e.clientX - last.x, y: e.clientY - last.y };
+      last = { x: e.clientX, y: e.clientY };
+      move?.(pointerPos(view, e), delta, e);
+    });
+    const stop = (e) => {
+      if (!active) return;
+      active = false;
+      end?.(e);
+    };
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+
+  // assets/js/core/draw.js
+  function clear(ctx, width, height, color) {
+    if (color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.clearRect(0, 0, width, height);
+    }
+  }
+  function line(ctx, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = cap;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function arrow(ctx, x1, y1, x2, y2, { color = "#fff", width = 2, head = 9, spread = 0.42 } = {}) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const a = Math.atan2(dy, dx);
+    const h = Math.min(head, len);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(a) * h * 0.8, y2 - Math.sin(a) * h * 0.8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - h * Math.cos(a - spread), y2 - h * Math.sin(a - spread));
+    ctx.lineTo(x2 - h * Math.cos(a + spread), y2 - h * Math.sin(a + spread));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function text(ctx, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font(size, { weight, family, style });
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // sims/mechanics/archimedes/physics.js
+  var G = 9.8;
+  var WEIGH_MATERIALS = [
+    { id: "al", name: "ալյումին", rho: 2700 },
+    { id: "fe", name: "երկաթ", rho: 7800 },
+    { id: "pb", name: "կապար", rho: 11300 },
+    { id: "glass", name: "ապակի", rho: 2500 }
+  ];
+  var FLOAT_MATERIALS = [
+    { id: "pine", name: "փայտ (սոճի)", rho: 500 },
+    { id: "cork", name: "խցան", rho: 240 },
+    { id: "ice", name: "սառույց", rho: 900 },
+    { id: "pe", name: "պոլիէթիլեն", rho: 950 },
+    { id: "al", name: "ալյումին", rho: 2700 },
+    { id: "fe", name: "երկաթ", rho: 7800 },
+    { id: "custom", name: "ընտրովի խտություն", rho: 1e3 }
+  ];
+  var LIQUIDS = [
+    { id: "water", name: "ջուր", rho: 1e3, visc: 1 },
+    { id: "brine", name: "աղաջուր", rho: 1030, visc: 1.1 },
+    { id: "kerosene", name: "կերոսին", rho: 800, visc: 0.9 },
+    { id: "spirit", name: "սպիրտ", rho: 790, visc: 0.9 },
+    { id: "glycerin", name: "գլիցերին", rho: 1260, visc: 2.2 },
+    { id: "mercury", name: "սնդիկ", rho: 13600, visc: 0.7 }
+  ];
+  var WEIGH_LIQUIDS = LIQUIDS.filter((l) => l.id !== "mercury");
+  function blockDims(V) {
+    const a = Math.cbrt(V / 1.25);
+    return { a, h: 1.25 * a };
+  }
+  function weighing(rho, V, rhoL, frac) {
+    const P = rho * G * V;
+    const Vsub = V * frac;
+    const Fa = rhoL * G * Vsub;
+    const Pd = rhoL * G * Vsub;
+    return { P, Vsub, Fa, Pd, Pp: P - Fa };
+  }
+  function submergedFraction(z, h) {
+    return Math.min(1, Math.max(0, z / h));
+  }
+  function dynamometerRange(P) {
+    const ranges = [2, 5, 10, 20, 50, 100, 200];
+    return ranges.find((r) => P <= 0.92 * r) ?? 200;
+  }
+  var TANK = { width: 0.28, depth: 0.12, height: 0.24, L0: 0.14 };
+  var TANK_AREA = TANK.width * TANK.depth;
+  function immersion(y, a, h) {
+    const s0 = TANK.L0 - y;
+    const A2 = a * a;
+    if (s0 <= 0) return { d: 0, level: TANK.L0, Vsub: 0 };
+    const dp = s0 / (1 - A2 / TANK_AREA);
+    const d = Math.min(dp, h);
+    return { d, level: TANK.L0 + A2 * d / TANK_AREA, Vsub: A2 * d };
+  }
+  function floatOutcome(rho, rhoL) {
+    if (rho === rhoL) return { kind: "suspended", frac: 1 };
+    if (rho < rhoL) return { kind: "floats", frac: rho / rhoL };
+    return { kind: "sinks", frac: 1 };
+  }
+  function floatQuantities(rho, V, rhoL) {
+    const m = rho * V;
+    const out = floatOutcome(rho, rhoL);
+    return {
+      m,
+      P: m * G,
+      Fmax: rhoL * G * V,
+      ...out
+    };
+  }
+  var SUBSTEP = 1 / 600;
+  var ZETA = 0.18;
+  var CD = 1.1;
+  function createBody() {
+    const s = {
+      y: 0,
+      v: 0,
+      // parameters
+      rho: 500,
+      V: 2e-4,
+      rhoL: 1e3,
+      visc: 1,
+      a: 0,
+      h: 0,
+      m: 0,
+      // derived each step (for display)
+      d: 0,
+      level: TANK.L0,
+      Vsub: 0,
+      Fb: 0,
+      N: 0
+    };
+    let acc = 0;
+    function setParams({ rho, V, rhoL, visc }) {
+      const { a, h } = blockDims(V);
+      Object.assign(s, { rho, V, rhoL, visc, a, h, m: rho * V });
+      refresh();
+    }
+    function refresh() {
+      const im = immersion(s.y, s.a, s.h);
+      s.d = im.d;
+      s.level = im.level;
+      s.Vsub = im.Vsub;
+      s.Fb = s.rhoL * G * im.Vsub;
+      s.N = s.y <= 1e-9 ? Math.max(0, s.m * G - s.Fb) : 0;
+    }
+    function substep(dt) {
+      const k = s.rhoL * G * s.a * s.a;
+      const c1 = 2 * ZETA * Math.sqrt(k * s.m) * s.visc;
+      const c2 = 0.5 * s.rhoL * CD * s.a * s.a * s.visc;
+      const im = immersion(s.y, s.a, s.h);
+      const w = Math.min(1, im.d / 4e-3);
+      const full = Math.min(1, Math.max(0, (im.d / s.h - 0.9) / 0.1));
+      const drag = w * (c1 + c2 * Math.abs(s.v)) + full * 12 * s.visc * s.m + 2e-3;
+      const F = -s.m * G + s.rhoL * G * im.Vsub - drag * s.v;
+      s.v += F / s.m * dt;
+      s.y += s.v * dt;
+      if (s.y <= 0) {
+        s.y = 0;
+        if (s.v < 0) s.v = 0;
+      }
+    }
+    return {
+      state: s,
+      setParams,
+      refresh,
+      /** Place the body (held by the hand); velocity is cleared. */
+      place(y) {
+        s.y = Math.max(0, y);
+        s.v = 0;
+        refresh();
+      },
+      advance(dt) {
+        acc += dt;
+        while (acc >= SUBSTEP) {
+          substep(SUBSTEP);
+          acc -= SUBSTEP;
+        }
+        refresh();
+      }
+    };
+  }
+
+  // sims/mechanics/archimedes/shared.js
+  var fmt = (v, digits = 2) => v.toFixed(digits);
+  var fmtN = (F) => `${fmt(F, F < 100 ? 2 : 1)} Ն`;
+  var LIQUID_TINT = {
+    water: ["#3d8fe0", 0.3],
+    brine: ["#35b3a8", 0.3],
+    kerosene: ["#d9a21b", 0.28],
+    spirit: ["#9a8cf0", 0.26],
+    glycerin: ["#79c46a", 0.3],
+    mercury: ["#9aa6b8", 0.62]
+  };
+  var MATERIAL_FILL = {
+    al: "#9db3cf",
+    fe: "#6c7487",
+    pb: "#59607a",
+    glass: "#7fd3cf",
+    pine: "#c8924f",
+    cork: "#d2ae76",
+    ice: "#bfe6f5",
+    pe: "#e7e9f0"
+  };
+  var C = themed((light) => ({
+    rim: light ? "rgba(22,26,44,0.62)" : "rgba(232,234,246,0.7)",
+    glass: light ? "rgba(22,26,44,0.5)" : "rgba(200,210,240,0.55)",
+    metal: light ? "#7d88a8" : "#5a6794",
+    table: light ? "#8791b0" : "#4a557f",
+    weight: COLORS.red,
+    spring: COLORS.teal,
+    buoy: COLORS.blue,
+    normal: COLORS.amber,
+    pillBg: light ? "rgba(252,253,255,0.88)" : "rgba(11,14,23,0.82)"
+  }));
+  function liquidColor(id, a = null) {
+    const [hex, op] = LIQUID_TINT[id] ?? LIQUID_TINT.water;
+    return alpha(hex, a ?? op);
+  }
+  function bodyFill(id, rho) {
+    if (MATERIAL_FILL[id]) return MATERIAL_FILL[id];
+    const t = Math.min(1, Math.max(0, Math.log(rho / 100) / Math.log(120)));
+    const l = 80 - 48 * t;
+    return `hsl(268 38% ${l}%)`;
+  }
+  function drawBlock(ctx, x, y, w, h, fill, id) {
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.globalAlpha = id === "glass" || id === "ice" ? 0.78 : 0.94;
+    roundRect(ctx, x, y, w, h, 3);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.rim;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+  function pill(ctx, str, x, y, { color = COLORS.text, size = 11, align = "left", family = "sans", weight = 600 } = {}) {
+    ctx.save();
+    ctx.font = font(size, { weight, family });
+    const w = ctx.measureText(str).width + 8;
+    const h = size + 6;
+    const x0 = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+    ctx.fillStyle = C.pillBg;
+    roundRect(ctx, x0, y - h / 2, w, h, 4);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(str, x0 + 4, y + 0.5);
+    ctx.restore();
+  }
+  function symbolPill(ctx, main2, sub, x, y, { color, align = "left", size = 12, value = "" } = {}) {
+    ctx.save();
+    const fMain = font(size, { weight: 700, style: "italic", family: "display" });
+    const fSub = font(size - 3, { weight: 700 });
+    ctx.font = fMain;
+    const w1 = ctx.measureText(main2).width;
+    ctx.font = fSub;
+    const w2 = sub ? ctx.measureText(sub).width : 0;
+    const fVal = font(size - 1, { weight: 600, family: "mono" });
+    ctx.font = fVal;
+    const w3 = value ? ctx.measureText(` ${value}`).width : 0;
+    const w = w1 + w2 + w3 + 8;
+    const h = size + 6;
+    const x0 = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+    ctx.fillStyle = C.pillBg;
+    roundRect(ctx, x0, y - h / 2, w, h, 4);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = fMain;
+    ctx.fillText(main2, x0 + 4, y + 0.5);
+    if (sub) {
+      ctx.font = fSub;
+      ctx.fillText(sub, x0 + 4 + w1, y + 4);
+    }
+    if (value) {
+      ctx.font = fVal;
+      ctx.fillText(` ${value}`, x0 + 4 + w1 + w2, y + 0.5);
+    }
+    ctx.restore();
+  }
+  function haloArrow(ctx, x1, y1, x2, y2, color, width = 2.5) {
+    arrow(ctx, x1, y1, x2, y2, { color: C.pillBg, width: width + 3, head: 11, spread: 0.5 });
+    arrow(ctx, x1, y1, x2, y2, { color, width, head: 10, spread: 0.45 });
+  }
+
+  // sims/mechanics/archimedes/weigh.js
+  var CAN_W = 12;
+  var CAN_H = 13.5;
+  var LEVEL = 12;
+  var BEAKER_W = 10;
+  var BEAKER_H = 7;
+  var BEAKER_AREA = 100;
+  var Z_MIN = -0.5;
+  var H_MAX = blockDims(5e-4).h * 100;
+  var HOUSE_W = 52;
+  var HOUSE_H = 96;
+  var SPAN = 62;
+  var THREAD = 14;
+  function createWeigh() {
+    const view = fluidCanvas(byId("wScene"), {
+      height: (w) => Math.round(228 + 21.7 * scaleFor(w)),
+      onResize: () => draw()
+    });
+    const { ctx } = view;
+    function scaleFor(w) {
+      return clamp((w - 70) / 23.5, 10, 18);
+    }
+    const S = { mat: WEIGH_MATERIALS[0], liq: WEIGH_LIQUIDS[0], V: 200, z: 3, dragging: false };
+    let grabOffset = 0;
+    let prevVsub = 0;
+    let flow = 0;
+    let phase = 0;
+    const matSel = bindSelect("wMat", { onChange: (v) => {
+      S.mat = WEIGH_MATERIALS.find((m) => m.id === v);
+      update();
+    } });
+    const liqSel = bindSelect("wLiq", { onChange: (v) => {
+      S.liq = WEIGH_LIQUIDS.find((l) => l.id === v);
+      update();
+    } });
+    fill(matSel.input, WEIGH_MATERIALS);
+    fill(liqSel.input, WEIGH_LIQUIDS);
+    matSel.input.value = S.mat.id;
+    liqSel.input.value = S.liq.id;
+    function fill(select, items) {
+      select.innerHTML = items.map((m) => `<option value="${m.id}">${m.name} \xB7 ${m.rho} կգ/մ\xB3</option>`).join("");
+    }
+    bindRange("wVol", {
+      format: (v) => `${v.toFixed(0)} սմ\xB3`,
+      onInput: (v) => {
+        S.V = v;
+        update();
+      }
+    });
+    const depth = bindRange("wDepth", {
+      format: depthText,
+      onInput: (v) => {
+        S.z = v;
+        update();
+      }
+    });
+    const showVec = bindCheckbox("wVec");
+    onClick("wUp", () => setZ(Z_MIN));
+    onClick("wHalf", () => setZ(dims().h * 100 / 2));
+    onClick("wFull", () => setZ(dims().h * 100 + 1));
+    function depthText(z) {
+      return z <= 0 ? `${(-z).toFixed(1)} սմ մակերևույթից վերև` : `${z.toFixed(1)} սմ`;
+    }
+    function setZ(z) {
+      S.z = clamp(z, Z_MIN, LEVEL);
+      depth.set(S.z.toFixed(2), { silent: true });
+      depth.render();
+      update();
+    }
+    const dims = () => blockDims(S.V * 1e-6);
+    function model() {
+      const { h } = dims();
+      const frac = submergedFraction(S.z, h * 100);
+      return { frac, ...weighing(S.mat.rho, S.V * 1e-6, S.liq.rho, frac), h };
+    }
+    function update() {
+      const m = model();
+      if (m.Vsub > prevVsub + 1e-9) flow = 0.55;
+      prevVsub = m.Vsub;
+      updateStats(m);
+    }
+    function updateStats(m) {
+      setText("wP", fmtN(m.P));
+      setText("wPp", fmtN(m.Pp));
+      setText("wFa", fmtN(m.P - m.Pp));
+      setText("wVs", `${fmt(m.Vsub * 1e6, 0)} սմ\xB3 (${fmt(m.frac * 100, 0)} %)`);
+      setText("wPd", fmtN(m.Pd));
+      let note;
+      if (m.frac <= 0) {
+        note = "Մարմինը դեռ օդում է. ուժաչափը ցույց է տալիս նրա կշիռը՝ <b>P</b>։ Իջեցրեք մարմինը հեղուկի մեջ։";
+      } else if (m.frac < 1) {
+        note = `Ընկղմված է մարմնի ծավալի ${fmt(m.frac * 100, 0)} %-ը. նրա դուրս մղած հեղուկը հոսել է բաժակի մեջ։ <b>F<sub>Ա</sub> = P − P′ = ${fmt(m.P, 2)} − ${fmt(m.Pp, 2)} = ${fmt(m.Fa, 2)} Ն</b>՝ հավասար է արտամղված հեղուկի կշռին։`;
+      } else {
+        note = `Մարմինն ամբողջովին ընկղմված է. արտամղված ծավալը հավասար է մարմնի ծավալին, ուստի <b>F<sub>Ա</sub> = ${fmt(m.Fa, 2)} Ն</b> և ցուցմունքը այլևս չի փոխվում՝ որքան էլ խորը իջեցնեք։`;
+      }
+      setHTML("wNote", note);
+    }
+    function geometry() {
+      const { width: W, height: H } = view;
+      const sc = scaleFor(W);
+      const { a, h } = dims();
+      const bw = a * 100 * sc, bh = h * 100 * sc;
+      const standW = 34;
+      const canW = CAN_W * sc;
+      const spoutW = 2.4 * sc;
+      const beakerStart = canW + spoutW - 1.5 * sc;
+      const contentW = standW + canW + spoutW + (BEAKER_W - 1.5) * sc + 6;
+      const ox = Math.max(8, (W - contentW) / 2);
+      const canL = ox + standW;
+      const canR = canL + canW;
+      const bkL = canL + beakerStart;
+      const tableY = H - 30;
+      const floorY = tableY - 0.4 * sc;
+      const waterY = floorY - LEVEL * sc;
+      const rimY = floorY - CAN_H * sc;
+      const cx = canL + canW / 2;
+      const bottom = waterY + S.z * sc;
+      const top = bottom - bh;
+      const m = model();
+      const range = dynamometerRange(m.P);
+      const frac = m.Pp / range;
+      let hBottom = top - THREAD - 6 - frac * SPAN;
+      const thread = hBottom > rimY - 4 ? THREAD + (hBottom - (rimY - 4)) : THREAD;
+      hBottom = Math.min(hBottom, rimY - 4);
+      const hTop = hBottom - HOUSE_H;
+      return {
+        W,
+        H,
+        sc,
+        a,
+        h,
+        bw,
+        bh,
+        canL,
+        canR,
+        bkL,
+        tableY,
+        floorY,
+        waterY,
+        rimY,
+        cx,
+        bottom,
+        top,
+        m,
+        range,
+        frac,
+        hBottom,
+        hTop,
+        thread,
+        standX: ox + 14
+      };
+    }
+    function drawStandAndDynamometer(g) {
+      const { cx, hTop, hBottom, top, standX, tableY, m, range, frac } = g;
+      ctx.fillStyle = C.metal;
+      roundRect(ctx, standX - 17, tableY - 4, 34, 6, 2);
+      ctx.fill();
+      line(ctx, standX, tableY - 4, standX, 6, { color: C.metal, width: 4, cap: "round" });
+      line(ctx, standX, hTop - 3, cx, hTop - 3, { color: C.metal, width: 4, cap: "round" });
+      ctx.fillStyle = C.metal;
+      roundRect(ctx, standX - 6, hTop - 9, 12, 12, 2);
+      ctx.fill();
+      line(ctx, cx, hTop - 3, cx, hTop, { color: C.metal, width: 3 });
+      const x0 = cx - HOUSE_W / 2;
+      ctx.fillStyle = COLORS.surface2;
+      ctx.strokeStyle = C.rim;
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, x0, hTop, HOUSE_W, HOUSE_H, 5);
+      ctx.fill();
+      ctx.stroke();
+      const y0 = hTop + 12;
+      for (let i = 0; i <= 10; i++) {
+        const y = y0 + i / 10 * SPAN;
+        line(ctx, x0 + 6, y, x0 + (i % 5 === 0 ? 19 : 14), y, { color: COLORS.text2, width: 1 });
+      }
+      const lab = { color: COLORS.text2, size: 10, family: "mono", align: "left" };
+      text(ctx, "0", x0 + 33, y0, lab);
+      text(ctx, fmt(range / 2, range < 10 ? 1 : 0), x0 + 33, y0 + SPAN / 2, lab);
+      text(ctx, String(range), x0 + 33, y0 + SPAN, lab);
+      text(ctx, "Ն", x0 + HOUSE_W - 9, hTop + HOUSE_H - 10, { color: COLORS.text3, size: 10, align: "center" });
+      const py = y0 + frac * SPAN;
+      ctx.fillStyle = COLORS.text2;
+      ctx.fillRect(cx - 1.5, py, 3, hBottom + 6 + frac * SPAN - py);
+      line(ctx, x0 + 3, py, x0 + HOUSE_W - 3, py, { color: COLORS.red, width: 2 });
+      const hookY = hBottom + 6 + frac * SPAN;
+      line(ctx, cx, hookY, cx, top, { color: COLORS.text2, width: 1.2 });
+      ctx.beginPath();
+      ctx.arc(cx, hookY, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS.text2;
+      ctx.fill();
+      pill(ctx, fmtN(m.Pp), x0 - 6, py, { color: COLORS.red, size: 12, align: "right", family: "mono", weight: 700 });
+    }
+    function drawCan(g) {
+      const { canL, canR, floorY, waterY, rimY, sc, tableY } = g;
+      ctx.fillStyle = liquidColor(S.liq.id);
+      ctx.fillRect(canL, waterY, canR - canL, floorY - waterY);
+      line(ctx, canL, waterY, canR, waterY, { color: liquidColor(S.liq.id, 0.9), width: 1.5 });
+      line(ctx, 8, tableY, g.W - 8, tableY, { color: C.table, width: 3, cap: "round" });
+      text(ctx, `${S.liq.name}, ρ = ${S.liq.rho} կգ/մ\xB3`, (canL + canR) / 2, tableY + 16, { color: COLORS.text2, size: 11, align: "center" });
+    }
+    function drawCanFront(g) {
+      const { canL, canR, floorY, waterY, rimY, sc } = g;
+      ctx.save();
+      ctx.strokeStyle = C.glass;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(canL - 1, rimY);
+      ctx.lineTo(canL - 1, floorY + 1);
+      ctx.lineTo(canR + 1, floorY + 1);
+      ctx.lineTo(canR + 1, rimY);
+      ctx.stroke();
+      const sx = canR + 1, sy = waterY;
+      const ex = sx + 2.4 * sc, ey = sy + 0.9 * sc;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 5);
+      ctx.lineTo(ex, ey - 5);
+      ctx.moveTo(sx, sy + 3);
+      ctx.lineTo(ex - 1, ey + 3);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = liquidColor(S.liq.id);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 1);
+      ctx.lineTo(ex, ey - 1);
+      ctx.lineTo(ex - 1, ey + 3);
+      ctx.lineTo(sx, sy + 3);
+      ctx.closePath();
+      ctx.fill();
+      g.spoutEnd = { x: ex, y: ey + 3 };
+    }
+    function drawBeaker(g) {
+      const { bkL, floorY, tableY, sc, m } = g;
+      const w = BEAKER_W * sc;
+      const baseY = tableY - 0.3 * sc;
+      const hPx = BEAKER_H * sc;
+      const fillCm = m.Vsub * 1e6 / BEAKER_AREA;
+      const fillPx = fillCm * sc;
+      ctx.fillStyle = liquidColor(S.liq.id, Math.min(0.9, 0.2 + 0.1 + (S.liq.id === "mercury" ? 0.35 : 0)));
+      ctx.fillRect(bkL, baseY - fillPx, w, fillPx);
+      if (fillPx > 0.5) line(ctx, bkL, baseY - fillPx, bkL + w, baseY - fillPx, { color: liquidColor(S.liq.id, 0.9), width: 1.5 });
+      for (let v = 100; v <= 500; v += 100) {
+        const y = baseY - v / BEAKER_AREA * sc;
+        line(ctx, bkL, y, bkL + 7, y, { color: C.glass, width: 1 });
+        if (v % 200 === 0) text(ctx, `${v} սմ\xB3`, bkL + 10, y, { color: COLORS.text3, size: 9, family: "mono" });
+      }
+      ctx.save();
+      ctx.strokeStyle = C.glass;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(bkL - 1, baseY - hPx);
+      ctx.lineTo(bkL - 1, baseY + 1);
+      ctx.lineTo(bkL + w + 1, baseY + 1);
+      ctx.lineTo(bkL + w + 1, baseY - hPx);
+      ctx.stroke();
+      ctx.restore();
+      if (flow > 0 && g.spoutEnd) {
+        const sx = g.spoutEnd.x - 2, sy = g.spoutEnd.y;
+        const ey = fillPx > 0 ? baseY - fillPx : baseY;
+        ctx.save();
+        ctx.strokeStyle = liquidColor(S.liq.id, 0.85);
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.lineDashOffset = -phase * 60;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, ey);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const lx = bkL + w - 4, ly = baseY - hPx - 14;
+      pill(ctx, `V = ${fmt(m.Vsub * 1e6, 0)} սմ\xB3`, lx, ly - 15, { color: COLORS.text, size: 11, align: "right", family: "mono" });
+      pill(ctx, `P = ${fmtN(m.Pd)}`, lx, ly + 4, { color: C.buoy, size: 11, align: "right", family: "mono", weight: 700 });
+      text(ctx, "արտամղված հեղուկ", lx, ly + 22, { color: COLORS.text3, size: 10, align: "right" });
+    }
+    function drawBody(g) {
+      const { cx, bw, bh, top, bottom, waterY, m, canL, canR } = g;
+      const x0 = cx - bw / 2;
+      drawBlock(ctx, x0, top, bw, bh, bodyFill(S.mat.id, S.mat.rho), S.mat.id);
+      if (bottom > waterY) {
+        const y1 = Math.max(top, waterY);
+        ctx.fillStyle = liquidColor(S.liq.id, S.liq.id === "mercury" ? 0.5 : 0.3);
+        ctx.fillRect(x0 + 1, y1, bw - 2, bottom - y1 - 1);
+        line(ctx, x0 - 6, waterY, x0 + bw + 6, waterY, { color: liquidColor(S.liq.id, 1), width: 1.5 });
+      }
+      text(ctx, S.mat.name, cx, top + 12, { color: COLORS.text, size: 11, align: "center", weight: 600 });
+      if (bh > 52) text(ctx, `${S.V} սմ\xB3`, cx, top + 26, { color: COLORS.text, size: 10, align: "center", family: "mono" });
+    }
+    function drawVectors(g) {
+      const { cx, bw, bh, top, bottom, waterY, m } = g;
+      const unit = 62 / m.P;
+      const midY = top + bh / 2;
+      const xw = cx - bw * 0.27;
+      haloArrow(ctx, xw, midY, xw, midY + m.P * unit, C.weight);
+      symbolPill(ctx, "mg", "", xw - 5, midY + m.P * unit + 3, { color: C.weight, align: "right" });
+      if (m.Pp > 0.01) {
+        haloArrow(ctx, cx, top, cx, top - m.Pp * unit, C.spring);
+        symbolPill(ctx, "F", "առ", cx + 6, top - Math.min(m.Pp * unit, 150) / 2, { color: C.spring });
+      }
+      if (m.Fa > 0.01) {
+        const sub = bottom - Math.max(top, waterY);
+        const y0 = bottom - sub / 2;
+        const xb = cx + bw * 0.27;
+        haloArrow(ctx, xb, y0, xb, y0 - m.Fa * unit, C.buoy);
+        symbolPill(ctx, "F", "Ա", xb + 6, y0 - m.Fa * unit - 2, { color: C.buoy });
+      }
+    }
+    function drawValuesBox(g) {
+      const { m, W } = g;
+      const rows = [
+        [C.weight, "mg", "", m.P],
+        [C.spring, "F", "առ", m.Pp],
+        [C.buoy, "F", "Ա", m.Fa]
+      ];
+      const bw = 126, rh = 20, x = W - bw - 10, y = 10;
+      ctx.fillStyle = C.pillBg;
+      roundRect(ctx, x, y, bw, rows.length * rh + 8, 6);
+      ctx.fill();
+      ctx.strokeStyle = COLORS.axis;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      rows.forEach(([color, main2, sub, val], i) => {
+        const yy = y + 4 + rh * (i + 0.5);
+        haloArrow(ctx, x + 12, yy + 5, x + 12, yy - 6, color, 2);
+        symbolPill(ctx, main2, sub, x + 20, yy, { color });
+        text(ctx, `= ${fmtN(val)}`, x + bw - 8, yy, { color: COLORS.text, size: 12, family: "mono", align: "right", weight: 600 });
+      });
+    }
+    function draw() {
+      const g = geometry();
+      if (!g.W) return;
+      clear(ctx, g.W, g.H, COLORS.canvasBg);
+      drawCan(g);
+      drawCanFront(g);
+      drawBeaker(g);
+      drawBody(g);
+      drawStandAndDynamometer(g);
+      if (showVec.checked) {
+        drawVectors(g);
+        drawValuesBox(g);
+      }
+    }
+    onDrag(view, {
+      start(p) {
+        const g = geometry();
+        const half = Math.max(g.bw / 2, 24) + 12;
+        if (Math.abs(p.x - g.cx) > half || p.y < g.hTop - 4 || p.y > g.bottom + 12) return false;
+        S.dragging = true;
+        grabOffset = p.y - g.bottom;
+        return true;
+      },
+      move(p) {
+        const g = geometry();
+        setZ((p.y - grabOffset - g.waterY) / g.sc);
+      },
+      end() {
+        S.dragging = false;
+      }
+    });
+    update();
+    depth.render();
+    onThemeChange(draw);
+    return {
+      frame(dt) {
+        phase += dt;
+        if (flow > 0) flow -= dt;
+        draw();
+      },
+      resize: draw
+    };
+  }
+
+  // sims/mechanics/archimedes/float.js
+  var WORLD_H = 28;
+  var DROP_GAP = 0.035;
+  function createFloat() {
+    const scaleFor = (w) => clamp(w / 32, 10, 18);
+    const view = fluidCanvas(byId("fScene"), {
+      height: (w) => Math.round(WORLD_H * scaleFor(w) + 34),
+      onResize: () => draw()
+    });
+    const { ctx } = view;
+    const body = createBody();
+    const S = {
+      mat: FLOAT_MATERIALS[0],
+      liq: LIQUIDS[0],
+      V: 200,
+      rhoCustom: 1e3,
+      x: 0.5,
+      // horizontal position, fraction of the tank width
+      held: false,
+      speed: 1
+    };
+    let grabDx = 0, grabDy = 0;
+    let ripple = 0, prevVsub = 0, phase = 0;
+    const density = () => S.mat.id === "custom" ? S.rhoCustom : S.mat.rho;
+    const matSel = bindSelect("fMat", { onChange: (v) => {
+      S.mat = FLOAT_MATERIALS.find((m) => m.id === v);
+      densBox.hidden = v !== "custom";
+      restart();
+    } });
+    const liqSel = bindSelect("fLiq", { onChange: (v) => {
+      S.liq = LIQUIDS.find((l) => l.id === v);
+      restart();
+    } });
+    matSel.input.innerHTML = FLOAT_MATERIALS.map((m) => `<option value="${m.id}">${m.id === "custom" ? m.name : `${m.name} \xB7 ${m.rho} կգ/մ\xB3`}</option>`).join("");
+    liqSel.input.innerHTML = LIQUIDS.map((l) => `<option value="${l.id}">${l.name} \xB7 ${l.rho} կգ/մ\xB3</option>`).join("");
+    matSel.input.value = S.mat.id;
+    liqSel.input.value = S.liq.id;
+    const densBox = byId("fDensBox");
+    bindRange("fRho", {
+      format: (v) => `${v.toFixed(0)} կգ/մ\xB3`,
+      onInput: (v) => {
+        S.rhoCustom = v;
+        applyParams();
+      },
+      onChange: () => restart()
+    });
+    bindRange("fVol", {
+      format: (v) => `${v.toFixed(0)} սմ\xB3`,
+      onInput: (v) => {
+        S.V = v;
+        applyParams();
+      },
+      onChange: () => restart()
+    });
+    const showVec = bindCheckbox("fVec");
+    bindSegmented("fSpeed", { onChange: (v) => {
+      S.speed = parseFloat(v);
+    } });
+    onClick("fDrop", restart);
+    function applyParams() {
+      body.setParams({ rho: density(), V: S.V * 1e-6, rhoL: S.liq.rho, visc: S.liq.visc });
+      updateStats();
+    }
+    function restart() {
+      applyParams();
+      body.place(TANK.L0 + DROP_GAP);
+      S.x = 0.5;
+      ripple = 0;
+      prevVsub = 0;
+    }
+    function updateStats() {
+      const rho = density();
+      const q = floatQuantities(rho, S.V * 1e-6, S.liq.rho);
+      setText("fRhoB", `${fmt(rho, 0)} կգ/մ\xB3`);
+      setText("fRhoL", `${S.liq.rho} կգ/մ\xB3`);
+      setText("fMass", q.m < 1 ? `${fmt(q.m * 1e3, 0)} գ` : `${fmt(q.m, 2)} կգ`);
+      setText("fWeight", fmtN(q.P));
+      setText("fFmax", fmtN(q.Fmax));
+      setText("fFrac", q.kind === "sinks" ? "100 %" : `${fmt(q.frac * 100, 1)} %`);
+      const box = byId("fOutcome");
+      box.dataset.kind = q.kind;
+      const cmp = `ρ = ${fmt(rho, 0)} կգ/մ\xB3`;
+      if (q.kind === "floats") {
+        setHTML("fOutcome", `<b>Լողում է</b>. ${cmp} &lt; ρ<sub>հ</sub> = ${S.liq.rho} կգ/մ\xB3։ Ընկղմված է մարմնի ծավալի <b>${fmt(q.frac * 100, 1)} %</b>-ը, որովհետև հավասարակշռության դեպքում F<sub>Ա</sub> = mg։`);
+      } else if (q.kind === "suspended") {
+        setHTML("fOutcome", `<b>Կախված է հեղուկի մեջ</b>. ${cmp} = ρ<sub>հ</sub>։ F<sub>Ա</sub> = mg ամբողջովին ընկղմված մարմնի համար՝ ցանկացած խորության վրա։`);
+      } else {
+        setHTML("fOutcome", `<b>Սուզվում է</b>. ${cmp} &gt; ρ<sub>հ</sub> = ${S.liq.rho} կգ/մ\xB3։ Նույնիսկ ամբողջովին ընկղմվելիս F<sub>Ա</sub> = ${fmt(q.Fmax, 2)} Ն &lt; mg = ${fmt(q.P, 2)} Ն, ուստի մարմինը հասնում է հատակին։`);
+      }
+    }
+    function geometry() {
+      const { width: W, height: H } = view;
+      const sc = scaleFor(W);
+      const s = body.state;
+      const tw = TANK.width * 100 * sc;
+      const tx0 = (W - tw) / 2;
+      const yF = H - 22;
+      const Y = (m) => yF - m * 100 * sc;
+      const bw = s.a * 100 * sc, bh = s.h * 100 * sc;
+      const half = bw / 2;
+      const cx = tx0 + 6 + half + S.x * (tw - 12 - bw);
+      const bottom = Y(s.y);
+      return { W, H, sc, tx0, tw, yF, Y, bw, bh, cx, bottom, top: bottom - bh, levelY: Y(s.level), l0Y: Y(TANK.L0), s };
+    }
+    function drawTank(g) {
+      const { tx0, tw, yF, Y, sc, levelY, W } = g;
+      const rimY = Y(TANK.height);
+      line(ctx, 8, yF + 1, W - 8, yF + 1, { color: C.table, width: 3, cap: "round" });
+      const amp = Math.min(2.2, ripple);
+      ctx.fillStyle = liquidColor(S.liq.id);
+      ctx.beginPath();
+      ctx.moveTo(tx0, yF);
+      ctx.lineTo(tx0, levelY);
+      const n = 40;
+      for (let i = 0; i <= n; i++) {
+        const x = tx0 + i / n * tw;
+        ctx.lineTo(x, levelY + amp * Math.sin(i * 0.9 - phase * 9) * Math.sin(Math.PI * i / n));
+      }
+      ctx.lineTo(tx0 + tw, yF);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = liquidColor(S.liq.id, 0.95);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const x = tx0 + i / n * tw;
+        const y = levelY + amp * Math.sin(i * 0.9 - phase * 9) * Math.sin(Math.PI * i / n);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      const rise = body.state.level - TANK.L0;
+      if (rise > 2e-4) {
+        line(ctx, tx0, g.l0Y, tx0 + tw, g.l0Y, { color: COLORS.text3, width: 1, dash: [4, 4] });
+        pill(ctx, `Δh = ${fmt(rise * 100, 1)} սմ`, tx0 + tw - 6, Math.max(g.l0Y, levelY) + 14, { color: COLORS.text, size: 11, align: "right", family: "mono" });
+      }
+      for (let c = 0; c <= TANK.height * 100; c += 2) {
+        const y = Y(c / 100);
+        line(ctx, tx0, y, tx0 + (c % 4 === 0 ? 8 : 5), y, { color: C.glass, width: 1 });
+        if (c % 4 === 0 && c > 0) text(ctx, String(c), tx0 + 11, y, { color: COLORS.text3, size: 9, family: "mono" });
+      }
+      text(ctx, "սմ", tx0 + 11, yF - 6, { color: COLORS.text3, size: 9 });
+      text(ctx, `${S.liq.name}, ρ = ${S.liq.rho} կգ/մ\xB3`, tx0 + tw - 8, yF - 10, { color: COLORS.text2, size: 11, align: "right" });
+      g.rimY = rimY;
+    }
+    function drawTankFront(g) {
+      const { tx0, tw, yF, rimY } = g;
+      ctx.save();
+      ctx.strokeStyle = C.glass;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(tx0 - 1, rimY);
+      ctx.lineTo(tx0 - 1, yF + 1);
+      ctx.lineTo(tx0 + tw + 1, yF + 1);
+      ctx.lineTo(tx0 + tw + 1, rimY);
+      ctx.stroke();
+      ctx.restore();
+    }
+    function drawBody(g) {
+      const { cx, bw, bh, top, bottom, levelY } = g;
+      const s = g.s;
+      const x0 = cx - bw / 2;
+      drawBlock(ctx, x0, top, bw, bh, bodyFill(S.mat.id, density()), S.mat.id);
+      if (bottom > levelY) {
+        const y1 = Math.max(top, levelY);
+        ctx.fillStyle = liquidColor(S.liq.id, S.liq.id === "mercury" ? 0.5 : 0.3);
+        ctx.fillRect(x0 + 1, y1, bw - 2, bottom - y1 - 1);
+        if (top < levelY - 1) {
+          line(ctx, x0 - 7, levelY, x0 + bw + 7, levelY, { color: COLORS.text, width: 1.5, dash: [4, 3] });
+          pill(ctx, `${fmt(clamp(s.d / s.h, 0, 1) * 100, 0)} %`, x0 + bw + 10, levelY, { color: COLORS.text, size: 11, family: "mono" });
+        }
+      }
+    }
+    function drawVectors(g) {
+      const { cx, bw, bh, top, bottom, levelY, s } = g;
+      const mg = s.m * G;
+      if (mg <= 0) return;
+      const len = (F) => clamp(60 * F / mg, 0, 110);
+      const midY = top + bh / 2;
+      const xw = cx - bw * 0.3;
+      const lw = len(mg);
+      haloArrow(ctx, xw, midY, xw, midY + lw, C.weight);
+      symbolPill(ctx, "mg", "", xw - 5, midY + lw, { color: C.weight, align: "right", value: `= ${fmtN(mg)}` });
+      if (s.Fb > 1e-4) {
+        const sub = bottom - Math.max(top, levelY);
+        const y0 = bottom - sub / 2;
+        const xb = cx + bw * 0.3;
+        const lb = len(s.Fb);
+        haloArrow(ctx, xb, y0, xb, y0 - lb, C.buoy);
+        symbolPill(ctx, "F", "Ա", xb + 5, y0 - lb, { color: C.buoy, value: `= ${fmtN(s.Fb)}` });
+      }
+      if (s.N > 1e-4) {
+        const ln = len(s.N);
+        haloArrow(ctx, cx, bottom, cx, bottom - ln, C.normal);
+        symbolPill(ctx, "N", "", cx + 5, bottom - ln, { color: C.normal, value: `= ${fmtN(s.N)}` });
+      }
+    }
+    function draw() {
+      const g = geometry();
+      if (!g.W) return;
+      clear(ctx, g.W, g.H, COLORS.canvasBg);
+      drawTank(g);
+      drawBody(g);
+      drawTankFront(g);
+      if (showVec.checked) drawVectors(g);
+      setText("fRise", `${fmt((g.s.level - TANK.L0) * 100, 2)} սմ`);
+    }
+    onDrag(view, {
+      start(p) {
+        const g = geometry();
+        const pad = 8;
+        if (p.x < g.cx - g.bw / 2 - pad || p.x > g.cx + g.bw / 2 + pad || p.y < g.top - pad || p.y > g.bottom + pad) return false;
+        S.held = true;
+        grabDx = p.x - g.cx;
+        grabDy = p.y - g.bottom;
+        return true;
+      },
+      move(p) {
+        const g = geometry();
+        const free = g.tw - 12 - g.bw;
+        S.x = clamp((p.x - grabDx - g.tx0 - 6 - g.bw / 2) / free, 0, 1);
+        body.place(clamp((g.yF - (p.y - grabDy)) / (g.sc * 100), 0, (WORLD_H - 0.5) / 100 - body.state.h));
+      },
+      end() {
+        S.held = false;
+      }
+    });
+    applyParams();
+    restart();
+    onThemeChange(draw);
+    return {
+      frame(dt) {
+        phase += dt;
+        if (!S.held) body.advance(dt * S.speed);
+        const v = body.state.Vsub;
+        ripple = Math.max(ripple * Math.exp(-2.5 * dt), 0);
+        ripple = Math.min(3, ripple + Math.abs(v - prevVsub) * 3e5);
+        prevVsub = v;
+        draw();
+      },
+      resize: draw
+    };
+  }
+
+  // sims/mechanics/archimedes/main.js
+  var sims2 = {
+    weigh: createWeigh(),
+    float: createFloat()
+  };
+  var tabs = bindTabs("tabs", { hash: true, onChange: (name) => sims2[name]?.resize?.() });
+  startLoop((dt) => sims2[tabs.value]?.frame(dt));
+})();
+  </script>
 </body>
 </html>

@@ -1,19 +1,12 @@
 # Ֆիզիկայի Լաբորատորիաներ
 
 Interactive physics simulations for the classroom, published as one static website.
-It uses plain HTML, CSS and JavaScript ES modules. There is no build step and nothing to install.
+**Every page is one self-contained HTML file.** Its CSS is in a `<style>` block in `<head>`, and its JavaScript is in `<script>` blocks: a small theme script in `<head>` and the page script at the end of `<body>`.
+Nothing is shared between pages except `assets/img/favicon.svg`. Editing one simulation cannot break another, and there is no build step and nothing to install.
 
 ## Running locally
 
-**Double-click `index.html`** and it works offline: each page loads a pre-built classic script (`bundle.js`), because browsers refuse ES modules on `file://`.
-
-After editing any `.js` file, rebuild the bundles (needs Node; `npm install` once):
-
-```sh
-npm run build
-```
-
-The `bundle.js` files are committed, so deploying needs no build. Alternatively serve the folder over HTTP:
+**Double-click `index.html`** and it works offline, also on `file://`. Edit a page's `index.html` and reload. Alternatively serve the folder over HTTP:
 
 ```sh
 # any one of these, run inside site/
@@ -33,54 +26,31 @@ To deploy, upload the `site/` folder as-is to any static host (GitHub Pages, Net
 site/
 ├── index.html                 Home page: list of sections (name → section page, arrow → expand labs)
 ├── section.html               Section page (?id=<section id>): that section's labs + back link
-├── assets/
-│   ├── css/
-│   │   ├── main.css           Entry point: fonts + imports the layers below
-│   │   ├── tokens.css         Design tokens: dark + light themes, fonts, spacing, section accents
-│   │   ├── base.css           Reset and element defaults
-│   │   ├── layout.css         Header/footer, page container, sim layout, .explain
-│   │   ├── components.css     Panel, fields, sliders, buttons, tabs, stats, legend …
-│   │   └── home.css           Home page only
-│   ├── js/
-│   │   ├── theme-init.js      Classic script in <head>: applies the saved/system theme before first paint
-│   │   ├── catalog.js         ★ Sections and simulations: the single source of truth
-│   │   ├── home.js            Renders the home page from the catalog; expand/collapse, search
-│   │   ├── section.js         Renders section.html from the catalog
-│   │   ├── cards.js           Simulation card markup shared by both
-│   │   ├── thumbs.js          SVG card illustrations, keyed by sim id
-│   │   └── core/
-│   │       ├── shell.js       Renders header (breadcrumbs, theme toggle), footer, prev/next links
-│   │       ├── canvas.js      fixedCanvas / fluidCanvas (HiDPI), pointerPos, onDrag
-│   │       ├── loop.js        startLoop(frame): rAF loop with clamped dt (seconds)
-│   │       ├── controls.js    bindRange, bindCheckbox, bindSelect, bindSegmented, bindTabs, bindPlayPause, onClick
-│   │       ├── draw.js        clear, line, arrow, circle, text, roundRect
-│   │       ├── theme.js       Theme switching; COLORS / themed() / alpha() / onThemeChange() / font() for canvas
-│   │       ├── color.js       wavelengthToRGB, rgba
-│   │       ├── math.js        clamp, lerp, rand, DEG, TAU, vec
-│   │       └── dom.js         byId, $, $$, setText, setHTML
-│   └── img/favicon.svg
+├── assets/img/favicon.svg     Also used by the page scripts to find the site root
+├── serve.py
 └── sims/
     └── <section>/<sim-id>/
-        ├── index.html         Markup only (no inline <style>/<script>)
-        ├── main.js            Entry module
-        └── *.js / sim.css     Optional extra modules / sim-specific styles
+        └── index.html         The whole simulation: markup, <style>, <script>
 ```
 
 Sections: `mechanics`, `waves`, `molecular`, `electrodynamics`, `optics`, `relativity`, `quantum`, `nuclear`.
 
+Each page's `<style>` and `<script>` started as one copy of the same design system and helper library. The `/* assets/css/… */` and `// assets/js/…` comments inside them mark the former file each part came from. Since every page has its own copy, a change to the look or to a helper (header, tabs, sliders …) affects only that page. To change something on every page, edit each page.
+
 ## Adding a simulation
 
-1. Create `sims/<section>/<id>/index.html` and `main.js`. Copy `sims/optics/thin-lens/` as a template.
-2. Add a row to `SIMS` in `assets/js/catalog.js` (`[id, section, title, summary]`), inside its section's group; the path is derived as `sims/<section>/<id>/`.
-3. Optionally add a card illustration to `assets/js/thumbs.js` under the same id.
+Step-by-step guide in Armenian: [ADDING_A_LAB.hy.md](ADDING_A_LAB.hy.md).
 
-The home page, the section page and breadcrumbs update automatically.
+1. Copy an existing sim folder (e.g. `sims/optics/thin-lens/`) to `sims/<section>/<id>/`, then change its markup and its page script (the part after the `// sims/…/main.js` comment).
+2. Set `data-sim="<id>"` and `data-section="<section>"` on `<body>`.
+3. Add a row `[id, section, title, summary]` to the `SIMS` list (`// assets/js/catalog.js` part) in **`index.html` and `section.html`**. Optionally add a card picture under the same id in their `// assets/js/thumbs.js` part.
+   The header breadcrumbs and prev/next links of a sim page use the copy of the list inside that page, so add the row there too if you want the new sim in their prev/next links.
 
 ## Adding a section
 
-1. Append `{ id, title, blurb }` to `sections` in `assets/js/catalog.js`.
-2. Give it an accent color in `assets/css/tokens.css`:
-   `[data-section="<id>"] { --accent: var(--blue); }` — use a palette variable so it adapts to both themes.
+1. Append `{ id, title, blurb }` to `sections` in the catalog part of `index.html` and `section.html` (and of any sim page in that section).
+2. Give it an accent color in the `/* assets/css/tokens.css */` part of the `<style>` of those pages:
+   `[data-section="<id>"] { --accent: var(--blue); }`. Use a palette variable so it adapts to both themes.
 
 ## Page template
 
@@ -92,9 +62,8 @@ The home page, the section page and breadcrumbs update automatically.
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Վերնագիր · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <script defer src="bundle.js"></script>  <!-- generated by `npm run build` from shell.js + main.js -->
+  <script> /* applies the saved/system theme before first paint */ </script>
+  <style> /* all CSS of this page */ </style>
 </head>
 <body data-sim="<sim id>" data-section="<section id>">
   <header data-shell="header"></header>
@@ -117,6 +86,7 @@ The home page, the section page and breadcrumbs update automatically.
     <section class="explain"> <h2>…</h2> <p>…</p> </section>   <!-- optional theory text -->
   </main>
   <footer data-shell="footer"></footer>
+  <script> /* all JavaScript of this page */ </script>
 </body>
 </html>
 ```
@@ -125,7 +95,7 @@ The home page, the section page and breadcrumbs update automatically.
 
 ## Components
 
-The class names are defined in `components.css`. Use them in place of custom styles.
+The class names are defined in the `/* assets/css/components.css */` part of each page's `<style>`. Use them in place of custom styles.
 
 ```html
 <!-- Panel group -->
@@ -211,7 +181,7 @@ The class names are defined in `components.css`. Use them in place of custom sty
 
 ## JavaScript conventions
 
-- Every page script is an ES module. Import only from `assets/js/core/*`, plus local files in the sim folder.
+- Every page script is one classic script wrapped in `(() => { … })()`, so nothing leaks into the global scope. The helpers below are plain functions defined earlier in the same script.
 - **Canvas.** Use `fixedCanvas(el, w, h)` when the physics runs in fixed pixel coordinates. Use `fluidCanvas(el, { height: w => …, onResize })` when the drawing adapts to the width. Draw in logical units; the DPR scaling is already handled.
 - **Animation.** Use `startLoop((dt) => { … })`, where `dt` is in seconds and clamped to 0.05.
 - **Input.** Use `onDrag(view, { start, move, end })` for mouse and touch (pointer events).

@@ -5,9 +5,1031 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Բախումներ · Ֆիզիկայի Լաբորատորիաներ</title>
   <link rel="icon" href="../../../assets/img/favicon.svg" type="image/svg+xml">
-  <script src="../../../assets/js/theme-init.js"></script>
-  <link rel="stylesheet" href="../../../assets/css/main.css">
-  <script defer src="bundle.js"></script>
+  <script>
+    // Applies the saved (or system) color theme before the first paint.
+    // Runs as a blocking script in <head>; the theme code at the end of the page handles the rest.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('physlab-theme'); } catch (e) { /* storage blocked */ }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <style>
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@400;500;600;700&display=swap";
+
+/* assets/css/tokens.css */
+:root {
+  --font-sans:
+    "Noto Sans Armenian",
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  --font-display:
+    "Noto Serif Armenian",
+    Georgia,
+    serif;
+  --font-mono:
+    "JetBrains Mono",
+    "Noto Sans Armenian",
+    ui-monospace,
+    Consolas,
+    monospace;
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1875rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: clamp(2rem, 4.6vw, 3.1rem);
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --page-max: 1320px;
+  --panel-w: 336px;
+  --header-h: 60px;
+  --control-h: 38px;
+  --ease: 160ms ease;
+}
+:root,
+.canvas-wrap--dark {
+  --bg: #0a0d16;
+  --surface-1: #111521;
+  --surface-2: #181d2e;
+  --surface-3: #232a41;
+  --canvas-bg: #0b0e17;
+  --border: rgb(120 140 200 / 0.16);
+  --border-strong: rgb(120 140 200 / 0.30);
+  --text: #e8eaf6;
+  --text-2: #aab2cd;
+  --text-3: #7c85a6;
+}
+:root {
+  color-scheme: dark;
+  --purple: #8478f8;
+  --teal: #2ecba1;
+  --coral: #f0714a;
+  --amber: #f5a623;
+  --blue: #4ea8ef;
+  --red: #f26d6d;
+  --green: #5ccf86;
+  --pink: #ec7ac0;
+  --on-accent: #0a0d16;
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --glow: 9%;
+  --accent: var(--purple);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f3f5fa;
+  --surface-1: #ffffff;
+  --surface-2: #f2f4f9;
+  --surface-3: #dfe3ee;
+  --canvas-bg: #fcfdff;
+  --border: rgb(30 42 90 / 0.12);
+  --border-strong: rgb(30 42 90 / 0.24);
+  --text: #161a2c;
+  --text-2: #454c69;
+  --text-3: #687090;
+  --purple: #5a4be0;
+  --teal: #0a8468;
+  --coral: #cf4a22;
+  --amber: #a86400;
+  --blue: #1f72c4;
+  --red: #d03a3a;
+  --green: #23803f;
+  --pink: #b5307f;
+  --on-accent: #ffffff;
+  --shadow: 0 14px 32px -20px rgb(30 42 90 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(30 42 90 / 0.08);
+  --glow: 7%;
+}
+[data-section=mechanics] {
+  --accent: var(--amber);
+}
+[data-section=molecular] {
+  --accent: var(--coral);
+}
+[data-section=electrodynamics] {
+  --accent: var(--purple);
+}
+[data-section=optics] {
+  --accent: var(--teal);
+}
+[data-section=waves] {
+  --accent: var(--blue);
+}
+[data-section=relativity] {
+  --accent: var(--red);
+}
+[data-section=quantum] {
+  --accent: var(--pink);
+}
+[data-section=nuclear] {
+  --accent: var(--green);
+}
+:root,
+[data-section],
+.tint {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* assets/css/base.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      1100px 520px at 50% -180px,
+      color-mix(in srgb, var(--accent) var(--glow), transparent),
+      transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+b,
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* assets/css/layout.css */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+  flex: 1;
+}
+.site-header {
+  min-height: var(--header-h);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-5);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+.brand:hover {
+  color: var(--accent);
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.crumbs a,
+.crumbs [aria-current] {
+  min-width: 0;
+}
+.crumbs a {
+  flex: 0 1 auto;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--ease);
+}
+.crumbs [aria-current] {
+  flex: 1 1 auto;
+}
+.crumbs__sep {
+  flex: none;
+}
+.crumbs a:hover {
+  color: var(--accent);
+}
+.crumbs [aria-current] {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbs__sep {
+  opacity: 0.6;
+}
+.site-header__actions {
+  margin-left: auto;
+  display: flex;
+  gap: var(--sp-2);
+  flex: none;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme=light] .theme-toggle .icon-moon {
+  display: block;
+}
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.site-footer__inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-5);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sim-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.sim-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: -0.01em;
+}
+.sim-subtitle {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sim-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.sim-layout--wide-panel {
+  --panel-w: 368px;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+@media (min-width: 961px) {
+  .sim-layout > .stage,
+  .sim-layout > .panel {
+    position: sticky;
+    top: calc(var(--header-h) + var(--sp-4));
+  }
+}
+@media (max-width: 960px) {
+  .sim-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .site-header__inner,
+  .site-footer__inner {
+    padding-inline: var(--sp-4);
+  }
+  body[data-sim] .brand span,
+  body[data-page=section] .brand span {
+    display: none;
+  }
+}
+.explain {
+  margin-top: var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+.explain h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-3);
+}
+.explain p {
+  max-width: 78ch;
+  color: var(--text-2);
+}
+.explain p + p {
+  margin-top: var(--sp-3);
+}
+.explain em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.sim-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.sim-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  transition: border-color var(--ease), background var(--ease);
+}
+.sim-nav__link:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-2);
+}
+.sim-nav__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+.sim-nav__dir {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.sim-nav__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .sim-nav {
+    grid-template-columns: 1fr;
+  }
+  .sim-nav__link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
+/* assets/css/components.css */
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  box-shadow: var(--shadow);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.group + .group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-4);
+}
+.group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--sp-2);
+}
+.field__label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.field__value {
+  min-width: 3.2em;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.field__value:empty {
+  display: none;
+}
+.field > input,
+.field > select,
+.field > .segmented {
+  grid-column: 1 / -1;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(
+      to right,
+      var(--accent) var(--fill, 0%),
+      var(--surface-3) var(--fill, 0%));
+}
+input[type=range]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+input[type=range]::-moz-range-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+input[type=range]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow-sm);
+}
+input[type=range]:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+input[type=range]:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+input[type=range]:focus-visible {
+  outline: none;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+input[type=range]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.field:has(> input:disabled) .field__value {
+  color: var(--text-3);
+}
+.select {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 7px 32px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238089a8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center, var(--surface-2);
+  font-size: var(--fs-sm);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+.select:hover {
+  border-color: var(--accent-line);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.check:hover {
+  color: var(--text);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease),
+    transform var(--ease);
+}
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  border-color: var(--border);
+  color: var(--text-3);
+  transform: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.btn--primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  color: var(--on-accent);
+}
+.btn[aria-pressed=true]:not(.btn--primary) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn--block {
+  width: 100%;
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.btn-row > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    border-color var(--ease),
+    color var(--ease),
+    background var(--ease);
+}
+.segmented > button:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+.segmented > button[aria-pressed=true] {
+  background: var(--surface-1);
+  border-color: var(--accent-line);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: 4px;
+  margin-bottom: var(--sp-4);
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > [role=tab] {
+  flex: none;
+  min-height: var(--control-h);
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ease), background var(--ease);
+}
+.tabs > [role=tab]:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs > [role=tab][aria-selected=true] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  font-size: var(--fs-xs);
+}
+.stat + .stat {
+  border-top: 1px dashed var(--border);
+}
+.stat dt {
+  color: var(--text-2);
+}
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.formula {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.formula b {
+  color: var(--accent);
+  font-weight: 500;
+}
+.callout {
+  padding: 12px 14px;
+  border: 1px solid var(--accent-line);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.callout b {
+  color: var(--text);
+}
+.hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+.hint b {
+  color: var(--text-2);
+}
+.hint--ok {
+  color: var(--green);
+}
+.hint--warn {
+  color: var(--red);
+}
+.hint--ok b,
+.hint--warn b {
+  color: inherit;
+}
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-bg);
+  box-shadow: var(--shadow);
+}
+.canvas-wrap > canvas {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.canvas-wrap--grab > canvas {
+  cursor: grab;
+}
+.canvas-wrap--grab > canvas:active {
+  cursor: grabbing;
+}
+.canvas-wrap--crosshair > canvas {
+  cursor: crosshair;
+}
+.legend {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  backdrop-filter: blur(4px);
+  font-size: var(--fs-2xs);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.legend--tl {
+  top: 10px;
+  left: 10px;
+}
+.legend--tr {
+  top: 10px;
+  right: 10px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.legend__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c);
+  flex: none;
+}
+.canvas-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas-bg) 82%, transparent);
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .legend,
+  .canvas-hint {
+    position: static;
+    border: 0;
+    background: none;
+    border-radius: 0;
+    backdrop-filter: none;
+  }
+  .legend {
+    flex-flow: row wrap;
+    gap: 4px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .canvas-hint {
+    display: block;
+    padding: 0 10px 8px;
+  }
+}
+.chart {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas-bg);
+}
+.chart-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--border-strong);
+  flex: none;
+}
+.swatch--square {
+  border-radius: 3px;
+}
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-3);
+}
+.readout {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.readout__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.readout b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* assets/css/main.css */
+
+/* <stdin> */
+  </style>
 </head>
 <body data-sim="collisions" data-section="mechanics">
   <header data-shell="header"></header>
@@ -31,7 +1053,7 @@
             <canvas id="lCv" aria-label="Երկու սայլակների բախումը ուղիղ ուղու վրա"></canvas>
           </div>
           <canvas class="chart" id="lChart" aria-label="Իմպուլսների և էներգիաների սյունակային գրաֆիկ"></canvas>
-          <p class="chart-caption">Ձախից՝ սայլակների իմպուլսները և ընդհանուր իմպուլսը (նշանը ցույց է տալիս ուղղությունը), աջից՝ կինետիկ էներգիաները, ընդհանուր կինետիկ էներգիան և անջատված ջերմությունը Q։ Կետագիծը սկզբնական արժեքի մակարդակն է։</p>
+          <p class="chart-caption">Ձախից՝ սայլակների իմպուլսները և համակարգի ընդհանուր իմպուլսը (նշանը ցույց է տալիս ուղղությունը), աջից՝ սայլակների կինետիկ էներգիաները, համակարգի ընդհանուր կինետիկ էներգիան և անջատված ջերմությունը Q։ Կետագիծը սկզբնական արժեքի մակարդակն է։</p>
 
           <div class="readouts">
             <div class="readout">
@@ -49,8 +1071,8 @@
           <section class="group" aria-label="Պահպանման օրենքներ">
             <dl class="stats">
               <div class="stat"><dt>Ժամանակ t</dt><dd id="lT">—</dd></div>
-              <div class="stat"><dt>Ընդհանուր իմպուլս p մինչև</dt><dd id="lPb">—</dd></div>
-              <div class="stat"><dt>Ընդհանուր իմպուլս p հետո</dt><dd id="lPa">—</dd></div>
+              <div class="stat"><dt>Ընդհանուր իմպուլսը՝ մինչ բախումը</dt><dd id="lPb">—</dd></div>
+              <div class="stat"><dt>Ընդհանուր իմպուլսը՝ բախումից հետո</dt><dd id="lPa">—</dd></div>
               <div class="stat"><dt>Կինետիկ էներգիա E<sub>կ</sub> մինչև</dt><dd id="lEb">—</dd></div>
               <div class="stat"><dt>Կինետիկ էներգիա E<sub>կ</sub> հետո</dt><dd id="lEa">—</dd></div>
               <div class="stat"><dt>Անջատված ջերմություն Q</dt><dd id="lQ">—</dd></div>
@@ -147,9 +1169,9 @@
 
       <section class="explain">
         <h2>Իմպուլսի և էներգիայի պահպանումը բախման ժամանակ</h2>
-        <p>Երբ երկու սայլակ բախվում է, նրանց միջև ազդող ուժերը ներքին են, իսկ շփում չկա։ Այդ պատճառով սայլակների ընդհանուր իմպուլսը բախումից առաջ և հետո նույնն է՝ <em>m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> = m<sub>1</sub>v<sub>1</sub>′ + m<sub>2</sub>v<sub>2</sub>′</em>, անկախ նրանից՝ բախումն առաձգական է, թե ոչ։ Գրաֆիկում «p» սյունը բախման ժամանակ չի փոխվում և միշտ հասնում է կետագծին։ Զանգվածների կենտրոնը շարժվում է հաստատուն արագությամբ նաև բախման պահին։</p>
-        <p>Կինետիկ էներգիայի պահպանումը կախված է բախման տեսակից։ <em>Բացարձակ առաձգական</em> բախման դեպքում (e = 1) կինետիկ էներգիան պահպանվում է, իսկ սայլակների հարաբերական արագությունը փոխում է միայն նշանը։ <em>Բացարձակ ոչ առաձգական</em> բախման դեպքում (e = 0) սայլակները կպչում են իրար և շարժվում են ընդհանուր u = (m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) արագությամբ, ընդ որում կինետիկ էներգիայի մի մասը վերածվում է ջերմության՝ Q։ Մասնակի առաձգական բախման դեպքում (0 &lt; e &lt; 1) էներգիայի կորուստը ավելի փոքր է։</p>
-        <p>Փորձեք հետևյալը. վերցրեք հավասար զանգվածներ և e = 1՝ սայլակները կփոխանակվեն արագություններով։ Ծանր սայլակը թեթևի վրա ուղարկելիս ծանրը գրեթե չի դանդաղում, իսկ թեթևը թռչում է գրեթե կրկնակի արագությամբ։ Միացրեք պատերը և e = 1՝ սայլակները կշարժվեն առաջ ու հետ, իսկ կինետիկ էներգիան չի փոխվի։ Համեմատեք չափված Q-ն (1 − e²)·μ(v<sub>1</sub> − v<sub>2</sub>)² / 2 բանաձևով հաշվածի հետ։</p>
+        <p>Երբ երկու սայլակներ բախվում են, նրանց միջև գործում են ներքին ուժեր, իսկ շփում չկա։ Այդ պատճառով սայլակների ընդհանուր իմպուլսը բախումից առաջ և հետո նույնն է՝ <em>m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub> = m<sub>1</sub>v<sub>1</sub>′ + m<sub>2</sub>v<sub>2</sub>′</em>, անկախ նրանից՝ բախումն առաձգական է, թե ոչ։ Գրաֆիկում «p» սյունը բախման ժամանակ չի փոխվում և միշտ հասնում է կետագծին։ Փակ համակարգում զանգվածների կենտրոնը շարժվում է հաստատուն արագությամբ նաև բախման ընթացքում։</p>
+        <p>Կինետիկ էներգիայի պահպանումը կախված է բախման տեսակից։ <em>Բացարձակ առաձգական</em> բախման դեպքում (e = 1) կինետիկ էներգիան պահպանվում է, իսկ սայլակների հարաբերական արագությունը փոխում է միայն նշանը։ <em>Բացարձակ ոչ առաձգական</em> բախման դեպքում (e = 0) սայլակները կպչում են իրար և շարժվում են ընդհանուր u = (m<sub>1</sub>v<sub>1</sub> + m<sub>2</sub>v<sub>2</sub>) / (m<sub>1</sub> + m<sub>2</sub>) արագությամբ, ընդ որում կինետիկ էներգիայի մի մասը վերածվում է ջերմության՝ Q։ Մասնակի առաձգական բախման դեպքում (0 &lt; e &lt; 1) էներգիայի կորուստը ավելի փոքր է, քան բացարձակ առաձգականի դեպքում։</p>
+        <p>Փորձեք հետևյալը. վերցրեք հավասար զանգվածներ և e = 1՝ սայլակները կփոխանակվեն արագություններով։ Ծանր սայլակը թեթևին ուղարկելիս ծանրը գրեթե չի դանդաղում, իսկ թեթևը թռչում է գրեթե կրկնակի արագությամբ։ Միացրեք պատերը և e = 1՝ սայլակները կշարժվեն առաջ ու հետ, իսկ կինետիկ էներգիան չի փոխվի։ Համեմատեք չափված Q-ն (1 − e²)·μ(v<sub>1</sub> − v<sub>2</sub>)² / 2 բանաձևով հաշվածի հետ։</p>
       </section>
     </div>
 
@@ -291,5 +1313,1803 @@
   </main>
 
   <footer data-shell="footer"></footer>
+  <script>
+(() => {
+  // assets/js/catalog.js
+  var SITE_TITLE = "Ֆիզիկայի Լաբորատորիաներ";
+  var SITE_CREDIT = "\xABՔվանտ\xBB վարժարան";
+  var sections = [
+    {
+      id: "mechanics",
+      title: "Մեխանիկա",
+      blurb: "Մարմինների շարժում, հաշվարկման համակարգեր, պահպանման օրենքներ, ձգողություն"
+    },
+    {
+      id: "waves",
+      title: "Տատանումներ և ալիքներ",
+      blurb: "Ճոճանակներ, մեխանիկական ալիքներ, ձայն"
+    },
+    {
+      id: "molecular",
+      title: "Մոլեկուլային ֆիզիկա և թերմոդինամիկա",
+      blurb: "Մոլեկուլների ջերմային շարժում, գազային օրենքներ, ջերմային մեքենաներ"
+    },
+    {
+      id: "electrodynamics",
+      title: "Էլեկտրադինամիկա",
+      blurb: "Էլեկտրական և մագնիսական դաշտեր, հաստատուն հոսանք, էլեկտրամագնիսական ինդուկցիա"
+    },
+    {
+      id: "optics",
+      title: "Օպտիկա",
+      blurb: "Երկրաչափական և ալիքային օպտիկա"
+    },
+    {
+      id: "relativity",
+      title: "Հարաբերականության հատուկ տեսություն",
+      blurb: "Ժամանակի դանդաղում, երկարության կրճատում, միաժամանակության հարաբերականություն"
+    },
+    {
+      id: "quantum",
+      title: "Քվանտային ֆիզիկա",
+      blurb: "Լույսի քվանտներ, ատոմի էներգիական մակարդակներ, մասնիկների ալիքային հատկություններ"
+    },
+    {
+      id: "nuclear",
+      title: "Ատոմային և միջուկային ֆիզիկա",
+      blurb: "Ատոմի կառուցվածք, ռադիոակտիվություն, միջուկային ռեակցիաներ"
+    }
+  ];
+  var SIMS = [
+    // ---- Մեխանիկա ----
+    [
+      "relative-motion-1d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Երկու զատիկ գետնի և շարժվող ժապավենի վրա․ արագությունների գումարում և հանդիպման կետ։",
+      "1D"
+    ],
+    [
+      "relative-motion-2d",
+      "mechanics",
+      "Շարժման հարաբերականություն",
+      "Նավակը հատում է գետը, իսկ լաստը տարվում է հոսանքով․ կոորդինատները գրանցվում են աղյուսակում։",
+      "2D"
+    ],
+    [
+      "projectile",
+      "mechanics",
+      "Անկյան տակ նետված մարմնի շարժումը",
+      "Հետագիծ, թռիչքի հեռավորություն և առավելագույն բարձրություն՝ օդի դիմադրությամբ և առանց դրա։"
+    ],
+    [
+      "collisions",
+      "mechanics",
+      "Բախումներ",
+      "Երկու սայլակների առաձգական և ոչ առաձգական բախումներ․ իմպուլսի և էներգիայի պահպանում։"
+    ],
+    [
+      "kepler",
+      "mechanics",
+      "Մոլորակների շարժումը․ Կեպլերի օրենքները",
+      "Ուղեծրեր ձգողության դաշտում, հավասար ժամանակներում հավասար մակերեսներ, պարբերություն և մեծ կիսաառանցք։"
+    ],
+    [
+      "archimedes",
+      "mechanics",
+      "Արքիմեդի օրենքը",
+      "Հեղուկի մեջ ընկղմված մարմին․ արքիմեդյան ուժ, լողալու և սուզվելու պայմանները։"
+    ],
+    // ---- Տատանումներ և ալիքներ ----
+    [
+      "oscillations",
+      "waves",
+      "Մաթեմատիկական և զսպանակավոր ճոճանակներ",
+      "Տատանումների պարբերություն, x(t), v(t), a(t) գրաֆիկներ և էներգիայի փոխակերպումներ։"
+    ],
+    [
+      "spring-waves",
+      "waves",
+      "Լայնական և երկայնական ալիքներ",
+      "Ալիքներ զսպանակներով կապված գնդիկների շղթայում, անդրադարձում և կանգուն ալիքներ։"
+    ],
+    [
+      "standing-waves",
+      "waves",
+      "Կանգուն ալիքներ և ռեզոնանս",
+      "Լարի և օդի սյան սեփական տատանումները, հարմոնիկներ, ռեզոնանսային կոր։"
+    ],
+    [
+      "beats",
+      "waves",
+      "Ձայնային ալիքներ և զարկեր",
+      "Երկու մոտ հաճախությամբ տատանումների գումարում․ զարկերը կարելի է և՛ տեսնել, և՛ լսել։"
+    ],
+    [
+      "doppler",
+      "waves",
+      "Դոպլերի էֆեկտ",
+      "Շարժվող աղբյուրի ալիքային ճակատները, դիտորդի ընկալած հաճախությունը, հարվածային ալիք։"
+    ],
+    // ---- Մոլեկուլային ֆիզիկա և թերմոդինամիկա ----
+    [
+      "diffusion",
+      "molecular",
+      "Դիֆուզիա և բրոունյան շարժում",
+      "Մասնիկի քաոսային թափառումը մոլեկուլների հարվածներից և երկու գազերի ինքնաբերական խառնումը։"
+    ],
+    [
+      "gas-laws",
+      "molecular",
+      "Գազային օրենքներ",
+      "Գազը մխոցով անոթում․ իզոթերմ, իզոբար և իզոխոր պրոցեսներ, p–V դիագրամ։"
+    ],
+    [
+      "maxwell",
+      "molecular",
+      "Մոլեկուլների բաշխումն ըստ արագությունների",
+      "Մաքսվելի բաշխումը․ արագությունների հիստոգրամը տարբեր ջերմաստիճաններում և տարբեր գազերի համար։"
+    ],
+    [
+      "heat-engine",
+      "molecular",
+      "Ջերմային շարժիչ․ Կառնոյի ցիկլ",
+      "Շրջանային պրոցես p–V դիագրամում, կատարված աշխատանք և օգտակար գործողության գործակից։"
+    ],
+    // ---- Էլեկտրադինամիկա ----
+    [
+      "electric-field",
+      "electrodynamics",
+      "Էլեկտրական դաշտ և պոտենցիալ",
+      "Կետային լիցքերի դաշտի ուժագծեր, էկվիպոտենցիալ գծեր և փորձնական լիցքի շարժում։"
+    ],
+    [
+      "capacitor",
+      "electrodynamics",
+      "Կոնդենսատորի լիցքավորում և լիցքաթափում",
+      "RC շղթա․ լարման և հոսանքի գրաֆիկներ, ժամանակի հաստատուն։"
+    ],
+    [
+      "dc-circuit",
+      "electrodynamics",
+      "Հաստատուն հոսանքի շղթաներ",
+      "Հոսանքի աղբյուր, ռեզիստորներ և լամպեր․ Օհմի օրենք, հաջորդական և զուգահեռ միացումներ։"
+    ],
+    [
+      "charged-particle",
+      "electrodynamics",
+      "Լիցքավորված մասնիկը մագնիսական դաշտում",
+      "Լորենցի ուժ․ շարժում շրջանագծով և պարուրագծով համասեռ մագնիսական դաշտում (3D)։"
+    ],
+    [
+      "induction",
+      "electrodynamics",
+      "Էլեկտրամագնիսական ինդուկցիա",
+      "Մագնիսի շարժումը կոճի մեջ, ինդուկցիոն հոսանք, Ֆարադեյի օրենք և Լենցի կանոն։"
+    ],
+    // ---- Օպտիկա ----
+    [
+      "refraction",
+      "optics",
+      "Լույսի անդրադարձում և բեկում",
+      "Բեկման օրենք, լրիվ ներքին անդրադարձում և սահմանային անկյուն երկու միջավայրերի սահմանին։"
+    ],
+    [
+      "mirrors",
+      "optics",
+      "Հարթ և գնդային հայելիներ",
+      "Պատկերի կառուցումը հարթ, գոգավոր և ուռուցիկ հայելիներում, հայելու բանաձև։"
+    ],
+    [
+      "thin-lens",
+      "optics",
+      "Բարակ ոսպնյակում պատկերի ստացում",
+      "Պատկերի կառուցումը հավաքող և ցրող ոսպնյակներում, բարակ ոսպնյակի բանաձև։"
+    ],
+    [
+      "wave-optics",
+      "optics",
+      "Ալիքային օպտիկա",
+      "Ինտերֆերենց, դիֆրակցիա, բևեռացում և դիսպերսիա՝ չորս փորձ մեկ լաբորատորիայում։"
+    ],
+    // ---- Հարաբերականության հատուկ տեսություն ----
+    [
+      "light-clock",
+      "relativity",
+      "Լուսային ժամացույց․ ժամանակի դանդաղում",
+      "Շարժվող գնացքի լուսային ժամացույցը՝ կառամատույցից դիտելիս․ Լորենցի գործակիցը։"
+    ],
+    [
+      "length-contraction",
+      "relativity",
+      "Երկարության կրճատում",
+      "Լույսի արագությանը մոտ արագությամբ շարժվող հրթիռի երկարությունը անշարժ դիտորդի համար։"
+    ],
+    [
+      "simultaneity",
+      "relativity",
+      "Միաժամանակության հարաբերականություն",
+      "Էյնշտեյնի գնացքը և երկու կայծակները՝ կառամատույցի և գնացքի հաշվարկման համակարգերում։"
+    ],
+    [
+      "velocity-addition",
+      "relativity",
+      "Արագությունների գումարման ռելյատիվիստական օրենքը",
+      "Դասական և ռելյատիվիստական գումարման համեմատություն․ ինչու հնարավոր չէ գերազանցել լույսի արագությունը։"
+    ],
+    [
+      "relativistic-energy",
+      "relativity",
+      "Ռելյատիվիստական էներգիա և իմպուլս",
+      "Մասնիկի էներգիան և իմպուլսը՝ կախված արագությունից, հանգստի էներգիա E = mc\xB2։"
+    ],
+    [
+      "twin-paradox",
+      "relativity",
+      "Երկվորյակների պարադոքսը",
+      "Տիեզերական ճամփորդություն և վերադարձ․ ով է ավելի երիտասարդ մնում և ինչու։"
+    ],
+    [
+      "spacetime",
+      "relativity",
+      "Տարածաժամանակի դիագրամ",
+      "Մինկովսկու դիագրամ․ աշխարհագծեր, լուսային կոն և Լորենցի ձևափոխություններ։"
+    ],
+    // ---- Քվանտային ֆիզիկա ----
+    [
+      "photoelectric",
+      "quantum",
+      "Ֆոտոէֆեկտ",
+      "Լույսի հաճախության և ինտենսիվության ազդեցությունը ֆոտոհոսանքի վրա, կարմիր սահման, փակող լարում։"
+    ],
+    [
+      "double-slit",
+      "quantum",
+      "Երկճեղք փորձ առանձին մասնիկներով",
+      "Ֆոտոնները կամ էլեկտրոնները մեկ առ մեկ կառուցում են ինտերֆերենցային պատկերը․ ի՞նչ է փոխում դիտարկումը։"
+    ],
+    [
+      "de-broglie",
+      "quantum",
+      "Դը Բրոյլի ալիքներ",
+      "Մասնիկի ալիքի երկարությունը՝ կախված զանգվածից և արագությունից, էլեկտրոնների դիֆրակցիա։"
+    ],
+    [
+      "uncertainty",
+      "quantum",
+      "Անորոշությունների առնչություն",
+      "Ալիքային փաթեթ․ որքան ճշգրիտ է կոորդինատը, այնքան անորոշ է իմպուլսը։"
+    ],
+    [
+      "tunneling",
+      "quantum",
+      "Թունելային էֆեկտ",
+      "Ալիքային փաթեթի անցումը պոտենցիալային արգելքի միջով, անցման հավանականություն։"
+    ],
+    [
+      "bohr",
+      "quantum",
+      "Ջրածնի ատոմի Բորի մոդելը",
+      "Էլեկտրոնի անցումները ուղեծրերի միջև, ֆոտոնի արձակում և կլանում, ջրածնի սպեկտրի սերիաները։"
+    ],
+    [
+      "laser",
+      "quantum",
+      "Էներգիական մակարդակներ և լազեր",
+      "Մղում, ինքնակամ և հարկադրական ճառագայթում, բնակեցվածության շրջում, լազերային փնջի առաջացում։"
+    ],
+    // ---- Ատոմային և միջուկային ֆիզիկա ----
+    [
+      "rutherford",
+      "nuclear",
+      "Ռեզերֆորդի փորձը",
+      "α-մասնիկների ցրումը ատոմի միջուկի վրա․ ատոմի միջուկային մոդելը։"
+    ],
+    [
+      "radiation",
+      "nuclear",
+      "α, β և γ ճառագայթումները",
+      "Ռադիոակտիվ ճառագայթման բաժանումը մագնիսական դաշտում, թափանցող ունակություն։"
+    ],
+    [
+      "decay",
+      "nuclear",
+      "Ռադիոակտիվ տրոհման օրենքը",
+      "Միջուկների պատահական տրոհում, կիսատրոհման պարբերություն, տրոհման կոր։"
+    ],
+    [
+      "binding-energy",
+      "nuclear",
+      "Միջուկի կապի էներգիա",
+      "Զանգվածի դեֆեկտ, տեսակարար կապի էներգիայի կորը, միջուկների տրոհում և սինթեզ։"
+    ],
+    [
+      "chain-reaction",
+      "nuclear",
+      "Շղթայական միջուկային ռեակցիա",
+      "Ուրանի միջուկների բաժանում, նեյտրոնների բազմացում, կրիտիկական զանգված, ռեակցիայի կառավարում։"
+    ]
+  ];
+  var sims = SIMS.map(([id, section2, title, summary, tag]) => ({
+    id,
+    section: section2,
+    title,
+    ...tag ? { tag } : {},
+    summary,
+    path: `sims/${section2}/${id}/`
+  }));
+  var getSection = (id) => sections.find((s) => s.id === id);
+  var getSim = (id) => sims.find((s) => s.id === id);
+
+  // assets/js/core/theme.js
+  var STORAGE_KEY = "physlab-theme";
+  var PALETTES = {
+    dark: {
+      bg: "#0a0d16",
+      canvasBg: "#0b0e17",
+      surface1: "#111521",
+      surface2: "#181d2e",
+      text: "#e8eaf6",
+      text2: "#aab2cd",
+      text3: "#7c85a6",
+      grid: "rgba(120,140,200,0.07)",
+      axis: "rgba(120,140,200,0.35)",
+      purple: "#8478f8",
+      teal: "#2ecba1",
+      coral: "#f0714a",
+      amber: "#f5a623",
+      blue: "#4ea8ef",
+      red: "#f26d6d",
+      green: "#5ccf86",
+      pink: "#ec7ac0"
+    },
+    light: {
+      bg: "#f3f5fa",
+      canvasBg: "#fcfdff",
+      surface1: "#ffffff",
+      surface2: "#f2f4f9",
+      text: "#161a2c",
+      text2: "#454c69",
+      text3: "#687090",
+      grid: "rgba(30,42,90,0.07)",
+      axis: "rgba(30,42,90,0.38)",
+      purple: "#5a4be0",
+      teal: "#0a8468",
+      coral: "#cf4a22",
+      amber: "#a86400",
+      blue: "#1f72c4",
+      red: "#d03a3a",
+      green: "#23803f",
+      pink: "#b5307f"
+    }
+  };
+  var DARK = PALETTES.dark;
+  var currentTheme = () => document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  var COLORS = { ...PALETTES[currentTheme()] };
+  var listeners = /* @__PURE__ */ new Set();
+  function onThemeChange(fn) {
+    listeners.add(fn);
+  }
+  function apply(name) {
+    document.documentElement.dataset.theme = name;
+    Object.assign(COLORS, PALETTES[name]);
+    listeners.forEach((fn) => fn(name));
+  }
+  function setTheme(name) {
+    try {
+      localStorage.setItem(STORAGE_KEY, name);
+    } catch {
+    }
+    apply(name);
+  }
+  var toggleTheme = () => setTheme(currentTheme() === "light" ? "dark" : "light");
+  window.matchMedia?.("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+    }
+    if (!saved) apply(e.matches ? "light" : "dark");
+  });
+  function themed(build) {
+    const make = () => build(currentTheme() === "light");
+    const palette = make();
+    onThemeChange(() => Object.assign(palette, make()));
+    return palette;
+  }
+  function alpha(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`;
+  }
+  var FONTS = {
+    sans: "'Noto Sans Armenian', 'Inter', system-ui, sans-serif",
+    mono: "'JetBrains Mono', 'Noto Sans Armenian', ui-monospace, monospace",
+    display: "'Noto Serif Armenian', Georgia, serif"
+  };
+  var font = (size, { weight = 500, family = "sans", style = "" } = {}) => `${style} ${weight} ${size}px ${FONTS[family]}`.trim();
+
+  // assets/js/core/dom.js
+  var byId = (id) => document.getElementById(id);
+  var $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  function setText(id, text2) {
+    const el = byId(id);
+    if (el) el.textContent = text2;
+  }
+  function setHTML(id, html) {
+    const el = byId(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // assets/js/core/controls.js
+  function syncRangeFill(input) {
+    const min = parseFloat(input.min) || 0;
+    const max = input.max === "" ? 100 : parseFloat(input.max);
+    const ratio = max > min ? (parseFloat(input.value) - min) / (max - min) : 0;
+    input.style.setProperty("--fill", `${(ratio * 100).toFixed(1)}%`);
+  }
+  function bindRange(id, { format = String, onInput, onChange } = {}) {
+    const input = byId(id);
+    const output = document.querySelector(`output[for="${id}"]`);
+    const handle = {
+      input,
+      get value() {
+        return parseFloat(input.value);
+      },
+      set(v, { silent = false } = {}) {
+        input.value = v;
+        render();
+        if (!silent) onInput?.(handle.value);
+      },
+      /** Re-render the readout (e.g. after the formatter's inputs changed). */
+      render,
+      /** Override the readout text without touching the slider. */
+      show(text2) {
+        if (output) output.textContent = text2;
+      }
+    };
+    function render() {
+      if (output) output.textContent = format(handle.value);
+      syncRangeFill(input);
+    }
+    input.addEventListener("input", () => {
+      render();
+      onInput?.(handle.value);
+    });
+    if (onChange) input.addEventListener("change", () => onChange(handle.value));
+    render();
+    return handle;
+  }
+  function bindCheckbox(id, { onChange } = {}) {
+    const input = byId(id);
+    const handle = {
+      input,
+      get checked() {
+        return input.checked;
+      },
+      set(v, { silent = false } = {}) {
+        input.checked = v;
+        if (!silent) onChange?.(input.checked);
+      }
+    };
+    input.addEventListener("change", () => onChange?.(input.checked));
+    return handle;
+  }
+  function bindSegmented(id, { value, onChange } = {}) {
+    const root = byId(id);
+    const buttons = $$("button[data-value]", root);
+    let current = value ?? buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.value ?? buttons[0]?.dataset.value;
+    function render() {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === current)));
+    }
+    buttons.forEach((b) => {
+      b.type = "button";
+      b.addEventListener("click", () => {
+        current = b.dataset.value;
+        render();
+        onChange?.(current);
+      });
+    });
+    render();
+    return {
+      get value() {
+        return current;
+      },
+      set(v, { silent = false } = {}) {
+        current = String(v);
+        render();
+        if (!silent) onChange?.(current);
+      }
+    };
+  }
+  function bindTabs(id, { onChange, hash = false } = {}) {
+    const root = byId(id);
+    const tabs2 = $$('[role="tab"]', root);
+    let current = null;
+    function select(name, { silent = false } = {}) {
+      const tab = tabs2.find((t) => t.dataset.tab === name);
+      if (!tab) return;
+      current = name;
+      tabs2.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = byId(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      if (hash) history.replaceState(null, "", `#${name}`);
+      if (!silent) onChange?.(name);
+    }
+    tabs2.forEach((t, i) => {
+      t.type = "button";
+      t.addEventListener("click", () => select(t.dataset.tab));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        const next = tabs2[(i + dir + tabs2.length) % tabs2.length];
+        next.focus();
+        select(next.dataset.tab);
+      });
+    });
+    const fromHash = hash && location.hash.slice(1);
+    const initial = tabs2.some((t) => t.dataset.tab === fromHash) ? fromHash : (tabs2.find((t) => t.getAttribute("aria-selected") === "true") ?? tabs2[0]).dataset.tab;
+    select(initial, { silent: true });
+    return {
+      get value() {
+        return current;
+      },
+      select
+    };
+  }
+  function bindPlayPause(id, {
+    paused = false,
+    onChange,
+    label = (p) => p ? "▶ Շարունակել" : "⏸ Դադար"
+  } = {}) {
+    const btn = byId(id);
+    let state = paused;
+    function render() {
+      btn.textContent = label(state);
+      btn.setAttribute("aria-pressed", String(state));
+    }
+    btn.addEventListener("click", () => {
+      state = !state;
+      render();
+      onChange?.(state);
+    });
+    render();
+    return {
+      get paused() {
+        return state;
+      },
+      set(p, { silent = true } = {}) {
+        state = p;
+        render();
+        if (!silent) onChange?.(state);
+      },
+      render
+    };
+  }
+  function onClick(id, handler) {
+    byId(id).addEventListener("click", handler);
+  }
+
+  // assets/js/core/shell.js
+  var ROOT = new URL("../../", document.querySelector('link[rel="icon"]').href);
+  var siteUrl = (path = "") => new URL(path, ROOT).href;
+  var sectionUrl = (id) => siteUrl(`section.html?id=${id}`);
+  var BRAND_MARK = `
+  <svg class="brand__mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <ellipse cx="16" cy="16" rx="13" ry="5"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(60 16 16)"/>
+    <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(120 16 16)"/>
+    <circle cx="16" cy="16" r="2.4" fill="currentColor" stroke="none"/>
+  </svg>`;
+  var THEME_ICONS = `
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>
+  </svg>`;
+  var THEME_LABELS = { dark: "Միացնել լուսավոր ռեժիմը", light: "Միացնել մութ ռեժիմը" };
+  var escape = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var fullTitle = (sim2) => sim2.tag ? `${sim2.title} (${sim2.tag})` : sim2.title;
+  function crumbs(sim2, section2) {
+    if (!section2) return "";
+    const here = (title) => `<span aria-current="page">${escape(title)}</span>`;
+    return `
+    <nav class="crumbs" aria-label="Նավիգացիա">
+      <span class="crumbs__sep">/</span>
+      ${sim2 ? `<a href="${sectionUrl(section2.id)}">${escape(section2.title)}</a>` : here(section2.title)}
+      ${sim2 ? `<span class="crumbs__sep">/</span>${here(fullTitle(sim2))}` : ""}
+    </nav>`;
+  }
+  function renderHeader(el, sim2, section2) {
+    el.classList.add("site-header");
+    el.innerHTML = `
+    <div class="site-header__inner">
+      <a class="brand" href="${siteUrl()}" aria-label="${escape(SITE_TITLE)}">${BRAND_MARK}<span>${escape(SITE_TITLE)}</span></a>
+      ${crumbs(sim2, section2)}
+      <div class="site-header__actions">
+        <button class="icon-btn theme-toggle" type="button">${THEME_ICONS}</button>
+      </div>
+    </div>`;
+    const toggle = el.querySelector(".theme-toggle");
+    const label = () => {
+      toggle.title = THEME_LABELS[currentTheme()];
+      toggle.setAttribute("aria-label", toggle.title);
+    };
+    toggle.addEventListener("click", toggleTheme);
+    onThemeChange(label);
+    label();
+  }
+  function renderFooter(el) {
+    el.classList.add("site-footer");
+    el.innerHTML = `
+    <div class="site-footer__inner">
+      <span>${escape(SITE_TITLE)}</span>
+      <span>${escape(SITE_CREDIT)}</span>
+    </div>`;
+  }
+  function renderSimNav(main2, sim2) {
+    const i = sims.indexOf(sim2);
+    const link = (target, dir, label) => target ? `
+    <a class="sim-nav__link sim-nav__link--${dir}" href="${siteUrl(target.path)}" data-section="${target.section}">
+      <span class="sim-nav__dir">${label}</span>
+      <span class="sim-nav__title">${escape(fullTitle(target))}</span>
+    </a>` : "";
+    main2.insertAdjacentHTML("beforeend", `
+    <nav class="sim-nav" aria-label="Այլ լաբորատորիաներ">
+      ${link(sims[i - 1], "prev", "← Նախորդը")}
+      ${link(sims[i + 1], "next", "Հաջորդը →")}
+    </nav>`);
+  }
+  var sim = getSim(document.body.dataset.sim);
+  var section = sim ? getSection(sim.section) : document.body.dataset.page === "section" ? getSection(new URLSearchParams(location.search).get("id")) : null;
+  if (section) document.body.dataset.section = section.id;
+  var header = document.querySelector('[data-shell="header"]');
+  var footer = document.querySelector('[data-shell="footer"]');
+  var main = document.querySelector("main.page");
+  if (header) renderHeader(header, sim, section);
+  if (footer) renderFooter(footer);
+  if (sim && main) renderSimNav(main, sim);
+  document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+  document.addEventListener("input", (e) => {
+    if (e.target.matches?.('input[type="range"]')) syncRangeFill(e.target);
+  });
+
+  // assets/js/core/loop.js
+  function startLoop(frame, { maxDt = 0.05 } = {}) {
+    let last = null;
+    let id = 0;
+    let running = true;
+    function tick(now) {
+      const dt = last === null ? 0 : Math.min((now - last) / 1e3, maxDt);
+      last = now;
+      frame(dt, now);
+      if (running) id = requestAnimationFrame(tick);
+    }
+    id = requestAnimationFrame(tick);
+    return {
+      stop() {
+        running = false;
+        cancelAnimationFrame(id);
+      }
+    };
+  }
+
+  // assets/js/core/canvas.js
+  var MAX_DPR = 2;
+  var currentDpr = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+  function fluidCanvas(canvas, { height = (w) => w * 0.56, onResize } = {}) {
+    const ctx = canvas.getContext("2d");
+    const view = { canvas, ctx, width: 0, height: 0, dpr: 1 };
+    const parent = canvas.parentElement;
+    function resize(notify) {
+      const w = Math.round(parent.clientWidth);
+      const h = Math.round(height(w));
+      const dpr = currentDpr();
+      if (w === view.width && h === view.height && dpr === view.dpr) return;
+      Object.assign(view, { width: w, height: h, dpr });
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (notify) onResize?.(view);
+    }
+    resize(false);
+    new ResizeObserver(() => resize(true)).observe(parent);
+    return view;
+  }
+  function pointerPos(view, event) {
+    const r = view.canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - r.left) * view.width / r.width,
+      y: (event.clientY - r.top) * view.height / r.height
+    };
+  }
+  function onDrag(view, { start, move: move2, end } = {}) {
+    const el = view.canvas;
+    let active = false;
+    let last = null;
+    el.addEventListener("pointerdown", (e) => {
+      const p = pointerPos(view, e);
+      if (start && start(p, e) === false) return;
+      active = true;
+      last = { x: e.clientX, y: e.clientY };
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!active) return;
+      const delta = { x: e.clientX - last.x, y: e.clientY - last.y };
+      last = { x: e.clientX, y: e.clientY };
+      move2?.(pointerPos(view, e), delta, e);
+    });
+    const stop = (e) => {
+      if (!active) return;
+      active = false;
+      end?.(e);
+    };
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
+  // assets/js/core/math.js
+  var TAU = Math.PI * 2;
+  var DEG = Math.PI / 180;
+  var clamp = (v, min, max) => v < min ? min : v > max ? max : v;
+
+  // assets/js/core/draw.js
+  function clear(ctx, width, height, color) {
+    if (color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.clearRect(0, 0, width, height);
+    }
+  }
+  function line(ctx, x1, y1, x2, y2, { color = "#fff", width = 1, dash = null, cap = "butt" } = {}) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = cap;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function arrow(ctx, x1, y1, x2, y2, { color = "#fff", width = 2, head = 9, spread = 0.42 } = {}) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return;
+    const a = Math.atan2(dy, dx);
+    const h = Math.min(head, len);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(a) * h * 0.8, y2 - Math.sin(a) * h * 0.8);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - h * Math.cos(a - spread), y2 - h * Math.sin(a - spread));
+    ctx.lineTo(x2 - h * Math.cos(a + spread), y2 - h * Math.sin(a + spread));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function circle(ctx, x, y, r, { fill = null, stroke = null, width = 1.5 } = {}) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+  function text(ctx, str, x, y, {
+    color = COLORS.text,
+    size = 12,
+    weight = 500,
+    family = "sans",
+    style = "",
+    align = "left",
+    baseline = "middle"
+  } = {}) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = font(size, { weight, family, style });
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x, y, w, h, r);
+      return;
+    }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // sims/mechanics/collisions/physics.js
+  var TRACK = { L: 14, x1: 4.5, x2: 9.5 };
+  var cartWidth = (m) => 0.8 + 0.18 * m;
+  var kinetic = (m, v) => 0.5 * m * v * v;
+  function createCarts({ m1, m2, v1, v2, e, walls }) {
+    return {
+      m1,
+      m2,
+      v1,
+      v2,
+      e,
+      walls,
+      w1: cartWidth(m1),
+      w2: cartWidth(m2),
+      x1: TRACK.x1,
+      x2: TRACK.x2,
+      stuck: false,
+      // perfectly inelastic: the carts travel together
+      t: 0,
+      Q: 0,
+      // heat released so far
+      hits: 0
+      // number of cart–cart collisions
+    };
+  }
+  function nextEvent(s) {
+    let best = { dt: Infinity, type: null };
+    const eps = 1e-12;
+    if (!s.stuck && s.v1 - s.v2 > eps) {
+      const gap = s.x2 - s.w2 / 2 - (s.x1 + s.w1 / 2);
+      best = { dt: Math.max(gap, 0) / (s.v1 - s.v2), type: "carts" };
+    }
+    if (s.walls) {
+      if (s.v1 < -eps) {
+        const dt = Math.max(s.x1 - s.w1 / 2, 0) / -s.v1;
+        if (dt < best.dt) best = { dt, type: "left" };
+      }
+      if (s.v2 > eps) {
+        const dt = Math.max(TRACK.L - (s.x2 + s.w2 / 2), 0) / s.v2;
+        if (dt < best.dt) best = { dt, type: "right" };
+      }
+    }
+    return best;
+  }
+  function move(s, dt) {
+    if (dt <= 0) return;
+    s.x1 += s.v1 * dt;
+    s.x2 += s.v2 * dt;
+    if (s.stuck) s.x2 = s.x1 + (s.w1 + s.w2) / 2;
+    s.t += dt;
+  }
+  function resolve(s, type) {
+    const { m1, m2, e } = s;
+    const before = { v1: s.v1, v2: s.v2 };
+    if (type === "carts") {
+      const M = m1 + m2;
+      const P = m1 * s.v1 + m2 * s.v2;
+      const u = s.v1 - s.v2;
+      s.v1 = (P - m2 * e * u) / M;
+      s.v2 = (P + m1 * e * u) / M;
+      s.hits++;
+      if (e === 0) {
+        s.v2 = s.v1;
+        s.stuck = true;
+      }
+      const dQ = Math.max(0, kinetic(m1, before.v1) + kinetic(m2, before.v2) - kinetic(m1, s.v1) - kinetic(m2, s.v2));
+      s.Q += dQ;
+      return {
+        type,
+        t: s.t,
+        before,
+        after: { v1: s.v1, v2: s.v2 },
+        dQ,
+        x: s.x1 + s.w1 / 2
+        // contact point
+      };
+    }
+    if (type === "left") {
+      s.v1 = -s.v1;
+      if (s.stuck) s.v2 = s.v1;
+    } else {
+      s.v2 = -s.v2;
+      if (s.stuck) s.v1 = s.v2;
+    }
+    return { type, t: s.t, before, after: { v1: s.v1, v2: s.v2 }, dQ: 0, x: type === "left" ? 0 : TRACK.L };
+  }
+  function advance(s, dt) {
+    const events = [];
+    let rem = dt;
+    for (let n = 0; n < 60 && rem > 0; n++) {
+      const ev = nextEvent(s);
+      if (ev.dt > rem) break;
+      move(s, ev.dt);
+      rem -= ev.dt;
+      events.push(resolve(s, ev.type));
+    }
+    move(s, rem);
+    return events;
+  }
+  function predictCollision(s0) {
+    const s = { ...s0 };
+    for (let n = 0; n < 60; n++) {
+      const ev = nextEvent(s);
+      if (!Number.isFinite(ev.dt)) return null;
+      move(s, ev.dt);
+      const r = resolve(s, ev.type);
+      if (r.type === "carts") return r;
+    }
+    return null;
+  }
+  function isFinished(s) {
+    if (Number.isFinite(nextEvent(s).dt)) return false;
+    const out = (x, w, v) => v === 0 || x + w / 2 < -1 || x - w / 2 > TRACK.L + 1;
+    return out(s.x1, s.w1, s.v1) && out(s.x2, s.w2, s.v2);
+  }
+  var centreOfMass = (s) => (s.m1 * s.x1 + s.m2 * s.x2) / (s.m1 + s.m2);
+  var ARENA = { x0: -5, x1: 7, start: -4.3 };
+  var puckRadius = (m) => 0.28 + 0.05 * m;
+  function solvePlane({ m1, m2, v, b, e }) {
+    const r1 = puckRadius(m1);
+    const r2 = puckRadius(m2);
+    const d = r1 + r2;
+    const res = { r1, r2, d, m1, m2, v, b, e, hit: b < d - 1e-9 };
+    const P1 = { x: m1 * v, y: 0 };
+    res.p0 = P1;
+    res.ke0 = kinetic(m1, v);
+    if (!res.hit) {
+      Object.assign(res, {
+        tc: Infinity,
+        c1: null,
+        n: null,
+        v1: { x: v, y: 0 },
+        v2: { x: 0, y: 0 }
+      });
+    } else {
+      const nx = Math.sqrt(d * d - b * b) / d;
+      const ny = -b / d;
+      const xc = -Math.sqrt(d * d - b * b);
+      const mu = m1 * m2 / (m1 + m2);
+      const J = (1 + e) * mu * v * nx;
+      res.n = { x: nx, y: ny };
+      res.c1 = { x: xc, y: b };
+      res.tc = (xc - ARENA.start) / v;
+      res.v1 = { x: v - J / m1 * nx, y: -(J / m1) * ny };
+      res.v2 = { x: J / m2 * nx, y: J / m2 * ny };
+    }
+    const { v1, v2 } = res;
+    res.p1 = { x: m1 * v1.x, y: m1 * v1.y };
+    res.p2 = { x: m2 * v2.x, y: m2 * v2.y };
+    res.ke1 = kinetic(m1, Math.hypot(v1.x, v1.y));
+    res.ke2 = kinetic(m2, Math.hypot(v2.x, v2.y));
+    res.Q = Math.max(0, res.ke0 - res.ke1 - res.ke2);
+    const s1 = Math.hypot(v1.x, v1.y);
+    const s2 = Math.hypot(v2.x, v2.y);
+    const tiny = 1e-9;
+    res.th1 = s1 > tiny ? Math.atan2(v1.y, v1.x) : null;
+    res.th2 = s2 > tiny ? Math.atan2(v2.y, v2.x) : null;
+    res.phi = s1 > tiny && s2 > tiny ? Math.acos(Math.max(-1, Math.min(1, (v1.x * v2.x + v1.y * v2.y) / (s1 * s2)))) : null;
+    const exitTime = (c, vel, r) => {
+      const sp = Math.hypot(vel.x, vel.y);
+      if (sp < 1e-6) return Infinity;
+      let t = Infinity;
+      const lim = (pos, vc, lo, hi) => vc > 0 ? (hi - pos) / vc : vc < 0 ? (lo - pos) / vc : Infinity;
+      t = Math.min(lim(c.x, vel.x, ARENA.x0 - r, ARENA.x1 + r), lim(c.y, vel.y, -5 - r, 5 + r));
+      return t;
+    };
+    if (res.hit) {
+      const after = Math.max(exitTime(res.c1, v1, r1), exitTime({ x: 0, y: 0 }, v2, r2));
+      res.tEnd = res.tc + Math.min(3.2, Number.isFinite(after) ? after : 3.2);
+    } else {
+      res.tEnd = (ARENA.x1 + r1 - ARENA.start) / v;
+    }
+    return res;
+  }
+  function planePositions(r, t) {
+    if (!r.hit || t < r.tc) {
+      return {
+        p1: { x: ARENA.start + r.v * t, y: r.b },
+        p2: { x: 0, y: 0 },
+        v1: { x: r.v, y: 0 },
+        v2: { x: 0, y: 0 },
+        after: false
+      };
+    }
+    const dt = t - r.tc;
+    return {
+      p1: { x: r.c1.x + r.v1.x * dt, y: r.c1.y + r.v1.y * dt },
+      p2: { x: r.v2.x * dt, y: r.v2.y * dt },
+      v1: r.v1,
+      v2: r.v2,
+      after: true
+    };
+  }
+
+  // sims/mechanics/collisions/shared.js
+  function fmt(v, digits = 2) {
+    const s = v.toFixed(digits);
+    if (parseFloat(s) === 0) return s.replace("-", "");
+    return s.replace("-", "−");
+  }
+  var fmtZero = (v, digits = 3) => fmt(Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v, digits);
+  function symbol(ctx, base, sub, x, y, {
+    color,
+    size = 13,
+    align = "center",
+    prime = false,
+    weight = 600
+  } = {}) {
+    const main2 = base;
+    const subSize = Math.round(size * 0.72);
+    ctx.save();
+    ctx.font = font(size, { style: "italic", weight, family: "display" });
+    const w0 = ctx.measureText(main2).width;
+    const w2 = prime ? ctx.measureText("′").width : 0;
+    ctx.font = font(subSize, { weight });
+    const w1 = sub ? ctx.measureText(sub).width + 1 : 0;
+    ctx.restore();
+    const total = w0 + w1 + w2;
+    const x0 = align === "center" ? x - total / 2 : align === "right" ? x - total : x;
+    text(ctx, main2, x0, y, { color, size, style: "italic", weight, family: "display" });
+    if (sub) text(ctx, sub, x0 + w0 + 1, y + size * 0.28, { color, size: subSize, weight });
+    if (prime) text(ctx, "′", x0 + w0 + w1, y, { color, size, style: "italic", weight, family: "display" });
+    return total;
+  }
+
+  // sims/mechanics/collisions/line.js
+  var C = themed((light) => ({
+    c1: COLORS.blue,
+    c2: COLORS.coral,
+    total: COLORS.purple,
+    heat: COLORS.red,
+    track: light ? "rgba(30,42,90,0.45)" : "rgba(170,180,215,0.5)",
+    wall: light ? "#5d6788" : "#8a94b8",
+    cm: COLORS.green,
+    wheel: light ? "#3a4262" : "#c5cbe3"
+  }));
+  var EXAMPLES = {
+    equal: { m1: 2, m2: 2, v1: 3, v2: 0, e: 1 },
+    heavy: { m1: 6, m2: 1, v1: 3, v2: 0, e: 1 },
+    light: { m1: 1, m2: 6, v1: 3, v2: 0, e: 1 },
+    head: { m1: 3, m2: 2, v1: 2, v2: -3, e: 1 }
+  };
+  function createLine() {
+    const P = { m1: 2, m2: 1, v1: 3, v2: 0, e: 1, walls: false };
+    let S = null;
+    let pred = null;
+    let last = null;
+    let flashes = [];
+    let speed = 1;
+    let showCm = true;
+    let peaks = { p: 1, E: 1 };
+    let p0 = 0, E0 = 0;
+    const view = fluidCanvas(byId("lCv"), {
+      height: (w) => clamp(Math.round(w * 0.3), 210, 270),
+      onResize: () => drawScene()
+    });
+    const chartView = fluidCanvas(byId("lChart"), {
+      height: (w) => clamp(Math.round(w * 0.42), 230, 280),
+      onResize: () => drawChart()
+    });
+    const fmtM = (v) => `${v.toFixed(1)} կգ`;
+    const fmtV = (v) => `${fmt(v, 1)} մ/վ`;
+    const changed = () => {
+      readParams();
+      reset();
+    };
+    const m1 = bindRange("lM1", { format: fmtM, onInput: changed });
+    const m2 = bindRange("lM2", { format: fmtM, onInput: changed });
+    const v1 = bindRange("lV1", { format: fmtV, onInput: changed });
+    const v2 = bindRange("lV2", { format: fmtV, onInput: changed });
+    const preset = bindSegmented("lPreset", {
+      onChange: (val) => {
+        eRange.set(parseFloat(val));
+      }
+    });
+    const eRange = bindRange("lE", {
+      format: (v) => v.toFixed(2),
+      onInput: (v) => {
+        preset.set(v === 1 || v === 0.5 || v === 0 ? String(v) : "", { silent: true });
+        changed();
+      }
+    });
+    bindCheckbox("lCm", { onChange: (c) => {
+      showCm = c;
+    } });
+    bindCheckbox("lWalls", { onChange: changed });
+    bindSegmented("lSpeed", { onChange: (val) => {
+      speed = parseFloat(val);
+    } });
+    const play = bindPlayPause("lPlay", {
+      paused: true,
+      label: (p) => p ? S && S.t > 0 ? "▶ Շարունակել" : "▶ Սկսել" : "⏸ Դադար"
+    });
+    onClick("lReset", () => reset());
+    $$("[data-ex]", byId("panel-line")).forEach((b) => b.addEventListener("click", () => {
+      const ex = EXAMPLES[b.dataset.ex];
+      m1.set(ex.m1, { silent: true });
+      m2.set(ex.m2, { silent: true });
+      v1.set(ex.v1, { silent: true });
+      v2.set(ex.v2, { silent: true });
+      eRange.set(ex.e, { silent: true });
+      preset.set(String(ex.e), { silent: true });
+      changed();
+    }));
+    function readParams() {
+      P.m1 = m1.value;
+      P.m2 = m2.value;
+      P.v1 = v1.value;
+      P.v2 = v2.value;
+      P.e = eRange.value;
+      P.walls = byId("lWalls").checked;
+    }
+    function reset() {
+      S = createCarts(P);
+      pred = predictCollision(S);
+      last = null;
+      flashes = [];
+      p0 = P.m1 * P.v1 + P.m2 * P.v2;
+      E0 = kinetic(P.m1, P.v1) + kinetic(P.m2, P.v2);
+      peaks = { p: Math.max(Math.abs(P.m1 * P.v1), Math.abs(P.m2 * P.v2), Math.abs(p0), 0.5), E: Math.max(E0, 0.1) };
+      if (pred) {
+        const { m1: a, m2: b } = P;
+        peaks.p = Math.max(peaks.p, Math.abs(a * pred.after.v1), Math.abs(b * pred.after.v2));
+      }
+      play.set(true);
+      updateReadouts();
+    }
+    function frame(dt) {
+      if (!play.paused) {
+        const events = advance(S, dt * speed);
+        for (const ev of events) {
+          if (ev.type === "carts") last = ev;
+          flashes.push({ x: ev.x, age: 0, wall: ev.type !== "carts" });
+        }
+        if (isFinished(S)) play.set(true);
+      }
+      flashes.forEach((f) => {
+        f.age += dt;
+      });
+      flashes = flashes.filter((f) => f.age < 0.5);
+      track();
+      updateReadouts();
+      drawScene();
+      drawChart();
+    }
+    function track() {
+      peaks.p = Math.max(peaks.p, Math.abs(S.m1 * S.v1), Math.abs(S.m2 * S.v2), Math.abs(S.m1 * S.v1 + S.m2 * S.v2));
+    }
+    function drawScene() {
+      const { ctx, width: W, height: H } = view;
+      if (!W || !S) return;
+      clear(ctx, W, H, COLORS.canvasBg);
+      const PAD = 18;
+      const s = (W - 2 * PAD) / TRACK.L;
+      const X = (x) => PAD + x * s;
+      const yT = H - 38;
+      text(ctx, `v₁ = ${fmt(S.v1, 2)} մ/վ`, 12, 15, { color: C.c1, size: 12, family: "mono", weight: 600 });
+      text(ctx, `v₂ = ${fmt(S.v2, 2)} մ/վ`, W - 12, 15, { color: C.c2, size: 12, family: "mono", weight: 600, align: "right" });
+      for (let k = 0; k <= TRACK.L; k++) {
+        const major = k % 2 === 0;
+        line(ctx, X(k), yT, X(k), yT + (major ? 8 : 4), { color: COLORS.axis, width: 1 });
+        if (major) text(ctx, String(k), X(k), yT + 19, { color: COLORS.text3, size: 10, family: "mono", align: "center" });
+      }
+      text(ctx, "x, մ", W - 8, yT + 33, { color: COLORS.text3, size: 10, align: "right" });
+      line(ctx, 0, yT, W, yT, { color: C.track, width: 2 });
+      if (S.walls) {
+        for (const [x, dir] of [[0, -1], [TRACK.L, 1]]) {
+          ctx.save();
+          ctx.fillStyle = C.wall;
+          ctx.fillRect(X(x) + (dir < 0 ? -5 : 0), yT - 90, 5, 90);
+          ctx.strokeStyle = C.wall;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let y = yT - 88; y < yT; y += 9) {
+            ctx.moveTo(X(x) + (dir < 0 ? -5 : 5), y);
+            ctx.lineTo(X(x) + (dir < 0 ? -12 : 12), y + 7);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      const xcm = centreOfMass(S);
+      if (showCm) {
+        line(ctx, X(xcm), 34, X(xcm), yT, { color: C.cm, width: 1.5, dash: [4, 4] });
+      }
+      const carts = [
+        { x: S.x1, w: S.w1, m: S.m1, v: S.v1, color: C.c1 },
+        { x: S.x2, w: S.w2, m: S.m2, v: S.v2, color: C.c2 }
+      ];
+      const kA = clamp(s * 0.7, 10, 44);
+      for (const c of carts) {
+        const wpx = c.w * s;
+        const hpx = clamp(wpx * 0.62, 28, 110);
+        const wr = clamp(hpx * 0.14, 3.5, 8);
+        const left = X(c.x) - wpx / 2;
+        const top = yT - 2 * wr - hpx + 1;
+        ctx.fillStyle = alpha(c.color, 0.22);
+        roundRect(ctx, left, top, wpx, hpx, 5);
+        ctx.fill();
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        for (const fx of [0.22, 0.78]) {
+          circle(ctx, left + wpx * fx, yT - wr, wr, { fill: C.wheel, stroke: COLORS.canvasBg, width: 1.5 });
+        }
+        text(ctx, wpx > 52 ? `${c.m.toFixed(1)} կգ` : c.m.toFixed(1), left + wpx / 2, top + hpx / 2, {
+          color: COLORS.text,
+          size: wpx > 52 ? 12 : 10,
+          family: "mono",
+          weight: 600,
+          align: "center"
+        });
+        const ay = top - 13;
+        if (Math.abs(c.v) > 1e-9) {
+          arrow(ctx, X(c.x), ay, X(c.x) + c.v * kA, ay, { color: c.color, width: 2.5, head: 9 });
+        } else {
+          circle(ctx, X(c.x), ay, 2.5, { fill: c.color });
+        }
+      }
+      for (const f of flashes) {
+        const k = f.age / 0.5;
+        circle(ctx, X(f.x), yT - 22, 8 + 26 * k, { stroke: alpha(f.wall ? COLORS.text2 : COLORS.amber, 1 - k), width: 2.5 });
+      }
+      if (showCm) {
+        const cx = X(xcm);
+        ctx.save();
+        ctx.strokeStyle = C.cm;
+        ctx.fillStyle = COLORS.canvasBg;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, 36, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, 32);
+        ctx.lineTo(cx + 4, 40);
+        ctx.moveTo(cx + 4, 32);
+        ctx.lineTo(cx - 4, 40);
+        ctx.stroke();
+        ctx.restore();
+        const lblLeft = cx > W - 50;
+        text(ctx, "ԶԿ", cx + (lblLeft ? -11 : 11), 36, { color: C.cm, size: 11, weight: 700, align: lblLeft ? "right" : "left" });
+      }
+    }
+    function drawChart() {
+      const { ctx, width: W, height: H } = chartView;
+      if (!W || !S) return;
+      clear(ctx, W, H, COLORS.canvasBg);
+      const p1 = S.m1 * S.v1, p2 = S.m2 * S.v2, pT = p1 + p2;
+      const e1 = kinetic(S.m1, S.v1), e2 = kinetic(S.m2, S.v2);
+      const eT = e1 + e2;
+      const top = 46, bottom = H - 30;
+      const gap = 14;
+      const left = 12, right = W - 12;
+      const slotW = (right - left - gap) / 7;
+      const barW = Math.min(34, slotW * 0.64);
+      const slotX = (i) => left + i * slotW + (i >= 3 ? gap : 0) + slotW / 2;
+      const narrow = W < 460;
+      text(ctx, narrow ? "p, կգ\xB7մ/վ" : "Իմպուլս p, կգ\xB7մ/վ", left, 14, { color: COLORS.text2, size: 11, weight: 600 });
+      text(ctx, narrow ? "E, Ջ" : "Էներգիա E, Ջ", left + 3 * slotW + gap, 14, { color: COLORS.text2, size: 11, weight: 600 });
+      line(ctx, left + 3 * slotW + gap / 2, 8, left + 3 * slotW + gap / 2, H - 8, { color: COLORS.grid, width: 1 });
+      const pMax = Math.max(peaks.p, Math.abs(p0)) * 1.1;
+      const zero = (top + bottom) / 2;
+      const half = (bottom - top) / 2 - 6;
+      const gx0 = left, gx1 = left + 3 * slotW;
+      line(ctx, gx0, zero, gx1, zero, { color: COLORS.axis, width: 1 });
+      if (Math.abs(p0) > 1e-9) {
+        const yRef = zero - p0 / pMax * half;
+        line(ctx, gx0, yRef, gx1, yRef, { color: C.total, width: 1, dash: [3, 4] });
+        text(ctx, "p₀", gx0 + 2, yRef + (p0 > 0 ? -7 : 8), { color: C.total, size: 9, family: "mono" });
+      }
+      const pBars = [
+        { v: p1, color: C.c1, sym: ["p", "1"] },
+        { v: p2, color: C.c2, sym: ["p", "2"] },
+        { v: pT, color: C.total, sym: ["p", ""] }
+      ];
+      pBars.forEach((b, i) => {
+        const x = slotX(i);
+        const h = b.v / pMax * half;
+        if (Math.abs(h) > 0.5) {
+          ctx.fillStyle = b.color;
+          roundRect(ctx, x - barW / 2, h > 0 ? zero - h : zero, barW, Math.abs(h), 3);
+          ctx.fill();
+        }
+        const ly = h >= 0 ? zero - h - 9 : zero - h + 9;
+        text(ctx, fmt(b.v, 2), x, clamp(ly, 24, H - 38), { color: COLORS.text, size: 10, family: "mono", align: "center" });
+        symbol(ctx, b.sym[0], b.sym[1], x, H - 13, { color: b.color, size: 13 });
+      });
+      const eMax = Math.max(E0, eT, 1e-9) * 1.1;
+      const base = bottom;
+      const hE = bottom - top - 4;
+      const ex0 = left + 3 * slotW + gap, ex1 = right;
+      line(ctx, ex0, base, ex1, base, { color: COLORS.axis, width: 1 });
+      if (E0 > 1e-9) {
+        const yRef = base - E0 / eMax * hE;
+        line(ctx, ex0, yRef, ex1, yRef, { color: COLORS.text3, width: 1, dash: [3, 4] });
+        text(ctx, "E₀", ex1 - 2, yRef - 7, { color: COLORS.text3, size: 9, family: "mono", align: "right" });
+      }
+      const eBars = [
+        { v: e1, color: C.c1, sym: ["E", "1"] },
+        { v: e2, color: C.c2, sym: ["E", "2"] },
+        { v: eT, color: C.total, sym: ["E", "կ"] },
+        { v: S.Q, color: C.heat, sym: ["Q", ""] }
+      ];
+      eBars.forEach((b, i) => {
+        const x = slotX(3 + i);
+        const h = b.v / eMax * hE;
+        if (h > 0.5) {
+          ctx.fillStyle = b.color;
+          roundRect(ctx, x - barW / 2, base - h, barW, h, 3);
+          ctx.fill();
+        }
+        text(ctx, fmt(b.v, 2), x, clamp(base - h - 9, 24, H - 38), { color: COLORS.text, size: 10, family: "mono", align: "center" });
+        symbol(ctx, b.sym[0], b.sym[1], x, H - 13, { color: b.color, size: 13 });
+      });
+    }
+    const row = (sym, sub, val, unit) => `${sym}<sub>${sub}</sub> = <b>${val}</b> ${unit}<br>`;
+    function cardHtml(v1_, v2_) {
+      const p1 = P.m1 * v1_, p2 = P.m2 * v2_;
+      const e1 = kinetic(P.m1, v1_), e2 = kinetic(P.m2, v2_);
+      return [
+        row("v", "1", fmt(v1_, 2), "մ/վ"),
+        row("v", "2", fmt(v2_, 2), "մ/վ"),
+        row("p", "1", fmt(p1, 2), "կգ\xB7մ/վ"),
+        row("p", "2", fmt(p2, 2), "կգ\xB7մ/վ"),
+        `p = <b>${fmt(p1 + p2, 2)}</b> կգ\xB7մ/վ<br>`,
+        row("E", "1", fmt(e1, 2), "Ջ"),
+        row("E", "2", fmt(e2, 2), "Ջ"),
+        `E<sub>կ</sub> = <b>${fmt(e1 + e2, 2)}</b> Ջ`
+      ].join("");
+    }
+    function updateReadouts() {
+      setText("lT", `${S.t.toFixed(2)} վ`);
+      const ev = last ?? pred;
+      const none = "<span>Բախում տեղի չի ունենա։</span>";
+      if (!ev) {
+        setHTML("lBefore", cardHtml(P.v1, P.v2));
+        setHTML("lAfter", none);
+        setText("lAfterTitle", "Բախումից հետո");
+        for (const id of ["lPb", "lPa", "lEb", "lEa", "lQ"]) setText(id, "—");
+        setHTML("lVerdict", "Այս պայմաններում սայլակները չեն բախվի։ Բախում լինելու համար ձախ սայլակը պետք է շարժվի աջից ավելի արագ (v<sub>1</sub> &gt; v<sub>2</sub>), կամ միացրեք պատերը։");
+        return;
+      }
+      const { before, after } = ev;
+      const predicted = !last;
+      setHTML("lBefore", cardHtml(before.v1, before.v2));
+      setHTML("lAfter", cardHtml(after.v1, after.v2));
+      setText("lAfterTitle", predicted ? "Բախումից հետո (կանխատեսում)" : "Բախումից հետո");
+      const pb = P.m1 * before.v1 + P.m2 * before.v2;
+      const pa = P.m1 * after.v1 + P.m2 * after.v2;
+      const eb = kinetic(P.m1, before.v1) + kinetic(P.m2, before.v2);
+      const ea = kinetic(P.m1, after.v1) + kinetic(P.m2, after.v2);
+      const Q = Math.max(0, eb - ea);
+      setText("lPb", `${fmt(pb, 2)} կգ\xB7մ/վ`);
+      setText("lPa", `${fmt(pa, 2)} կգ\xB7մ/վ`);
+      setText("lEb", `${fmt(eb, 2)} Ջ`);
+      setText("lEa", `${fmt(ea, 2)} Ջ`);
+      setText("lQ", `${fmt(Q < 5e-10 ? 0 : Q, 2)} Ջ`);
+      const dp = pa - pb;
+      const lead = predicted ? "Կանխատեսում. " : "";
+      const pLine = `<b>Իմպուլսը պահպանվում է</b>՝ Δp = ${fmtZero(dp, 3)} կգ\xB7մ/վ։ `;
+      const eLine = Q < 5e-10 ? "<b>Կինետիկ էներգիան պահպանվում է</b> (e = 1)։" : `<b>Կինետիկ էներգիան չի պահպանվում</b>՝ ${fmt(Q, 2)} Ջ-ը վերածվել է ջերմության (E<sub>կ</sub>-ն նվազել է ${fmt(100 * Q / eb, 1)} %-ով)։`;
+      setHTML("lVerdict", lead + pLine + eLine);
+    }
+    reset();
+    return { frame };
+  }
+
+  // sims/mechanics/collisions/plane.js
+  var C2 = themed(() => ({
+    c1: COLORS.blue,
+    c2: COLORS.coral,
+    total: COLORS.purple,
+    guide: COLORS.text3
+  }));
+  var EXAMPLES2 = {
+    equal: { m1: 2, m2: 2, v: 4, b: 0.5, e: 1 },
+    heavy: { m1: 1, m2: 6, v: 4, b: 0.5, e: 1 },
+    light: { m1: 6, m2: 1, v: 4, b: 0.4, e: 1 },
+    head: { m1: 2, m2: 2, v: 4, b: 0, e: 1 }
+  };
+  var DEGREES = 180 / Math.PI;
+  var B_MAX = 1.6;
+  var STEP = 0.1;
+  function createPlane() {
+    const P = { m1: 2, m2: 2, v: 4, b: 0.4, e: 1 };
+    let R = solvePlane(P);
+    let phase = "idle";
+    let t = 0;
+    let speed = 1;
+    let showTrail = true;
+    let showVec = true;
+    const view = fluidCanvas(byId("pCv"), {
+      height: (w) => clamp(Math.round(w * 0.58), 230, 460),
+      onResize: () => draw()
+    });
+    const triView = fluidCanvas(byId("pTri"), {
+      height: (w) => clamp(Math.round(w * 0.4), 210, 270),
+      onResize: () => drawTriangle()
+    });
+    const fmtM = (v) => `${v.toFixed(1)} կգ`;
+    const changed = () => {
+      P.m1 = m1.value;
+      P.m2 = m2.value;
+      P.v = vR.value;
+      P.b = bR.value;
+      P.e = eR.value;
+      R = solvePlane(P);
+      phase = "idle";
+      t = 0;
+      pause.set(false);
+      updateNumbers();
+    };
+    const m1 = bindRange("pM1", { format: fmtM, onInput: () => changed() });
+    const m2 = bindRange("pM2", { format: fmtM, onInput: () => changed() });
+    const vR = bindRange("pV", { format: (v) => `${v.toFixed(1)} մ/վ`, onInput: () => changed() });
+    const bR = bindRange("pB", {
+      format: (v) => `${v.toFixed(2)} մ`,
+      onInput: () => changed()
+    });
+    const preset = bindSegmented("pPreset", { onChange: (val) => eR.set(parseFloat(val)) });
+    const eR = bindRange("pEr", {
+      format: (v) => v.toFixed(2),
+      onInput: (v) => {
+        preset.set(v === 1 || v === 0.5 || v === 0 ? String(v) : "", { silent: true });
+        changed();
+      }
+    });
+    bindCheckbox("pTrail", { onChange: (c) => {
+      showTrail = c;
+    } });
+    bindCheckbox("pVec", { onChange: (c) => {
+      showVec = c;
+    } });
+    bindSegmented("pSpeed", { onChange: (val) => {
+      speed = parseFloat(val);
+    } });
+    const pause = bindPlayPause("pPause", { paused: false });
+    onClick("pLaunch", () => {
+      changed();
+      phase = "run";
+      pause.set(false);
+    });
+    onClick("pReset", () => changed());
+    $$("[data-ex]", byId("panel-plane")).forEach((btn) => btn.addEventListener("click", () => {
+      const ex = EXAMPLES2[btn.dataset.ex];
+      m1.set(ex.m1, { silent: true });
+      m2.set(ex.m2, { silent: true });
+      vR.set(ex.v, { silent: true });
+      bR.set(ex.b, { silent: true });
+      eR.set(ex.e, { silent: true });
+      preset.set(String(ex.e), { silent: true });
+      changed();
+    }));
+    const geo = () => {
+      const s = view.width / (ARENA.x1 - ARENA.x0);
+      return { s, X: (x) => (x - ARENA.x0) * s, Y: (y) => view.height / 2 - y * s };
+    };
+    onDrag(view, {
+      start: (p) => {
+        if (phase !== "idle") return false;
+        const { s, X, Y } = geo();
+        const reach = Math.max(R.r1 * s + 14, 30);
+        return Math.hypot(p.x - X(ARENA.start), p.y - Y(P.b)) <= reach ? true : false;
+      },
+      move: (p) => {
+        const { s, Y } = geo();
+        const b = clamp((Y(0) - p.y) / s, 0, B_MAX);
+        bR.set(Math.round(b * 100) / 100);
+      }
+    });
+    function frame(dt) {
+      if (phase === "run" && !pause.paused) {
+        t += dt * speed;
+        if (t >= R.tEnd) {
+          t = R.tEnd;
+          phase = "done";
+        }
+      }
+      draw();
+      drawTriangle();
+    }
+    function draw() {
+      const { ctx, width: W, height: H } = view;
+      if (!W) return;
+      clear(ctx, W, H, COLORS.canvasBg);
+      const { s, X, Y } = geo();
+      ctx.save();
+      ctx.strokeStyle = COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = Math.ceil(ARENA.x0); x <= ARENA.x1; x++) {
+        ctx.moveTo(X(x), 0);
+        ctx.lineTo(X(x), H);
+      }
+      for (let k = -Math.floor(H / 2 / s); k <= Math.floor(H / 2 / s); k++) {
+        ctx.moveTo(0, Y(k));
+        ctx.lineTo(W, Y(k));
+      }
+      ctx.stroke();
+      ctx.restore();
+      line(ctx, 12, H - 14, 12 + s, H - 14, { color: COLORS.text2, width: 2 });
+      text(ctx, "1 մ", 12 + s + 6, H - 14, { color: COLORS.text2, size: 11, family: "mono" });
+      const pos = planePositions(R, t);
+      const bPx = R.b * s;
+      const gx1 = R.hit ? X(R.c1.x) : W;
+      line(ctx, X(ARENA.start), Y(R.b), gx1, Y(R.b), { color: C2.guide, width: 1, dash: [5, 5] });
+      if (R.b > 0.02) {
+        line(ctx, X(ARENA.start), Y(0), X(R.hit ? 0 : ARENA.x1), Y(0), { color: C2.guide, width: 1, dash: [2, 5] });
+        const dx = X(ARENA.start + 1.4);
+        line(ctx, dx, Y(0), dx, Y(R.b), { color: COLORS.amber, width: 2 });
+        line(ctx, dx - 4, Y(0), dx + 4, Y(0), { color: COLORS.amber, width: 2 });
+        line(ctx, dx - 4, Y(R.b), dx + 4, Y(R.b), { color: COLORS.amber, width: 2 });
+        ctx.fillStyle = alpha(COLORS.canvasBg, 0.85);
+        ctx.fillRect(dx + 5, Y(0) + (bPx > 16 ? -bPx / 2 : -10) - 8, 78, 16);
+        text(ctx, `b = ${R.b.toFixed(2)} մ`, dx + 8, Y(0) + (bPx > 16 ? -bPx / 2 : -10), {
+          color: COLORS.amber,
+          size: 11,
+          family: "mono",
+          weight: 600
+        });
+      }
+      if (showTrail && t > 0) {
+        const dots = (fn, from) => {
+          for (let k = Math.ceil(from / STEP - 1e-9); k * STEP <= t + 1e-9; k++) {
+            const q = fn(k * STEP);
+            circle(ctx, X(q.x), Y(q.y), 2.2, { fill: q.color });
+          }
+        };
+        dots((tt) => ({ ...planePositions(R, tt).p1, color: alpha(C2.c1, 0.75) }), 0);
+        if (R.hit) dots((tt) => ({ ...planePositions(R, tt).p2, color: alpha(C2.c2, 0.75) }), R.tc);
+      }
+      if (R.hit && t >= R.tc && showVec) drawContact(ctx, X, Y, s);
+      const discs = [
+        { p: pos.p1, r: R.r1, color: C2.c1, v: pos.v1, n: "1", prime: pos.after },
+        { p: pos.p2, r: R.r2, color: C2.c2, v: pos.v2, n: "2", prime: pos.after }
+      ];
+      for (const d of discs) {
+        circle(ctx, X(d.p.x), Y(d.p.y), d.r * s, { fill: alpha(d.color, 0.28), stroke: d.color, width: 2.2 });
+        circle(ctx, X(d.p.x), Y(d.p.y), 2.2, { fill: d.color });
+        if (d.r * s > 13) {
+          text(ctx, d.n, X(d.p.x), Y(d.p.y) + (d.r * s > 18 ? 0 : 0) - d.r * s * 0.5, {
+            color: COLORS.text,
+            size: 11,
+            weight: 700,
+            align: "center"
+          });
+        }
+      }
+      if (showVec) {
+        const kv = s * 0.3;
+        for (const d of discs) {
+          const sp = Math.hypot(d.v.x, d.v.y);
+          if (sp < 1e-6) continue;
+          const x0 = X(d.p.x), y0 = Y(d.p.y);
+          const x1 = x0 + d.v.x * kv, y1 = y0 - d.v.y * kv;
+          arrow(ctx, x0, y0, x1, y1, { color: d.color, width: 2.5, head: 9 });
+          const ux = (x1 - x0) / Math.hypot(x1 - x0, y1 - y0), uy = (y1 - y0) / Math.hypot(x1 - x0, y1 - y0);
+          const lab = d.n === "1" ? "v₁" : "v₂";
+          text(ctx, d.prime ? `${lab}′` : lab, x1 + ux * 12 + (uy === 0 ? 0 : -uy * 4), y1 + uy * 12 - 6, {
+            color: d.color,
+            size: 12,
+            weight: 700,
+            align: "center"
+          });
+        }
+      }
+      if (!R.hit) {
+        text(ctx, "b ≥ r₁ + r₂ — սկավառակները չեն բախվում", W / 2, 18, {
+          color: COLORS.text2,
+          size: 12,
+          weight: 600,
+          align: "center"
+        });
+      }
+    }
+    function drawContact(ctx, X, Y, s) {
+      const c1 = R.c1;
+      const ghost = (cx, cy, r, color) => {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        circle(ctx, X(cx), Y(cy), r * s, { stroke: alpha(color, 0.55), width: 1.5 });
+        ctx.restore();
+      };
+      ghost(c1.x, c1.y, R.r1, C2.c1);
+      ghost(0, 0, R.r2, C2.c2);
+      line(ctx, X(c1.x), Y(c1.y), X(0), Y(0), { color: C2.guide, width: 1, dash: [2, 3] });
+      const refLen = 1.3 * s;
+      for (const c of [c1, { x: 0, y: 0 }]) {
+        line(ctx, X(c.x), Y(c.y), X(c.x) + refLen, Y(c.y), { color: C2.guide, width: 1, dash: [3, 4] });
+      }
+      const outs = [
+        { c: c1, v: R.v1, color: C2.c1, th: R.th1, n: "1" },
+        { c: { x: 0, y: 0 }, v: R.v2, color: C2.c2, th: R.th2, n: "2" }
+      ];
+      const kv = s * 0.3;
+      for (const o of outs) {
+        if (o.th === null) continue;
+        const x0 = X(o.c.x), y0 = Y(o.c.y);
+        arrow(ctx, x0, y0, x0 + o.v.x * kv, y0 - o.v.y * kv, { color: alpha(o.color, 0.5), width: 2, head: 8 });
+        const rad = Math.min(34, Math.max(20, 0.6 * s));
+        ctx.save();
+        ctx.strokeStyle = o.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x0, y0, rad, 0, -o.th, o.th > 0);
+        ctx.stroke();
+        ctx.restore();
+        const mid = -o.th / 2;
+        text(ctx, `θ${o.n === "1" ? "₁" : "₂"}`, x0 + Math.cos(mid) * (rad + 12) + 2, y0 + Math.sin(mid) * (rad + 12), {
+          color: o.color,
+          size: 11,
+          weight: 700,
+          align: "center"
+        });
+      }
+    }
+    function drawTriangle() {
+      const { ctx, width: W, height: H } = triView;
+      if (!W) return;
+      clear(ctx, W, H, COLORS.canvasBg);
+      text(ctx, "p₁ = p₁′ + p₂′", 12, 14, { color: COLORS.text2, size: 11, weight: 600, family: "mono" });
+      const A = { x: R.p0.x, y: 0 };
+      const B = { x: R.p1.x, y: R.p1.y };
+      const pts = [{ x: 0, y: 0 }, A, B];
+      const minX = Math.min(...pts.map((q) => q.x)), maxX = Math.max(...pts.map((q) => q.x));
+      const minY = Math.min(...pts.map((q) => q.y)), maxY = Math.max(...pts.map((q) => q.y));
+      const padX = 46, padTop = 40, padBot = 34;
+      const availW = W - 2 * padX, availH = H - padTop - padBot;
+      const rx = Math.max(maxX - minX, 1e-9), ry = Math.max(maxY - minY, 1e-9);
+      const k = Math.min(availW / rx, ry > 1e-6 ? availH / ry : Infinity, availW / 1e-9);
+      const sc = Number.isFinite(k) ? k : 1;
+      const offX = padX + (availW - rx * sc) / 2 - minX * sc;
+      const offY = padTop + (availH - ry * sc) / 2 + maxY * sc;
+      const Q = (q) => ({ x: offX + q.x * sc, y: offY - q.y * sc });
+      const O2 = Q(pts[0]), A2 = Q(A), B2 = Q(B);
+      const flat = ry < 1e-6 * rx || Math.abs(maxY - minY) * sc < 4;
+      const base = flat ? 10 : 0;
+      arrow(ctx, O2.x, O2.y + base, A2.x, A2.y + base, { color: C2.total, width: 3, head: 11 });
+      symbol(ctx, "p", "1", (O2.x + A2.x) / 2, O2.y + base + 17, { color: C2.total, size: 14 });
+      text(ctx, fmt(Math.hypot(R.p0.x, R.p0.y), 2), (O2.x + A2.x) / 2 + 22, O2.y + base + 17, {
+        color: COLORS.text3,
+        size: 10,
+        family: "mono",
+        align: "left"
+      });
+      if (!R.hit) {
+        text(ctx, "բախում չկա՝ p₂′ = 0", W / 2, padTop - 6, { color: COLORS.text2, size: 12, align: "center" });
+        return;
+      }
+      const lift = (q) => ({ x: q.x, y: q.y - (flat ? 10 : 0) });
+      const Bl = lift(B2), Ol = lift(O2), Al = lift(A2);
+      const p1m = Math.hypot(R.p1.x, R.p1.y), p2m = Math.hypot(R.p2.x, R.p2.y);
+      if (p1m * sc > 1) arrow(ctx, Ol.x, Ol.y, Bl.x, Bl.y, { color: C2.c1, width: 3, head: 11 });
+      if (p2m * sc > 1) arrow(ctx, Bl.x, Bl.y, Al.x, Al.y, { color: C2.c2, width: 3, head: 11 });
+      if (R.phi !== null && Math.abs(R.phi - Math.PI / 2) < 5e-3 && p1m * sc > 18 && p2m * sc > 18) {
+        const u = unit(Bl, Ol), w = unit(Bl, Al);
+        const a = 11;
+        ctx.save();
+        ctx.strokeStyle = COLORS.text2;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(Bl.x + u.x * a, Bl.y + u.y * a);
+        ctx.lineTo(Bl.x + (u.x + w.x) * a, Bl.y + (u.y + w.y) * a);
+        ctx.lineTo(Bl.x + w.x * a, Bl.y + w.y * a);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (!flat) {
+        arcBetween(ctx, Ol, Al, Bl, 26, C2.c1);
+        arcBetween(ctx, Al, Ol, Bl, 26, C2.c2);
+      }
+      const G = { x: (Ol.x + Al.x + Bl.x) / 3, y: (Ol.y + Al.y + Bl.y) / 3 };
+      const label = (from, to, sub, val, color) => {
+        const m = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+        const el = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+        let d = { x: -(to.y - from.y) / el, y: (to.x - from.x) / el };
+        if (d.x * (m.x - G.x) + d.y * (m.y - G.y) < 0) d = { x: -d.x, y: -d.y };
+        if (flat) d = { x: 0, y: -1 };
+        const lx = m.x + d.x * 24, ly = m.y + d.y * 20;
+        symbol(ctx, "p", sub, lx, ly, { color, size: 14, prime: true });
+        text(ctx, fmt(val, 2), lx, ly + (d.y < 0 ? -14 : 16), { color: COLORS.text3, size: 10, family: "mono", align: "center" });
+      };
+      if (p1m * sc > 14) label(Ol, Bl, "1", p1m, C2.c1);
+      if (p2m * sc > 14) label(Bl, Al, "2", p2m, C2.c2);
+    }
+    const unit = (a, b) => {
+      const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
+    };
+    function arcBetween(ctx, V, P_, Q_, r, color) {
+      const a0 = Math.atan2(P_.y - V.y, P_.x - V.x);
+      const a1 = Math.atan2(Q_.y - V.y, Q_.x - V.x);
+      let diff = a1 - a0;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+      while (diff <= -Math.PI) diff += 2 * Math.PI;
+      if (Math.abs(diff) < 0.03) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(V.x, V.y, r, a0, a1, diff < 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+    const deg = (th) => th === null ? "—" : `${(Math.abs(th) * DEGREES).toFixed(1)}\xB0`;
+    function card(m, v0, vAfter, pAfter, ke0, ke1, first) {
+      const sp = Math.hypot(vAfter.x, vAfter.y);
+      const pm = Math.hypot(pAfter.x, pAfter.y);
+      const sub = first ? "1" : "2";
+      return [
+        `v<sub>${sub}</sub> = <b>${fmt(v0, 2)}</b> մ/վ<br>`,
+        `v<sub>${sub}</sub>′ = <b>${fmt(sp, 2)}</b> մ/վ<br>`,
+        `(v<sub>${sub}x</sub>′; v<sub>${sub}y</sub>′) = (<b>${fmt(vAfter.x, 2)}</b>; <b>${fmt(vAfter.y, 2)}</b>)<br>`,
+        `p<sub>${sub}</sub>′ = <b>${fmt(pm, 2)}</b> կգ\xB7մ/վ<br>`,
+        `E<sub>${sub}</sub> → E<sub>${sub}</sub>′ = <b>${fmt(ke0, 2)}</b> → <b>${fmt(ke1, 2)}</b> Ջ`
+      ].join("");
+    }
+    function updateNumbers() {
+      const px0 = R.p0.x, py0 = 0;
+      const px1 = R.p1.x + R.p2.x, py1 = R.p1.y + R.p2.y;
+      setText("pPx", `${fmt(px0, 2)} → ${fmt(px1, 2)}`);
+      setText("pPy", `${fmt(py0, 2)} → ${fmtZero(py1, 2)}`);
+      const eAfter = R.ke1 + R.ke2;
+      setText("pE", `${fmt(R.ke0, 2)} → ${fmt(eAfter, 2)}`);
+      setText("pQ", `${fmt(R.Q < 5e-10 ? 0 : R.Q, 2)} Ջ`);
+      setText("pTh1", R.hit ? deg(R.th1) : "—");
+      setText("pTh2", R.hit ? deg(R.th2) : "—");
+      setText("pPhi", R.hit ? deg(R.phi) : "—");
+      setHTML("pCard1", card(P.m1, P.v, R.v1, R.p1, R.ke0, R.ke1, true));
+      setHTML("pCard2", card(P.m2, 0, R.v2, R.p2, 0, R.ke2, false));
+      const dpx = px1 - px0, dpy = py1 - py0;
+      const cons = `<b>Իմպուլսը պահպանվում է</b>՝ Δp<sub>x</sub> = ${fmtZero(dpx, 3)}, Δp<sub>y</sub> = ${fmtZero(dpy, 3)} կգ\xB7մ/վ։ `;
+      const equal = Math.abs(P.m1 - P.m2) < 1e-9;
+      let msg;
+      if (!R.hit) {
+        msg = "Սկավառակները չեն բախվում (b ≥ r<sub>1</sub> + r<sub>2</sub>)։ Իմպուլսը և էներգիան չեն փոխվում։";
+      } else {
+        const eMsg = R.Q < 5e-10 ? "<b>Կինետիկ էներգիան պահպանվում է</b> (e = 1)։ " : `<b>Կինետիկ էներգիան չի պահպանվում</b>՝ Q = ${fmt(R.Q, 2)} Ջ։ `;
+        let special = "";
+        if (equal && P.e === 1) {
+          special = R.phi === null ? "<br><b>Կենտրոնական բախում հավասար զանգվածներով</b>. առաջին սկավառակը կանգ է առնում, երկրորդը շարժվում է նույն արագությամբ։" : `<br><b>m<sub>1</sub> = m<sub>2</sub>, e = 1, թիրախը դադարի մեջ</b>՝ ելքային արագությունները փոխուղղահայաց են. φ = ${deg(R.phi)}։`;
+        } else {
+          special = "<br>Հավասար զանգվածների և e = 1 դեպքում ելքային արագությունները փոխուղղահայաց են (φ = 90\xB0)։";
+        }
+        msg = cons + eMsg + special;
+      }
+      setHTML("pVerdict", msg);
+    }
+    changed();
+    return { frame };
+  }
+
+  // sims/mechanics/collisions/main.js
+  var sims2 = {
+    line: createLine(),
+    plane: createPlane()
+  };
+  var tabs = bindTabs("tabs", { hash: true });
+  startLoop((dt) => sims2[tabs.value]?.frame(dt));
+})();
+  </script>
 </body>
 </html>
