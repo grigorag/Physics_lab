@@ -1159,9 +1159,9 @@ input[type=range]:disabled {
           <div class="field">
             <label class="field__label" for="boat-a">Արագության ուղղությունը α</label>
             <output class="field__value" for="boat-a"></output>
-            <input type="range" id="boat-a" min="30" max="150" step="5" value="90">
+            <input type="range" id="boat-a" min="-60" max="60" step="1" value="0">
           </div>
-          <p class="hint">α-ն նավակի՝ ջրի նկատմամբ արագության և ափի (հոսանքի ուղղության) կազմած անկյունն է։ α = 90° դեպքում նավակի քիթն ուղղված է ուղիղ դեպի դիմացի ափը։</p>
+          <p class="hint">α-ն նավակի՝ ջրի նկատմամբ արագության և y առանցքի կազմած անկյունն է․ դեպի աջ (հոսանքի ուղղությամբ) շեղվելիս՝ դրական, դեպի ձախ՝ բացասական։ α = 0° դեպքում նավակի քիթն ուղղված է ուղիղ դեպի դիմացի ափը։</p>
         </section>
 
         <section class="group">
@@ -1874,9 +1874,11 @@ input[type=range]:disabled {
 
   // ---- relative-motion-2d: scene (river, raft, boat) ----
   var W = 800;
-  var H = 520;
+  var H = 476;
+  var TOP_PAD = 46; // px of far-bank grass above the river: kept small so the whole river fits a laptop screen
   var D = 100; // river width, m
   var VEC_PX = 28; // px per 1 m/s for velocity arrows
+  var B_X = -40; // m: x of point B on the far bank
   var C = {
     grass: "#b9d39a",
     grassDark: "#a3c283",
@@ -1896,17 +1898,17 @@ input[type=range]:disabled {
 
   // pixel layout for the current parameters: fits the whole crossing on the canvas
   function makeView(p) {
-    const vx = p.u + p.v * Math.cos(p.alpha);
-    const vy = p.v * Math.sin(p.alpha);
+    const vx = p.u + p.v * Math.sin(p.alpha);
+    const vy = p.v * Math.cos(p.alpha);
     const T = D / vy;
-    const xs = [0, vx * T, p.u * T];
+    const xs = [0, vx * T, p.u * T, B_X]; // keep point B in view
     let xmin = Math.min(...xs), xmax = Math.max(...xs);
     const pad = 12 + 0.06 * (xmax - xmin);
     xmin -= pad;
     xmax += pad;
     const s = Math.min(8, (W - 80) / (xmax - xmin), 340 / D);
     const riverPx = D * s;
-    const top = Math.round((H - riverPx) / 2);
+    const top = TOP_PAD;
     const bottom = top + riverPx;
     const cx = (xmin + xmax) / 2;
     return {
@@ -2023,9 +2025,64 @@ input[type=range]:disabled {
     text(ctx2, "0", px0 - 8, y0 + 20, { color: C.ink, size: 11, weight: 600, align: "right" });
   }
 
+  // boat and raft are drawn small, so that their meeting reads as (almost) one point
+  var BODY_K = 0.42;
+  var RAFT_INSET = 6; // px: the raft centre sits this far inside the water from the far bank
+
+  // points A and B on the far bank: short black ticks opposite x = 0 and x = B_X
+  function drawBankPoints(ctx2, view) {
+    for (const [x, name] of [[0, "A"], [B_X, "B"]]) {
+      const px = Math.round(view.X(x));
+      ctx2.fillStyle = "#000";
+      ctx2.fillRect(px - 1, view.top - 11, 2, 14);
+      text(ctx2, name, px - 7, view.top - 17, { color: "#000", size: 14, weight: 700, align: "right" });
+    }
+  }
+
+  // seven-segment stopwatch (green LED digits on black) in the top-right corner: seconds, "000.0"
+  var SEGMENTS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abfgcd"];
+  function drawClock(ctx2, t) {
+    const str = (Math.abs(t) < 0.05 ? 0 : t).toFixed(1).padStart(5, "0");
+    const dw = 15, dh = 26, th = 3.4, gap = 6, dot = 6, padX = 8, padY = 5;
+    const digits = str.replace(".", "").length;
+    const bw = padX * 2 + digits * dw + (digits - 1) * gap + dot, bh = dh + padY * 2;
+    const bx = W - 12 - bw, by = 5;
+    text(ctx2, "t, վ", bx - 8, by + bh / 2, { color: C.ink, size: 13, weight: 700, align: "right" });
+    ctx2.save();
+    ctx2.fillStyle = "#000";
+    roundRect(ctx2, bx, by, bw, bh, 3);
+    ctx2.fill();
+    const ON = "#35f23c", OFF = "#0b3a10";
+    const h2 = dh / 2, i = th * 0.35; // i: small inset so neighbouring segments do not touch
+    const seg = (x, y, name) => {
+      const H2 = { a: y, g: y + h2 - th / 2, d: y + dh - th }[name];
+      if (H2 !== undefined) return ctx2.fillRect(x + th * 0.6 + i, H2, dw - th * 1.2 - 2 * i, th);
+      const right = name === "b" || name === "c", low = name === "c" || name === "e";
+      ctx2.fillRect(right ? x + dw - th : x, y + (low ? h2 : 0) + th * 0.6 + i, th, h2 - th * 1.2 - 2 * i + th / 2);
+    };
+    let x = bx + padX;
+    const y = by + padY;
+    for (const ch of str) {
+      if (ch === ".") {
+        ctx2.fillStyle = ON;
+        ctx2.fillRect(x - gap + 1.5, y + dh - th, th, th);
+        x += dot;
+        continue;
+      }
+      const on = SEGMENTS[Number(ch)];
+      for (const name of "abcdefg") {
+        ctx2.fillStyle = on.includes(name) ? ON : OFF;
+        seg(x, y, name);
+      }
+      x += dw + gap;
+    }
+    ctx2.restore();
+  }
+
   function drawRaft(ctx2, x, y) {
     ctx2.save();
     ctx2.translate(x, y);
+    ctx2.scale(BODY_K, BODY_K);
     ctx2.fillStyle = "rgba(0,0,0,0.2)";
     ctx2.fillRect(-19, -13, 42, 32);
     for (let i = 0; i < 5; i++) {
@@ -2067,6 +2124,7 @@ input[type=range]:disabled {
     ctx2.save();
     ctx2.translate(x, y);
     ctx2.rotate(heading);
+    ctx2.scale(BODY_K, BODY_K);
     ctx2.fillStyle = "rgba(0,0,0,0.22)";
     ctx2.beginPath();
     ctx2.ellipse(2, 3, 24, 10, 0, 0, TAU);
@@ -2135,7 +2193,7 @@ input[type=range]:disabled {
   }
 
   var { ctx } = fixedCanvas(document.getElementById("cv"), W, H);
-  var p = { u: 1, v: 2, alpha: 90 * DEG }; // m/s, m/s, rad
+  var p = { u: 1, v: 2, alpha: 0 }; // m/s, m/s, rad; alpha is measured from the y axis, to the right positive
   var state = {
     t: 0, running: false, done: false,
     step: 5, speed: 5, // simulation runs 5× faster than real time
@@ -2144,10 +2202,10 @@ input[type=range]:disabled {
   };
   var fix1 = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1);
 
-  var boatVel = () => ({ x: p.u + p.v * Math.cos(p.alpha), y: p.v * Math.sin(p.alpha) });
+  var boatVel = () => ({ x: p.u + p.v * Math.sin(p.alpha), y: p.v * Math.cos(p.alpha) });
   var boatAt = (t) => { const b = boatVel(); return { x: b.x * t, y: b.y * t }; };
-  // the raft drifts along the far bank: its centre stays ~22 px (one raft height) inside the water
-  var raftAt = (t) => ({ x: p.u * t, y: D - 22 / state.view.s });
+  // the raft drifts right along the far bank
+  var raftAt = (t) => ({ x: p.u * t, y: D - RAFT_INSET / state.view.s });
 
   // ---- table ----
   var tbody = document.querySelector("#logTable tbody");
@@ -2194,7 +2252,7 @@ input[type=range]:disabled {
 
   bindRange("river-u", { format: (v) => `${v.toFixed(1)} մ/վ`, onInput: (v) => { p.u = v; reset(); } });
   bindRange("boat-v", { format: (v) => `${v.toFixed(1)} մ/վ`, onInput: (v) => { p.v = v; reset(); } });
-  bindRange("boat-a", { format: (v) => `${v.toFixed(0)}°`, onInput: (v) => { p.alpha = v * DEG; reset(); } });
+  bindRange("boat-a", { format: (v) => (v > 0 ? `+${v.toFixed(0)}°` : v < 0 ? `−${(-v).toFixed(0)}°` : "0°"), onInput: (v) => { p.alpha = v * DEG; reset(); } });
   p.u = parseFloat(byId("river-u").value);
   p.v = parseFloat(byId("boat-v").value);
   p.alpha = parseFloat(byId("boat-a").value) * DEG;
@@ -2226,6 +2284,7 @@ input[type=range]:disabled {
     drawWater(ctx, view, p.u * state.t * view.s);
     drawGrid(ctx, view);
     drawAxes(ctx, view);
+    drawBankPoints(ctx, view);
 
     const b = boatAt(state.t), r = raftAt(state.t);
     const bx = view.X(b.x), by = view.Y(b.y);
@@ -2260,26 +2319,39 @@ input[type=range]:disabled {
     }
 
     drawRaft(ctx, rx, ry);
-    drawBoat(ctx, bx, by, -p.alpha);
+    drawBoat(ctx, bx, by, p.alpha - Math.PI / 2);
 
     if (state.showVectors) {
-      vec(ctx, rx, ry + 24, p.u * VEC_PX, 0, C.flow);
-      vec(ctx, bx, by, p.v * Math.cos(p.alpha) * VEC_PX, -p.v * Math.sin(p.alpha) * VEC_PX, C.own);
-      vec(ctx, bx, by, p.u * VEC_PX, 0, C.flow);
-      // angle α between the bank direction and the boat velocity
+      vec(ctx, rx, ry + 12, p.u * VEC_PX, 0, C.flow);
+      // y direction through the boat: the line α is measured from
       ctx.save();
-      ctx.strokeStyle = C.own;
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = C.axis;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
       ctx.beginPath();
-      ctx.arc(bx, by, 30, -p.alpha, 0);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx, by - 46);
       ctx.stroke();
       ctx.restore();
-      const mid = -p.alpha / 2;
-      text(ctx, "α", bx + 40 * Math.cos(mid), by + 40 * Math.sin(mid), { color: "#fff", size: 13, weight: 700, align: "center" });
+      vec(ctx, bx, by, p.v * Math.sin(p.alpha) * VEC_PX, -p.v * Math.cos(p.alpha) * VEC_PX, C.own);
+      vec(ctx, bx, by, p.u * VEC_PX, 0, C.flow);
+      // angle α from the y axis to the boat velocity: right positive, left negative
+      if (Math.abs(p.alpha) > 1e-6) {
+        const a0 = -Math.PI / 2, a1 = p.alpha - Math.PI / 2;
+        ctx.save();
+        ctx.strokeStyle = C.own;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, 30, a0, a1, p.alpha < 0);
+        ctx.stroke();
+        ctx.restore();
+        const mid = (a0 + a1) / 2;
+        text(ctx, "α", bx + 40 * Math.cos(mid), by + 40 * Math.sin(mid), { color: "#fff", size: 13, weight: 700, align: "center" });
+      }
       drawLegend(ctx);
     }
 
-    text(ctx, `t = ${fix1(state.t)} վ`, 12, 16, { color: C.ink, size: 14, weight: 700, family: "mono" });
+    drawClock(ctx, state.t);
   }
 
   var lastTime = "";
