@@ -1098,6 +1098,7 @@ input[type=range]:disabled {
 
 /* the whole picture must fit the screen without scrolling: the canvas shrinks on low displays */
 .stage > .canvas-wrap {
+  width: 100%; /* without it the auto margins shrink the box to the canvas bitmap size */
   max-width: max(420px, calc((100vh - 150px) * 800 / 520));
   margin-inline: auto;
 }
